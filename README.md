@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Español-es-AA151B" alt="Spanish">
 </p>
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | Español
 
 **Open a video. Subtitles follow.**
 

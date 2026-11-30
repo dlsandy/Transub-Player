@@ -19,11 +19,8 @@ tools/_gh/
 .build-check2/
 .build-check-*/
 
-# Ignore Cursor local state, but keep the tracked OSS compliance rule.
-.cursor/*
-!.cursor/rules/
-.cursor/rules/*
-!.cursor/rules/oss-compliance.mdc
+# Cursor IDE local state / rules — never publish
+.cursor/
 AGENTS.md
 __pycache__/
 *.pyc

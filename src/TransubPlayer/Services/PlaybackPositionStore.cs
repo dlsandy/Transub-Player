@@ -248,7 +248,12 @@ internal static class PlaybackPositionStore
         try
         {
             var path = AppPaths.ResumePath;
-            File.WriteAllText(path, JsonSerializer.Serialize(map, JsonOptions));
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
+            var tmp = path + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(map, JsonOptions));
+            File.Move(tmp, path, overwrite: true);
         }
         catch
         {

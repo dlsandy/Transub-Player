@@ -1,11 +1,12 @@
 using System.Text.RegularExpressions;
+using TransubPlayer.Localization;
 
 namespace TransubPlayer.Services;
 
 /// <summary>
 /// Lightweight preview-side port of Transub ASR cleanup + post-MT sanitize.
-/// Full opaque NSFW / fluency stacks stay in Transub desktop; Player only needs
-/// streaming-path parity (engine cleans only after ASR finishes).
+/// Heavier domain fluency stacks stay in Transub / release-only domain pack; Player
+/// only needs streaming-path parity (engine cleans only after ASR finishes).
 /// </summary>
 internal static class PreviewTextSanitize
 {
@@ -56,8 +57,8 @@ internal static class PreviewTextSanitize
         cur = StripHallucinationLoops(cur);
         if (cur.Length == 0) return "";
 
-        cur = JaAsrDomainLexicon.Apply(cur);
-        cur = AvGlossaryLexicon.Apply(cur, contentProfile);
+        cur = ReleaseFeatures.Lexicon.ApplyJaAsr(cur);
+        cur = ReleaseFeatures.Lexicon.ApplyAvGlossary(cur, contentProfile);
         cur = MultiWs.Replace(cur, " ").Trim();
 
         var glossary = SubtitleGlossaryStore.Load(settings);
@@ -141,8 +142,8 @@ internal static class PreviewTextSanitize
         if (cur.Length == 0 || IsPlaceholderText(cur)) return "";
         cur = PreviewSanitizeNames.FixKinshipAndAddress(cur, src);
         cur = StripResidualJaInZh(cur);
-        cur = MtTrainedRemapLexicon.Apply(cur, src, contentProfile);
-        cur = AvGlossaryLexicon.Apply(cur, contentProfile);
+        cur = ReleaseFeatures.Lexicon.ApplyMtRemap(cur, src, contentProfile);
+        cur = ReleaseFeatures.Lexicon.ApplyAvGlossary(cur, contentProfile);
         cur = MultiWs.Replace(cur, " ").Trim();
 
         var glossary = SubtitleGlossaryStore.Load(settings);
@@ -285,14 +286,17 @@ internal static class PreviewTextSanitize
     public static string DescribeReady(AppSettings settings)
     {
         if (!settings.TextSanitizeEnabled) return "字幕清洗：关";
-        var n = JaAsrDomainLexicon.PairCount;
-        var t = MtTrainedRemapLexicon.RuleCount;
-        var av = AvGlossaryLexicon.PairCount;
+        var n = ReleaseFeatures.Lexicon.JaAsrPairCount;
+        var t = ReleaseFeatures.Lexicon.MtRemapRuleCount;
+        var av = ReleaseFeatures.Lexicon.AvGlossaryPairCount;
         var g = SubtitleGlossaryStore.Load(settings);
         var gPart = g.Entries.Count > 0
-            ? $"术语 {g.Entries.Count}"
-            : "术语 无";
-        return $"字幕清洗：开 · 日语域纠错 {n} · 训练 remap {t} · AV术语 {av} · {gPart}";
+            ? Loc.Format("Sanitize.Ready.GlossaryCount", g.Entries.Count)
+            : Loc.Get("Sanitize.Ready.GlossaryNone");
+        var domain = av > 0 || t > 0
+            ? Loc.Format("Sanitize.Ready.DomainLoaded", n, t, av)
+            : Loc.Format("Sanitize.Ready.DomainPartial", n);
+        return Loc.Format("Sanitize.Ready", domain, gPart);
     }
 
     /// <summary>

@@ -581,9 +581,7 @@ internal sealed class PreviewController : IDisposable
     {
         var needsSpawnWithUrl = MediaSourceHelper.IsRemoteUrl(playPath)
                                 && !MediaSourceHelper.IsScreenCapture(playPath)
-                                && (playPath.Contains(".m3u8", StringComparison.OrdinalIgnoreCase)
-                                    || playPath.Contains(LiveCamSeal.SacToken, StringComparison.OrdinalIgnoreCase)
-                                    || playPath.Contains(LiveCamSeal.DoppioToken, StringComparison.OrdinalIgnoreCase));
+                                && ReleaseFeatures.LivePlayback.NeedsLiveLightIpc(playPath);
 
         if (needsSpawnWithUrl)
         {
@@ -618,11 +616,18 @@ internal sealed class PreviewController : IDisposable
 
     public async Task OpenMediaAsync(string path, CancellationToken ct)
     {
+        if (_disposed != 0) return;
         var gen = Interlocked.Increment(ref _mediaGeneration);
         Volatile.Write(ref _engineCancelOwnerGen, gen);
         await _mpvLoadGate.WaitAsync(ct).ConfigureAwait(false);
         // WaitAsync may complete synchronously on the UI thread — leave Dispatcher before sync IPC/IO.
         await Task.Yield();
+        if (_disposed != 0)
+        {
+            try { _mpvLoadGate.Release(); } catch { /* ignore */ }
+            return;
+        }
+
         // Block prefetch before cancelling the old job so onFinished cannot start a pump mid-open.
         var liveBusyEpoch = _prefetch?.EnterLiveBusy() ?? 0;
         var handOffToPreview = false;
@@ -720,20 +725,21 @@ internal sealed class PreviewController : IDisposable
                     _streamHeaders = HeadersForStreamUrl(playPath, streamMeta.Headers);
                 }
 
-                if (LiveCamCdn.IsSacdnssedge(playPath))
+                if (ReleaseFeatures.LivePlayback.IsSecondaryEdgeUrl(playPath))
                 {
                     try
                     {
-                        var resolved = await LiveCamHlsPlaylist.ResolveSacdnssedgeForMpvAsync(playPath, ct)
+                        var resolved = await ReleaseFeatures.LivePlayback
+                            .ResolveSecondaryEdgeForMpvAsync(playPath, ct)
                             .ConfigureAwait(false);
                         if (string.IsNullOrWhiteSpace(resolved))
                         {
                             var fallback = _streamQualities.FirstOrDefault(q =>
-                                !LiveCamCdn.IsSacdnssedge(q.Url)
+                                !ReleaseFeatures.LivePlayback.IsSecondaryEdgeUrl(q.Url)
                                 || !string.Equals(q.Url, playPath, StringComparison.OrdinalIgnoreCase));
                             if (fallback is not null)
                             {
-                                _log("sacdnssedge 不可用，回退 · " + fallback.Label);
+                                _log("备用 CDN 不可用，回退 · " + fallback.Label);
                                 _streamQualityId = fallback.Id;
                                 playPath = fallback.Url;
                             }
@@ -745,7 +751,7 @@ internal sealed class PreviewController : IDisposable
                     }
                     catch (Exception ex) when (ex is not InvalidOperationException)
                     {
-                        _log("sacdnssedge 解析：" + ex.Message);
+                        _log("备用 CDN 解析：" + ex.Message);
                     }
 
                     _streamHeaders = HeadersForStreamUrl(playPath, _streamHeaders ?? streamMeta?.Headers);
@@ -1681,7 +1687,7 @@ internal sealed class PreviewController : IDisposable
             PlayerLog.WriteEngine($"任务 {_engine.JobId} · {SceneLogName} · {AsrModel} · {label}");
             MaybeOfferLagMentalModelTip();
             _log(PreviewTextSanitize.DescribeReady(_settings));
-            if (_settings.TextSanitizeEnabled && JaAsrDomainLexicon.LoadedFromPath is { } lexPath)
+            if (_settings.TextSanitizeEnabled && ReleaseFeatures.Lexicon.JaAsrLoadedFromPath is { } lexPath)
                 _log("域词库 · " + lexPath);
             StateChanged?.Invoke();
 
@@ -2382,19 +2388,21 @@ internal sealed class PreviewController : IDisposable
         if (opt is null) return;
 
         _streamQualityId = opt.Id;
-        var playUrl = LiveCamCdn.PreferPlayableCdn(opt.Url);
+        var playUrl = ReleaseFeatures.LivePlayback.PreferPlayableCdn(opt.Url);
         var referer = _streamHeaders is not null
                       && _streamHeaders.TryGetValue("Referer", out var pageRef)
                       && !string.IsNullOrWhiteSpace(pageRef)
             ? pageRef
-            : LiveCamHlsPlaylist.CdnReferer;
+            : ReleaseFeatures.LivePlayback.DefaultCdnReferer;
         try
         {
-            playUrl = await LiveCamHlsPlaylist.EnsureProxiedPlayUrlAsync(playUrl, referer, CancellationToken.None, _liveMasterUrl)
+            playUrl = await ReleaseFeatures.LivePlayback
+                .EnsureProxiedPlayUrlAsync(playUrl, referer, CancellationToken.None, _liveMasterUrl)
                 .ConfigureAwait(false);
-            if (LiveCamCdn.IsSacdnssedge(playUrl))
+            if (ReleaseFeatures.LivePlayback.IsSecondaryEdgeUrl(playUrl))
             {
-                var resolved = await LiveCamHlsPlaylist.ResolveSacdnssedgeForMpvAsync(playUrl, CancellationToken.None)
+                var resolved = await ReleaseFeatures.LivePlayback
+                    .ResolveSecondaryEdgeForMpvAsync(playUrl, CancellationToken.None)
                     .ConfigureAwait(false);
                 if (string.IsNullOrWhiteSpace(resolved))
                     throw new InvalidOperationException(Loc.Get("StreamResolve.Live.Blocked"));
@@ -2463,22 +2471,7 @@ internal sealed class PreviewController : IDisposable
             ? ua
             : "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
 
-        if (playUrl.Contains("127.0.0.1", StringComparison.Ordinal))
-        {
-            headers["Referer"] = LiveCamHlsPlaylist.CdnReferer;
-            headers["Origin"] = LiveCamSeal.OfficialOrigin;
-        }
-        else if (LiveCamCdn.IsSacdnssedge(playUrl))
-        {
-            headers["Referer"] = LiveCamCdn.SacdnssedgePlayReferer;
-            headers.Remove("Origin");
-        }
-        else
-        {
-            headers["Referer"] = LiveCamCdn.PlayReferer(playUrl);
-            headers["Origin"] = LiveCamSeal.OfficialOrigin;
-        }
-
+        ReleaseFeatures.LivePlayback.ApplyStreamHeaders(headers, playUrl);
         return headers;
     }
 
@@ -3163,7 +3156,7 @@ internal sealed class PreviewController : IDisposable
         if (string.IsNullOrWhiteSpace(MediaPath)) return;
 
         await StopStreamRecordSilentlyAsync(ct).ConfigureAwait(false);
-        LiveCamHlsProxy.StopShared();
+        ReleaseFeatures.LivePlayback.StopProxy();
 
         Interlocked.Increment(ref _mediaGeneration);
         _prefetch?.SetLiveBusy(true);
@@ -3261,18 +3254,19 @@ internal sealed class PreviewController : IDisposable
         try { await StopStreamRecordSilentlyAsync().ConfigureAwait(false); } catch { /* ignore */ }
         // Silence video immediately before GPU/cache teardown (may take up to HttpBudget).
         StopPlaybackImmediate();
-        LiveCamHlsProxy.StopShared();
+        ReleaseFeatures.LivePlayback.StopProxy();
         CancelPreviewRun();
         ResetSubtitleWaits();
         try { _finishedSub.Dispose(); } catch { /* ignore */ }
         try
         {
+            // Prefetch may still hold the shared ASR engine — wait longer than the default 2s.
             if (_prefetch is not null)
-                await _prefetch.StopAsync().ConfigureAwait(false);
+                await _prefetch.StopAsync(30_000).ConfigureAwait(false);
         }
         catch { /* ignore */ }
         _prefetch = null;
-        _subs.Dispose();
+        try { _subs.Dispose(); } catch { /* ignore */ }
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         try
         {
@@ -3283,7 +3277,7 @@ internal sealed class PreviewController : IDisposable
             _log("退出清理引擎：" + ex.Message);
         }
 
-        TearDownLlama(TimeSpan.FromSeconds(30));
+        try { TearDownLlama(TimeSpan.FromSeconds(30)); } catch { /* ignore */ }
         try { _translateGate.Dispose(); } catch { /* ignore */ }
         try { _engine.Dispose(); } catch { /* ignore */ }
         try { _mpv.Dispose(); } catch { /* ignore */ }
@@ -4293,7 +4287,13 @@ internal sealed class PreviewController : IDisposable
                         PreferredGgufs,
                         preferCpu: asrHoldsGpu && !forceGpuRestart)
                     .ConfigureAwait(false);
-                if (_disposed != 0) return;
+                // Shutdown may have Stop()'d under a gate timeout while we were starting —
+                // never leave a freshly spawned llama after dispose won.
+                if (_disposed != 0)
+                {
+                    try { llama.Stop(); } catch { /* ignore */ }
+                    return;
+                }
                 _settings.TranslateUrl = llama.BaseUrl;
                 _translateReady = true;
                 _translateRunningOnCpu = asrHoldsGpu && !forceGpuRestart && llama.Spawned;

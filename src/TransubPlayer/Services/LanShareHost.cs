@@ -20,6 +20,7 @@ public sealed class LanShareHost : IDisposable
     private CancellationTokenSource? _lifetime;
     private int _disposed;
     private string? _lastError;
+    private Task? _stopTask;
 
     public bool IsRunning
     {
@@ -175,7 +176,18 @@ public sealed class LanShareHost : IDisposable
         return IsRunning;
     }
 
-    public async Task StopAsync(bool announcePhoneDisconnect = true)
+    public Task StopAsync(bool announcePhoneDisconnect = true)
+    {
+        lock (_gate)
+        {
+            if (_stopTask is { IsCompleted: false } pending)
+                return pending;
+            _stopTask = StopCoreAsync(announcePhoneDisconnect);
+            return _stopTask;
+        }
+    }
+
+    private async Task StopCoreAsync(bool announcePhoneDisconnect)
     {
         LanShareServer? server;
         LanWatchSession? session;
@@ -213,6 +225,15 @@ public sealed class LanShareHost : IDisposable
     {
         if (wantEnabled)
         {
+            // Wait for an in-flight stop before restarting — avoids overlapping stop/start.
+            Task? pendingStop;
+            lock (_gate) pendingStop = _stopTask is { IsCompleted: false } t ? t : null;
+            if (pendingStop is not null)
+            {
+                _ = RestartAfterStopAsync(pendingStop);
+                return;
+            }
+
             if (!IsRunning)
                 Start();
             else
@@ -225,6 +246,15 @@ public sealed class LanShareHost : IDisposable
         {
             _ = StopAsync();
         }
+    }
+
+    private async Task RestartAfterStopAsync(Task pendingStop)
+    {
+        try { await pendingStop.ConfigureAwait(false); }
+        catch { /* ignore */ }
+        if (_disposed != 0 || !_settings.LanShareEnabled) return;
+        if (!IsRunning)
+            Start();
     }
 
     public void RefreshAuthFromSettings()

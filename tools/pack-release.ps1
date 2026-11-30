@@ -24,7 +24,7 @@ Set-Location $root
 $csproj = Join-Path $root "src\TransubPlayer\TransubPlayer.csproj"
 if (-not (Test-Path $csproj)) { throw "Project not found: $csproj" }
 
-$version = "1.8.0"
+$version = "1.8.1"
 Select-Xml -Path $csproj -XPath "//Version" -ErrorAction SilentlyContinue |
     ForEach-Object { if ($_.Node.InnerText) { $version = $_.Node.InnerText.Trim() } }
 
@@ -298,7 +298,44 @@ function Show-Summary {
     Write-Host "tag 用 v$version。"
 }
 
+function Assert-ReleaseOverlay {
+    $props = Join-Path $root "release-only\TransubPlayer.Release.props"
+    if (-not (Test-Path $props)) {
+        throw @"
+正式打包需要本机 release-only/ 叠加层（直播解析 + AV 词库），开源树故意不含这些内容。
+详见 docs/oss-boundary.md ；维护者机器应已有 release-only/。
+"@
+    }
+    Write-Host "release-only overlay: OK"
+}
+
+function Ensure-DomainPack {
+    $seal = Join-Path $root "release-only\Lexicon\Assets\domain-pack.seal"
+    $build = Join-Path $root "release-only\tools\build-domain-pack.ps1"
+    if (Test-Path $seal) {
+        Write-Host ("domain-pack.seal: OK ({0:N1} KB)" -f ((Get-Item $seal).Length / 1KB))
+        return
+    }
+    if (-not (Test-Path $build)) {
+        Write-Host "WARN: domain-pack.seal missing and build-domain-pack.ps1 not found — release will fall back to plaintext JSON if present"
+        return
+    }
+    Write-Host "domain-pack.seal missing — building…"
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $build
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $seal)) {
+        throw "Failed to build domain-pack.seal (run release-only\tools\sync-preview-lexicon.ps1 first)"
+    }
+}
+
+function Assert-OssClean {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "tools\assert-oss-clean.ps1") -Root $root
+    if ($LASTEXITCODE -ne 0) { throw "assert-oss-clean.ps1 failed" }
+}
+
 Assert-Dotnet
+Assert-OssClean
+Assert-ReleaseOverlay
+Ensure-DomainPack
 Assert-LocPacks
 Ensure-Native
 Publish-App

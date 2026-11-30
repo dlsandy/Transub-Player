@@ -19,7 +19,11 @@ tools/_gh/
 .build-check2/
 .build-check-*/
 
-.cursor/
+# Ignore Cursor local state, but keep the tracked OSS compliance rule.
+.cursor/*
+!.cursor/rules/
+.cursor/rules/*
+!.cursor/rules/oss-compliance.mdc
 AGENTS.md
 __pycache__/
 *.pyc
@@ -27,6 +31,19 @@ __pycache__/
 /cover.jpg
 /transub-player.png
 /transub-player-text.png
+
+# Private release overlay (live-cam + AV lexicons) — never publish
+/release-only/
+
+# Safety net if sensitive assets are dropped back into the public tree
+**/av-domain-glossary.json
+**/av-actor-glossary.json
+**/ja-asr-domain-fixes.json
+**/ja-asr-adult-fixes.json
+**/mt-trained-remaps.json
+**/domain-pack.seal
+tools/_seal_stripchat.py
+tools/StripchatLiveProbe/
 
 
 

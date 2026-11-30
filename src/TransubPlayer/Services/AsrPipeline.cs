@@ -379,13 +379,23 @@ internal sealed class AsrPipeline : IDisposable
         }
     }
 
-    public void Detach() => ReleaseModel();
+    /// <summary>
+    /// Drop the Whisper factory only when idle. Prefer <see cref="Dispose"/> for full teardown.
+    /// </summary>
+    public void Detach()
+    {
+        if (HasActiveJob || IsRunTaskAlive) return;
+        if (!_factoryGate.Wait(0)) return;
+        try { ReleaseModel(); }
+        finally { _factoryGate.Release(); }
+    }
 
     public void Dispose()
     {
         try { _jobCts?.Cancel(); } catch { /* ignore */ }
         try { _runTask?.Wait(TimeSpan.FromSeconds(8)); } catch { /* ignore */ }
         _jobCts?.Dispose();
+        // Never ReleaseModel without the gate — ProcessAsync may still touch WhisperFactory.
         try
         {
             if (_factoryGate.Wait(TimeSpan.FromSeconds(2)))
@@ -393,14 +403,23 @@ internal sealed class AsrPipeline : IDisposable
                 try { ReleaseModel(); }
                 finally { _factoryGate.Release(); }
             }
-            else
+            else if (!IsRunTaskAlive && _factoryGate.Wait(0))
             {
-                ReleaseModel();
+                try { ReleaseModel(); }
+                finally { _factoryGate.Release(); }
             }
+            else
+                _log("ASR dispose: factory kept (run still active or gate busy)");
         }
         catch
         {
-            ReleaseModel();
+            if (!IsRunTaskAlive && _factoryGate.Wait(0))
+            {
+                try { ReleaseModel(); }
+                finally { try { _factoryGate.Release(); } catch { /* ignore */ } }
+            }
+            else
+                _log("ASR dispose: factory kept after error");
         }
 
         try { _jobGate.Dispose(); } catch { /* ignore */ }

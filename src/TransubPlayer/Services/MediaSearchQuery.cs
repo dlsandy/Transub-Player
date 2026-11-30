@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace TransubPlayer.Services;
 
-/// <summary>Search keywords derived from a media filename (JAV code or cleaned title).</summary>
+/// <summary>Search keywords derived from a media filename (catalog code or cleaned title).</summary>
 internal sealed class MediaSearchQuery
 {
     private static readonly Regex Fc2Pattern = new(

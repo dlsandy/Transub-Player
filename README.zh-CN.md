@@ -26,7 +26,7 @@
   <img src="docs/images/cover.jpg" alt="Transub Player — 边看边出双语字幕" width="900">
 </p>
 
-> Windows 本地播放器 · 当前版本 1.8.0  
+> Windows 本地播放器 · 当前版本 1.8.1  
 > 从 [GitHub](https://github.com/dlsandy/Transub-Player/releases) 或 [GitCode](https://gitcode.com/AndyDai/Transub-Player/releases) 下载安装程序或便携包即可使用。软件内也可「检查更新」检查并升级至新版本。
 
 ---
@@ -140,6 +140,8 @@
 powershell -ExecutionPolicy Bypass -File tools\fetch-mpv.ps1
 dotnet run --project src\TransubPlayer\TransubPlayer.csproj
 ```
+
+公开仓库故意不含部分正式版模块（站点专用直播解析、随包 AV 域词库）。边界说明见 [docs/oss-boundary.md](docs/oss-boundary.md)。官方安装包在维护者本机用私有 `release-only/` 叠加层打包。
 
 打包发行版（Player + mpv + 内嵌 Whisper，不含模型权重），产物输出到 `artifacts\pack\`（安装程序 + 便携 zip；需本机安装 [Inno Setup 6](https://jrsoftware.org/isinfo.php) 才会生成 setup）：
 

@@ -50,6 +50,8 @@ internal sealed class PreviewSubtitleSync : IDisposable
     private string? _zhSrt;
     private string? _dualSrt;
     private string? _displaySrt;
+    /// <summary>UTC ticks until which FSW debounce should ignore (OnSourceChanged already ingested).</summary>
+    private long _ignoreWatchUntilTicks;
 
     public int CueCount { get; private set; }
     public int TranslatedCount { get; private set; }
@@ -152,6 +154,8 @@ internal sealed class PreviewSubtitleSync : IDisposable
 
     public void OnSourceChanged()
     {
+        // Immediate ingest from ASR flush — suppress the ~450ms FSW echo that would re-parse.
+        Volatile.Write(ref _ignoreWatchUntilTicks, DateTime.UtcNow.AddMilliseconds(700).Ticks);
         if (_sourceSrt is not null)
             OnSrtChanged(_sourceSrt);
     }
@@ -464,6 +468,10 @@ internal sealed class PreviewSubtitleSync : IDisposable
             var applied = 0;
             lock (_cueLock)
             {
+                var byKey = new Dictionary<string, Cue>(_cues.Count);
+                foreach (var c in _cues)
+                    byKey.TryAdd(Key(c), c);
+
                 for (var i = 0; i < pending.Count; i++)
                 {
                     if (!map.TryGetValue(i + 1, out var zh) || string.IsNullOrWhiteSpace(zh)) continue;
@@ -483,11 +491,11 @@ internal sealed class PreviewSubtitleSync : IDisposable
                     }
 
                     pending[i].Zh = zh;
-                    _translated[Key(pending[i])] = 1;
-                    _mtSkip.TryRemove(Key(pending[i]), out _);
-                    var live = _cues.FirstOrDefault(c => Math.Abs(c.Start - pending[i].Start) < 0.05
-                        && string.Equals(c.Text, pending[i].Text, StringComparison.Ordinal));
-                    if (live is not null) live.Zh = zh;
+                    var pendingKey = Key(pending[i]);
+                    _translated[pendingKey] = 1;
+                    _mtSkip.TryRemove(pendingKey, out _);
+                    if (byKey.TryGetValue(pendingKey, out var live))
+                        live.Zh = zh;
                     applied++;
                 }
 
@@ -593,7 +601,8 @@ internal sealed class PreviewSubtitleSync : IDisposable
             _reloadPending = false;
             _applySub(_displaySrt!, true);
             _loadedDisplayPath = _displaySrt;
-            _syncedCues = snapshot;
+            lock (_cueLock)
+                _syncedCues = snapshot;
             return;
         }
 
@@ -659,7 +668,8 @@ internal sealed class PreviewSubtitleSync : IDisposable
 
             _applySub(_displaySrt, true);
             _loadedDisplayPath = _displaySrt;
-            _syncedCues = snapshot;
+            lock (_cueLock)
+                _syncedCues = snapshot;
             return;
         }
 
@@ -682,7 +692,8 @@ internal sealed class PreviewSubtitleSync : IDisposable
                 _reloadPending = false;
                 _reloadSub();
                 _loadedDisplayPath = _displaySrt;
-                _syncedCues = snapshotForSync;
+                lock (_cueLock)
+                    _syncedCues = snapshotForSync;
             }
             catch (Exception ex)
             {
@@ -870,7 +881,12 @@ internal sealed class PreviewSubtitleSync : IDisposable
 
         timer.Elapsed += (_, _) =>
         {
-            try { OnSrtChanged(srtPath); }
+            try
+            {
+                if (DateTime.UtcNow.Ticks < Volatile.Read(ref _ignoreWatchUntilTicks))
+                    return;
+                OnSrtChanged(srtPath);
+            }
             catch (Exception ex) { _log(ex.Message); }
         };
         _watcher.Changed += (_, _) => bounce();
@@ -885,12 +901,22 @@ internal sealed class PreviewSubtitleSync : IDisposable
         if (_disposed) return;
         var incoming = SubtitleFile.ParseSrt(srtPath);
         if (incoming.Count == 0) return;
+        // Torn/partial snapshots should be rare after atomic SRT write; still reject shrinks.
+        // ASR streaming only grows the file — a sudden large drop is almost always a bad read.
+        lock (_cueLock)
+        {
+            if (_cues.Count >= 8 && incoming.Count < _cues.Count * 3 / 4)
+                return;
+        }
+
         var profile = _getContentProfile();
         var route = _getMtRoute();
         PreviewTextSanitize.CleanAsrCues(incoming, _settings, profile);
         if (incoming.Count == 0) return;
         lock (_cueLock)
         {
+            if (_cues.Count >= 8 && incoming.Count < _cues.Count * 3 / 4)
+                return;
             SubtitleFile.MergePreserveZh(_cues, incoming);
             RebuildTranslatedKeys();
             CueCount = _cues.Count;

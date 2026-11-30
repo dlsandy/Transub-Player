@@ -1420,8 +1420,10 @@ public partial class SettingsWindow : Window
 
     private void DisposePackAsr()
     {
-        try { _packAsr?.Detach(); } catch { /* ignore */ }
+        var asr = _packAsr;
         _packAsr = null;
+        // Full Dispose (cancel + gated factory release) — Detach alone can tear down mid-job.
+        try { asr?.Dispose(); } catch { /* ignore */ }
     }
 
     private void SettingsWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)

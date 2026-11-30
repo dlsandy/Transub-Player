@@ -61,10 +61,8 @@ internal static class SceneProfiles
         if (ContainsAny(hay, EsAudioKeys))
             return P(SourceLanguages.Es, "film", "es-audio");
 
-        if (ContainsAny(hay, SoftKeys))
-            return P(SourceLanguages.Ja, "av_soft", "ja-soft");
-        if (ContainsAny(hay, GalKeys))
-            return P(SourceLanguages.Ja, "av_soft", "game-gal");
+        if (ReleaseFeatures.Scene.TryMatch(hay) is { } avSoft)
+            return avSoft;
         if (ContainsAny(hay, AnimeKeys))
             return P(SourceLanguages.Ja, "anime", "ja-anime");
         if (ContainsAny(hay, KVarietyKeys))
@@ -97,13 +95,6 @@ internal static class SceneProfiles
     private static SceneProfile P(string language, string profile, string hint)
         => new(language, profile, hint);
 
-    private static readonly string[] SoftKeys =
-    [
-        "fc2", "heyzo", "1pondo", "caribbean", "カリビアン", "无码", "無碼", "有码", "有碼",
-        "素人", "软声", "軟声", "ssis-", "midv-", "stars-", "sone-", "pred-", "ipzz-", "ipx-",
-        "fthtd-", "mida-", "juq-", "same-", "cawd-", "ssni-", "adn-", "stk-",
-    ];
-    private static readonly string[] GalKeys = ["galgame", "ギャルゲー", "eroge", "エロゲ", "同人音声"];
     private static readonly string[] AnimeKeys = ["anime", "アニメ", "番剧", "番劇", "ova", "oad", "剧场版", "劇場版"];
     private static readonly string[] KVarietyKeys = ["韩综", "韓綜"];
     private static readonly string[] KDramaKeys = ["韩剧", "韓劇", "kdrama", "k-drama", "한국"];

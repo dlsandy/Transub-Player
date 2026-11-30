@@ -4,11 +4,10 @@ using System.Text.RegularExpressions;
 namespace TransubPlayer.Services;
 
 /// <summary>
-/// Transub JA ASR domain mishear table (免税→メンエス 等).
-/// Bundled file merges TDP D01: <c>shared/ja-asr-domain-fixes.json</c> + opaque adult ASR.
-/// Sync: <c>tools/sync-preview-lexicon.ps1</c>.
+/// Public, non-adult JA ASR mishear table shipped with OSS builds.
+/// Full / adult pairs live in Transub shared JSON or <c>domain-pack.seal</c> (release-only).
 /// </summary>
-internal static class JaAsrDomainLexicon
+internal static class JaAsrGeneralLexicon
 {
     private static readonly object Gate = new();
     private static (string From, string To)[]? _pairs;
@@ -37,7 +36,6 @@ internal static class JaAsrDomainLexicon
                 cur = cur.Replace(from, to, StringComparison.Ordinal);
         }
 
-        // Mid-line Whisper おはよう glued onto real dialogue
         if (!Regex.IsMatch(cur.Trim(), @"^おはよう|^おはようございます"))
         {
             var stripped = Regex.Replace(
@@ -110,19 +108,9 @@ internal static class JaAsrDomainLexicon
 
     private static IEnumerable<string> CandidatePaths()
     {
-        foreach (var p in TransubSharedAssets.EnumerateAssetCandidates(
-                     "ja-asr-domain-fixes.json",
-                     bundledFallbacks:
-                     [
-                         Path.Combine(AppContext.BaseDirectory, "Assets", "ja-asr-domain-fixes.json"),
-                         Path.Combine(AppContext.BaseDirectory, "ja-asr-domain-fixes.json"),
-                         Path.Combine(AppPaths.ProjectRoot, "src", "TransubPlayer", "Assets", "ja-asr-domain-fixes.json"),
-                         Path.Combine(AppPaths.AppDataDir, "ja-asr-domain-fixes.json"),
-                     ]))
-            yield return p;
-
-        // Transub Pro active TDP overlay (when Transub desktop applied D01)
-        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        yield return Path.Combine(local, "Transub", "tdp", "active", "d01.json");
+        yield return Path.Combine(AppContext.BaseDirectory, "Assets", "ja-asr-general-fixes.json");
+        yield return Path.Combine(AppContext.BaseDirectory, "ja-asr-general-fixes.json");
+        yield return Path.Combine(AppPaths.ProjectRoot, "src", "TransubPlayer", "Assets", "ja-asr-general-fixes.json");
+        yield return Path.Combine(AppPaths.AppDataDir, "ja-asr-general-fixes.json");
     }
 }

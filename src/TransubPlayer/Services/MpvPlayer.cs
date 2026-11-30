@@ -105,10 +105,7 @@ internal sealed class MpvPlayer : IDisposable
         };
 
         var hasInitial = !string.IsNullOrWhiteSpace(initialMedia);
-        var isLiveHls = hasInitial
-                        && (initialMedia!.Contains(".m3u8", StringComparison.OrdinalIgnoreCase)
-                            || initialMedia.Contains(LiveCamSeal.SacToken, StringComparison.OrdinalIgnoreCase)
-                            || initialMedia.Contains(LiveCamSeal.DoppioToken, StringComparison.OrdinalIgnoreCase));
+        var isLiveHls = hasInitial && ReleaseFeatures.LivePlayback.NeedsLiveLightIpc(initialMedia);
 
         _liveLightIpc = isLiveHls;
 
@@ -268,10 +265,7 @@ internal sealed class MpvPlayer : IDisposable
 
         try
         {
-            var isHls = mediaPath.Contains(".m3u8", StringComparison.OrdinalIgnoreCase)
-                        || mediaPath.Contains(LiveCamSeal.SacToken, StringComparison.OrdinalIgnoreCase)
-                        || mediaPath.Contains(LiveCamSeal.DoppioToken, StringComparison.OrdinalIgnoreCase);
-            if (isHls)
+            var isHls = ReleaseFeatures.LivePlayback.NeedsLiveLightIpc(mediaPath);            if (isHls)
             {
                 SetProperty("cache", "yes");
                 SetProperty("demuxer-readahead-secs", 60);

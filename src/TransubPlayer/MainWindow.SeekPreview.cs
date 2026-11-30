@@ -103,6 +103,8 @@ public partial class MainWindow
     private void HideSeekPreview()
     {
         try { _seekPreviewCts?.Cancel(); } catch { /* ignore */ }
+        _seekPreviewCts?.Dispose();
+        _seekPreviewCts = null;
         _seekPreviewSeconds = -1;
         if (SeekPreviewPopup.IsOpen)
             SeekPreviewPopup.IsOpen = false;

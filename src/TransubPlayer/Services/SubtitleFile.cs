@@ -140,7 +140,10 @@ internal static class SubtitleFile
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        // Atomic replace — FileSystemWatcher / OnSourceChanged must never parse a half-written SRT.
+        var tmp = path + ".tmp";
+        File.WriteAllText(tmp, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        File.Move(tmp, path, overwrite: true);
     }
 
     public static string FormatCueBody(Cue cue, SubtitleDisplayMode mode)

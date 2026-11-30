@@ -519,7 +519,7 @@
     <sys:String x:Key="Str.Settings.Models.TranslateInGeneral">번역 언어는 일반에서 선택하세요.</sys:String>
     <sys:String x:Key="Str.Settings.General.LiveSourceHint">외부 자막 우선 / SubtitleCat / 자동 인식 / 번역 대기는 제어줄 소스가 실시간일 때만 적용됩니다. 로컬, 온라인, 끄기는 해당 확인란을 무시합니다.</sys:String>
     <sys:String x:Key="Str.Settings.SubtitleCat.Fetch">로컬 자막이 없으면 SubtitleCat에서 검색해 받을 항목을 고릅니다</sys:String>
-    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">제목으로 검색하며 JAV 코드를 자동 추출합니다. SubtitleCat에 닿지 않으면 迅雷로 넘어갑니다. 실패는 표시된 뒤 인식이 이어집니다.</sys:String>
+    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">제목으로 검색하며 품번·키워드를 자동 추출합니다. SubtitleCat에 닿지 않으면 迅雷로 넘어갑니다. 실패는 표시된 뒤 인식이 이어집니다.</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay.Current">현재 {0}초</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.RunWizard">구성 마법사 다시 실행</sys:String>
     <sys:String x:Key="Str.Settings.Association.Hint">더블클릭으로 Transub Player로 열 확장자를 선택한 뒤 적용을 누르세요. 사용자별 레지스트리에 쓰며 관리자 권한이 필요 없습니다. 선택을 해제하고 적용하면 이 앱이 설정한 기본값을 제거합니다.</sys:String>
@@ -876,7 +876,7 @@
     <sys:String x:Key="Str.Main.Osd.PlaylistFirst">이미 첫 항목입니다</sys:String>
     <sys:String x:Key="Str.Main.Osd.PlaylistLast">이미 마지막 항목입니다</sys:String>
     <sys:String x:Key="Str.Main.Status.PlaylistCleared">목록을 지웠습니다 (현재 동영상 유지)</sys:String>
-    <sys:String x:Key="Str.Main.Osd.ShiftAppend">Shift+끌어다 놓기로 재생 목록에 추가</sys:String>
+    <sys:String x:Key="Str.Main.Osd.ShiftAppend">Shift+끌어다 놓기: 추가만 하고 재생은 유지</sys:String>
     <sys:String x:Key="Str.Main.Osd.FrontierLegend">회색 = 인식된 원문 · 파랑 = 번역문</sys:String>
     <sys:String x:Key="Str.Main.Seek.NoFrontier">자막이 아직 없습니다 · 탐색 막대에 회색/파란 막대가 나타납니다</sys:String>
     <sys:String x:Key="Str.Main.Seek.NoFrontierEta">자막이 아직 없습니다 · 첫 자막 약 {0}초 후</sys:String>
@@ -1095,6 +1095,11 @@
     <sys:String x:Key="Str.Settings.SubMode.Off">끄기</sys:String>
     <sys:String x:Key="Str.Settings.TextSanitize">가벼운 일본어 수정과 번역 후 정리 (권장)</sys:String>
     <sys:String x:Key="Str.Settings.TextSanitize.Hint">플레이어 쪽 가벼운 정리입니다. 완성 파이프라인은 Transub에 있습니다.</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready">자막 정리: 켜짐 · {0} · {1}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.DomainLoaded">일본어 도메인 {0} · 학습 remap {1} · 도메인 용어 {2}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.DomainPartial">일본어 도메인 {0} (도메인 팩 없음 — Transub 또는 domain-pack.seal)</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.GlossaryCount">용어집 {0}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.GlossaryNone">용어집 없음</sys:String>
     <sys:String x:Key="Str.Settings.WaitFirstZh">더 기다리기: 번역이 목표 시간에 닿을 때까지 재생하지 않음</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen">열면 바로 재생 (번역을 기다리지 않음)</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen.Hint">기본 켜짐: 바로 재생하고, 번역/이중은 따라잡을 때까지 원문 표시. 끄면 첫 번역까지 일시정지.</sys:String>
@@ -1108,7 +1113,7 @@
     <sys:String x:Key="Str.Settings.LockAspect.Hint">창 가장자리를 끌 때 화면비를 유지합니다. 영상이 있으면 그 비율을 쓰며, 전체 화면이나 최대화에서는 무시됩니다.</sys:String>
     <sys:String x:Key="Str.Settings.AlwaysOnTop">항상 위</sys:String>
     <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist">파일 하나를 열 때 같은 폴더의 다른 미디어를 목록에 추가</sys:String>
-    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">파일 하나만 열거나 고를 때만 적용됩니다. 다중 선택, Shift+추가, 재생 목록 파일은 그대로입니다. 파일 이름으로 정렬하며 현재 파일이 먼저입니다.</sys:String>
+    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">파일 하나만 열거나 고를 때만 적용됩니다. 다중 선택, Shift+추가(재생 유지), 재생 목록 파일은 그대로입니다. 새로 연 미디어는 기존 목록에 추가되며 비우지 않습니다. 파일 이름으로 정렬하며 현재 파일이 먼저입니다.</sys:String>
     <sys:String x:Key="Str.Settings.HideChrome">전체 화면에서 컨트롤 자동 숨김 (아래 가장자리로 마우스 이동)</sys:String>
     <sys:String x:Key="Str.Settings.RememberRecent">최근 파일 기억</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay">전체 화면 숨김 지연 (초)</sys:String>

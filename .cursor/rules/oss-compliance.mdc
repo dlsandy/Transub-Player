@@ -1,0 +1,36 @@
+---
+description: Keep Stripchat/LiveCam and AV lexicons out of the public OSS tree
+alwaysApply: true
+---
+
+# OSS compliance (release-only boundary)
+
+## Forbidden in the public tree
+
+Do **not** add, restore, or commit any of the following under tracked paths:
+
+- `LiveCam*.cs`, `SealedText.cs`, Stripchat brand hosts/keys, `_seal_stripchat.py`, `StripchatLiveProbe`
+- Bundled AV lexicons: `av-domain-glossary.json`, `av-actor-glossary.json`, `ja-asr-domain-fixes.json`, `mt-trained-remaps.json`, `domain-pack.seal`
+- Their loaders (`AvGlossaryLexicon`, `JaAsrDomainLexicon`, `MtTrainedRemapLexicon`, `DomainPackStore`) as public sources
+- `av_soft` SoftKeys / GalKeys, adult MT prompt suffixes, full EXTRA name-stem tables
+- Public tree **may** ship `ja-asr-general-fixes.json` (non-adult pairs only)
+
+## Where they belong
+
+All of the above live only in gitignored `release-only/`, wired through `ReleaseFeatures` hooks and `TransubPlayer.Release.props`.
+
+## Before finishing related work
+
+Run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\assert-oss-clean.ps1
+```
+
+If the assert fails, move content into `release-only/` — do not weaken the scanner to pass.
+
+## Product copy
+
+Public README/CHANGELOG may say「直播 / 词库」generically; never name Stripchat or claim the OSS tree ships AV domain lexicons / site-specific live resolve.
+
+Details: `docs/oss-boundary.md`.

@@ -22,9 +22,8 @@ internal static class TransubSharedAssets
             _cachedUtc = DateTime.MinValue;
         }
 
-        JaAsrDomainLexicon.Invalidate();
-        MtTrainedRemapLexicon.Invalidate();
-        AvGlossaryLexicon.Invalidate();
+        JaAsrGeneralLexicon.Invalidate();
+        ReleaseFeatures.Lexicon.Invalidate();
         SubtitleGlossaryStore.Invalidate();
     }
 
@@ -175,7 +174,8 @@ internal static class TransubSharedAssets
 
         var lexiconFromTransub = FindSharedFile("ja-asr-domain-fixes.json", settings) is not null
             || FindSharedFile("mt-trained-remaps.json", settings) is not null
-            || FindSharedFile("av-domain-glossary.json", settings) is not null;
+            || FindSharedFile("av-domain-glossary.json", settings) is not null
+            || FindSharedFile("domain-pack.seal", settings) is not null;
 
         return new TransubReuseSummary(
             InstallRoot: install,

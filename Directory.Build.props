@@ -1,0 +1,5 @@
+<Project>
+  <!-- Optional private overlay: live-cam + AV lexicons. Absent on public OSS clones. -->
+  <Import Project="$(MSBuildThisFileDirectory)release-only\TransubPlayer.Release.props"
+          Condition="Exists('$(MSBuildThisFileDirectory)release-only\TransubPlayer.Release.props')" />
+</Project>

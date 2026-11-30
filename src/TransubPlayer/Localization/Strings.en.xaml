@@ -519,7 +519,7 @@ Models {2}</sys:String>
     <sys:String x:Key="Str.Settings.Models.TranslateInGeneral">Choose translation language under General.</sys:String>
     <sys:String x:Key="Str.Settings.General.LiveSourceHint">Prefer sidecar / SubtitleCat / auto ASR / wait-for-translation apply only when the control-bar source is Live. Local, Online, or Off ignore those checkboxes.</sys:String>
     <sys:String x:Key="Str.Settings.SubtitleCat.Fetch">When no local subtitle, search SubtitleCat and pick a download</sys:String>
-    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">Searches by title; JAV codes are auto-extracted. Falls back to Xunlei when SubtitleCat is unreachable. Failures are shown, then ASR continues.</sys:String>
+    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">Searches by title; catalog codes/keywords are auto-extracted. Falls back to Xunlei when SubtitleCat is unreachable. Failures are shown, then ASR continues.</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay.Current">Now {0} s</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.RunWizard">Run setup wizard again</sys:String>
     <sys:String x:Key="Str.Settings.Association.Hint">Check extensions to open with Transub Player on double-click, then click Apply. Writes per-user registry (no admin). Uncheck and apply to remove defaults set by this app.</sys:String>
@@ -876,7 +876,7 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Osd.PlaylistFirst">Already at the first item</sys:String>
     <sys:String x:Key="Str.Main.Osd.PlaylistLast">Already at the last item</sys:String>
     <sys:String x:Key="Str.Main.Status.PlaylistCleared">List cleared (current video kept)</sys:String>
-    <sys:String x:Key="Str.Main.Osd.ShiftAppend">Shift+drop to append to playlist</sys:String>
+    <sys:String x:Key="Str.Main.Osd.ShiftAppend">Shift+drop to append without switching playback</sys:String>
     <sys:String x:Key="Str.Main.Osd.FrontierLegend">Gray = recognized source · Blue = translation</sys:String>
     <sys:String x:Key="Str.Main.Seek.NoFrontier">Subtitles not ready yet · gray/blue bars will appear on the seek bar</sys:String>
     <sys:String x:Key="Str.Main.Seek.NoFrontierEta">Subtitles not ready yet · first cue in about {0}s</sys:String>
@@ -1095,6 +1095,11 @@ speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
     <sys:String x:Key="Str.Settings.SubMode.Off">Off</sys:String>
     <sys:String x:Key="Str.Settings.TextSanitize">Light JA fix-ups and post-MT cleanup (recommended)</sys:String>
     <sys:String x:Key="Str.Settings.TextSanitize.Hint">Player-side light cleanup; production pipeline stays in Transub.</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready">Subtitle cleanup: on · {0} · {1}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.DomainLoaded">JA domain fixes {0} · trained remap {1} · domain terms {2}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.DomainPartial">JA domain fixes {0} (domain pack not loaded — install Transub or domain-pack.seal)</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.GlossaryCount">glossary {0}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.GlossaryNone">glossary none</sys:String>
     <sys:String x:Key="Str.Settings.WaitFirstZh">Wait longer: don't play until translation reaches target duration</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen">Play immediately on open (don't wait for translation)</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen.Hint">On by default: play immediately; Translation/Bilingual shows source while translation catches up near the playhead. Uncheck to pause until the first translated batch.</sys:String>
@@ -1108,7 +1113,7 @@ speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
     <sys:String x:Key="Str.Settings.LockAspect.Hint">Keep picture aspect while dragging window edges. Uses the video aspect when available; ignored in fullscreen or maximized.</sys:String>
     <sys:String x:Key="Str.Settings.AlwaysOnTop">Always on top</sys:String>
     <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist">Add other media in the same folder when opening one file</sys:String>
-    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">Applies when you open or pick a single file only; multi-select, Shift+append, and playlist files are unchanged. Sorted by file name; current file first.</sys:String>
+    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">Applies when you open or pick a single file only; multi-select, Shift+append-without-switching, and playlist files are unchanged. Newly opened media is appended — the playlist is not cleared. Sorted by file name; current file first.</sys:String>
     <sys:String x:Key="Str.Settings.HideChrome">Auto-hide controls in fullscreen (move mouse to bottom edge)</sys:String>
     <sys:String x:Key="Str.Settings.RememberRecent">Remember recent files</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay">Fullscreen hide delay (seconds)</sys:String>

@@ -172,9 +172,7 @@ internal sealed class TranslateClient : IDisposable
         var srcCode = IsoLangCode(src, isSource: true);
         var tgtCode = IsoLangCode(tgt, isSource: false);
         var tgtName = TranslateTargets.EnglishLabel(tgt);
-        var soft = IsAvSoft(contentProfile)
-            ? " Keep adult tone, moans, and onomatopoeia; do not sanitize or refuse."
-            : "";
+        var soft = ReleaseFeatures.TranslatePrompt.SoftSuffix(contentProfile, murasaki: false);
         var scriptRule = tgt switch
         {
             TranslateTargets.Ko =>
@@ -204,9 +202,7 @@ internal sealed class TranslateClient : IDisposable
         var script = tgt == TranslateTargets.ZhHant
             ? "请使用繁体中文（繁體），不要使用简体。"
             : "请使用简体中文，不要使用繁体。";
-        var soft = IsAvSoft(contentProfile)
-            ? "保留成人语气、拟声与语气词，不要回避或净化。"
-            : "";
+        var soft = ReleaseFeatures.TranslatePrompt.SoftSuffix(contentProfile, murasaki: true);
         return "你是一位精通中日双语的资深ACGN翻译家，擅长轻小说、动画与游戏台词的日译中。" +
                script +
                "将每行日文译为流畅自然的中文，贴合二次元语境与人称。" +
@@ -244,9 +240,6 @@ internal sealed class TranslateClient : IDisposable
             _ => "en",
         };
     }
-
-    private static bool IsAvSoft(string? profile)
-        => string.Equals(profile?.Trim(), "av_soft", StringComparison.OrdinalIgnoreCase);
 
     public void Dispose()
     {

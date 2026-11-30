@@ -47,6 +47,17 @@ internal sealed class PlaybackQueue
             Changed?.Invoke();
     }
 
+    public int IndexOf(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return -1;
+        for (var i = 0; i < _items.Count; i++)
+        {
+            if (string.Equals(_items[i], path, StringComparison.OrdinalIgnoreCase))
+                return i;
+        }
+        return -1;
+    }
+
     public bool TryActivate(int index)
     {
         if (index < 0 || index >= _items.Count) return false;

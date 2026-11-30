@@ -29,7 +29,7 @@ Open a video and the picture appears right away; readable subtitles catch up soo
   <img src="docs/images/cover.jpg" alt="Transub Player — live dual subtitles while watching" width="900">
 </p>
 
-> Windows desktop player · v1.8.0  
+> Windows desktop player · v1.8.1  
 > Download the installer or portable zip from [GitHub](https://github.com/dlsandy/Transub-Player/releases) or [GitCode](https://gitcode.com/AndyDai/Transub-Player/releases). You can also use **Check for updates** inside the app.
 
 ---
@@ -143,6 +143,8 @@ Requires Windows + .NET SDK. First run needs network access to fetch mpv and mod
 powershell -ExecutionPolicy Bypass -File tools\fetch-mpv.ps1
 dotnet run --project src\TransubPlayer\TransubPlayer.csproj
 ```
+
+The public tree intentionally omits some release-only modules (site-specific live resolve and bundled AV-domain lexicons). See [docs/oss-boundary.md](docs/oss-boundary.md). Official packs are built with a private `release-only/` overlay on maintainer machines.
 
 Pack a release (Player + mpv + embedded Whisper; model weights not included). Output goes to `artifacts\pack\` (setup + portable zip; [Inno Setup 6](https://jrsoftware.org/isinfo.php) is required to build the setup):
 

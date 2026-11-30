@@ -1,6 +1,20 @@
-# Changelog
+﻿# Changelog
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md)
+
+## [1.8.1] — 2026-11-28
+
+### Improved
+
+- **Playlist open / append:** opening files merges into the existing playlist instead of clearing it; Shift+drop appends without switching the current item. Same-folder auto-add keeps the same behavior.
+
+### Fixed
+
+- Whisper factory detach / dispose no longer races an active recognition job (gate around GPU release).
+- Windows logoff / shutdown asks the main window to close orderly instead of killing child processes mid GPU release.
+- Live subtitle sync ignores the FileSystemWatcher echo after an ASR flush, rejects torn/shrinking SRT reads, and locks cue snapshots more safely.
+
+---
 
 ## [1.8.0] — 2026-11-18
 

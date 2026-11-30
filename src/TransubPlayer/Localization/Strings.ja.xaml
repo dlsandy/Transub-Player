@@ -519,7 +519,7 @@
     <sys:String x:Key="Str.Settings.Models.TranslateInGeneral">訳文言語は「一般」で選択してください。</sys:String>
     <sys:String x:Key="Str.Settings.General.LiveSourceHint">サイドカー優先／SubtitleCat／自動 ASR／訳文待ちは、コントロールバーのソースが「ライブ」のときのみ適用。ローカル、オンライン、オフではそれらのチェックボックスは無視されます。</sys:String>
     <sys:String x:Key="Str.Settings.SubtitleCat.Fetch">ローカル字幕がないとき、SubtitleCat を検索してダウンロードを選択</sys:String>
-    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">タイトルで検索；JAV コードは自動抽出。SubtitleCat に届かない場合は迅雷にフォールバック。失敗は表示され、その後 ASR が続行します。</sys:String>
+    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">タイトルで検索；品番・キーワードは自動抽出。SubtitleCat に届かない場合は迅雷にフォールバック。失敗は表示され、その後 ASR が続行します。</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay.Current">現在 {0} 秒</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.RunWizard">セットアップウィザードを再実行</sys:String>
     <sys:String x:Key="Str.Settings.Association.Hint">ダブルクリックで Transub Player で開く拡張子にチェックを入れ、「適用」をクリック。ユーザー単位のレジストリに書き込み（管理者権限不要）。チェックを外して適用すると、このアプリが設定した既定を解除。</sys:String>
@@ -876,7 +876,7 @@
     <sys:String x:Key="Str.Main.Osd.PlaylistFirst">すでに最初の項目です</sys:String>
     <sys:String x:Key="Str.Main.Osd.PlaylistLast">すでに最後の項目です</sys:String>
     <sys:String x:Key="Str.Main.Status.PlaylistCleared">リストをクリア（現在の動画は保持）</sys:String>
-    <sys:String x:Key="Str.Main.Osd.ShiftAppend">Shift+ドロップでプレイリストに追加</sys:String>
+    <sys:String x:Key="Str.Main.Osd.ShiftAppend">Shift+ドロップで追加（再生は切り替えない）</sys:String>
     <sys:String x:Key="Str.Main.Osd.FrontierLegend">灰色＝認識済み原文 · 青＝訳文</sys:String>
     <sys:String x:Key="Str.Main.Seek.NoFrontier">字幕はまだ準備できていません · シークバーに灰／青バーが表示されます</sys:String>
     <sys:String x:Key="Str.Main.Seek.NoFrontierEta">字幕はまだ準備できていません · 最初の字幕まで約 {0} 秒</sys:String>
@@ -1095,6 +1095,11 @@
     <sys:String x:Key="Str.Settings.SubMode.Off">オフ</sys:String>
     <sys:String x:Key="Str.Settings.TextSanitize">軽い JA 修正と MT 後のクリーンアップ（推奨）</sys:String>
     <sys:String x:Key="Str.Settings.TextSanitize.Hint">プレーヤー側の軽いクリーンアップ；本番パイプラインは Transub。</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready">字幕クリーン：オン · {0} · {1}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.DomainLoaded">日本語域 {0} · 訓練 remap {1} · 域用語 {2}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.DomainPartial">日本語域 {0}（域パック未読込 — Transub または domain-pack.seal）</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.GlossaryCount">用語集 {0}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.GlossaryNone">用語集 なし</sys:String>
     <sys:String x:Key="Str.Settings.WaitFirstZh">長く待つ：訳文が目標時間に達するまで再生しない</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen">開いたらすぐに再生（訳文を待たない）</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen.Hint">既定でオン：すぐに再生し、訳文／二か国語は追いつくまで原文表示。オフにすると最初の訳文まで一時停止。</sys:String>
@@ -1108,7 +1113,7 @@
     <sys:String x:Key="Str.Settings.LockAspect.Hint">ウィンドウ端のドラッグ中に画面比率を維持。利用可能なら動画のアスペクトを使用；フルスクリーン／最大化では無視。</sys:String>
     <sys:String x:Key="Str.Settings.AlwaysOnTop">常に最前面</sys:String>
     <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist">1 ファイルを開くとき同じフォルダの他メディアも追加</sys:String>
-    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">単一ファイルを開く／選ぶときのみ；複数選択、Shift+追加、プレイリストファイルは変更なし。ファイル名順；現在のファイルを先頭。</sys:String>
+    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">単一ファイルを開く／選ぶときのみ；複数選択、Shift+追加（再生切替なし）、プレイリストファイルは変更なし。新しく開いた媒体は既存リストに追加され、クリアしません。ファイル名順；現在のファイルを先頭。</sys:String>
     <sys:String x:Key="Str.Settings.HideChrome">フルスクリーンでコントロールを自動非表示（下端へマウス）</sys:String>
     <sys:String x:Key="Str.Settings.RememberRecent">最近のファイルを記憶</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay">フルスクリーン非表示遅延（秒）</sys:String>

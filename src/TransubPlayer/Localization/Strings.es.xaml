@@ -515,7 +515,7 @@ Modelos {2}
     <sys:String x:Key="Str.Settings.Models.TranslateInGeneral">Elija el idioma de traducción en General.</sys:String>
     <sys:String x:Key="Str.Settings.General.LiveSourceHint">Preferir locales / SubtitleCat / ASR automático / esperar traducción solo aplica cuando la fuente de la barra es «En vivo».</sys:String>
     <sys:String x:Key="Str.Settings.SubtitleCat.Fetch">Sin subtítulo local, buscar en SubtitleCat y elegir una descarga</sys:String>
-    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">Busca por título; extrae códigos JAV. Si SubtitleCat no responde, usa Xunlei. Los fallos se muestran y ASR continúa.</sys:String>
+    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">Busca por título; extrae códigos de catálogo o palabras clave. Si SubtitleCat no responde, usa Xunlei. Los fallos se muestran y ASR continúa.</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay.Current">Now {0} s</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.RunWizard">Run asistente de configuración again</sys:String>
     <sys:String x:Key="Str.Settings.Association.Hint">Marque extensiones para abrir con Transub Player al doble clic y pulse Aplicar. Escribe en el registro del usuario (sin admin). Desmarque y aplique para quitar asociaciones de esta app.</sys:String>
@@ -872,7 +872,7 @@ Modelos {2}
     <sys:String x:Key="Str.Main.Osd.PlaylistFirst">Ya está en el primer elemento</sys:String>
     <sys:String x:Key="Str.Main.Osd.PlaylistLast">Ya está en el último elemento</sys:String>
     <sys:String x:Key="Str.Main.Status.PlaylistCleared">Lista vaciada (se mantiene el video actual)</sys:String>
-    <sys:String x:Key="Str.Main.Osd.ShiftAppend">Mayús+arrastrar para añadir a la lista</sys:String>
+    <sys:String x:Key="Str.Main.Osd.ShiftAppend">Mayús+arrastrar para añadir sin cambiar la reproducción</sys:String>
     <sys:String x:Key="Str.Main.Osd.FrontierLegend">Gris = original reconocido · Azul = traducción</sys:String>
     <sys:String x:Key="Str.Main.Seek.NoFrontier">Subtítulos aún no listos · aparecerán barras gris/azul en la barra de búsqueda</sys:String>
     <sys:String x:Key="Str.Main.Seek.NoFrontierEta">Subtítulos no listos · primer subtítulo en unos {0} s</sys:String>
@@ -1088,6 +1088,11 @@ velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
     <sys:String x:Key="Str.Settings.SubMode.Off">Apagado</sys:String>
     <sys:String x:Key="Str.Settings.TextSanitize">Correcciones ligeras de japonés y limpieza post-MT (recomendado)</sys:String>
     <sys:String x:Key="Str.Settings.TextSanitize.Hint">Limpieza ligera en el reproductor; el flujo de producción sigue en Transub.</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready">Limpieza de subtítulos: sí · {0} · {1}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.DomainLoaded">dominio JA {0} · remap entrenado {1} · términos {2}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.DomainPartial">dominio JA {0} (paquete de dominio no cargado — Transub o domain-pack.seal)</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.GlossaryCount">glosario {0}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.GlossaryNone">glosario vacío</sys:String>
     <sys:String x:Key="Str.Settings.WaitFirstZh">Esperar más: no reproducir hasta que la traducción alcance la duración objetivo</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen">Reproducir de inmediato al abrir (sin esperar traducción)</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen.Hint">Activado por defecto: reproduce al instante; en Traducción/Bilingüe muestra el original mientras la traducción alcanza cerca del cabezal. Desmarque para pausar hasta el primer lote traducido.</sys:String>
@@ -1101,7 +1106,7 @@ velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
     <sys:String x:Key="Str.Settings.LockAspect.Hint">Mantiene la relación de aspecto al arrastrar los bordes. Usa la del video si está disponible; ignorado en pantalla completa o maximizado.</sys:String>
     <sys:String x:Key="Str.Settings.AlwaysOnTop">Siempre encima</sys:String>
     <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist">Añadir otros medios de la misma carpeta al abrir un archivo</sys:String>
-    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">Aplica solo al abrir o elegir un archivo; multiselección, Mayús+añadir y listas no cambian. Ordenado por nombre; el archivo actual primero.</sys:String>
+    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">Aplica solo al abrir o elegir un archivo; multiselección, Mayús+añadir sin cambiar reproducción y listas no cambian. Lo nuevo se añade a la lista existente sin vaciarla. Ordenado por nombre; el archivo actual primero.</sys:String>
     <sys:String x:Key="Str.Settings.HideChrome">Ocultar controles automáticamente en pantalla completa (mueva el ratón al borde inferior)</sys:String>
     <sys:String x:Key="Str.Settings.RememberRecent">Recordar archivos recientes</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay">Retardo de ocultación en pantalla completa (segundos)</sys:String>

@@ -876,7 +876,7 @@
     <sys:String x:Key="Str.Main.Osd.PlaylistFirst">已经是第一个</sys:String>
     <sys:String x:Key="Str.Main.Osd.PlaylistLast">已经是最后一个</sys:String>
     <sys:String x:Key="Str.Main.Status.PlaylistCleared">已清空列表（保留当前影片）</sys:String>
-    <sys:String x:Key="Str.Main.Osd.ShiftAppend">Shift+拖入可追加到列表</sys:String>
+    <sys:String x:Key="Str.Main.Osd.ShiftAppend">Shift+拖入可追加且不切换当前播放</sys:String>
     <sys:String x:Key="Str.Main.Osd.FrontierLegend">灰条=已识别原文 · 蓝条=已译译文</sys:String>
     <sys:String x:Key="Str.Main.Seek.NoFrontier">字幕尚未生成 · 请稍候，进度条上会出现灰/蓝条</sys:String>
     <sys:String x:Key="Str.Main.Seek.NoFrontierEta">字幕尚未生成 · 约 {0} 秒出现第一句</sys:String>
@@ -1095,6 +1095,11 @@
     <sys:String x:Key="Str.Settings.SubMode.Off">关闭</sys:String>
     <sys:String x:Key="Str.Settings.TextSanitize">改善日语错词与译后杂质（推荐开）</sys:String>
     <sys:String x:Key="Str.Settings.TextSanitize.Hint">播放器侧轻量清洗；成片级清洗请用 Transub。</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready">字幕清洗：开 · {0} · {1}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.DomainLoaded">日语域纠错 {0} · 训练 remap {1} · 域术语 {2}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.DomainPartial">日语域纠错 {0}（域词库未加载，可装本机 Transub 或 domain-pack.seal）</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.GlossaryCount">术语 {0}</sys:String>
+    <sys:String x:Key="Str.Sanitize.Ready.GlossaryNone">术语 无</sys:String>
     <sys:String x:Key="Str.Settings.WaitFirstZh">等待更长时间：译文覆盖到指定时长后再播放</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen">打开后立即播放（不等译文）</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen.Hint">默认开启：立即播放，译文/双语模式下暂显原文，译文在播放头附近补齐。取消勾选则会先暂停等首批译文。</sys:String>
@@ -1108,7 +1113,7 @@
     <sys:String x:Key="Str.Settings.LockAspect.Hint">拖拽边角缩放时保持画面比例；有影片时按片源比例，全屏/最大化时不生效。</sys:String>
     <sys:String x:Key="Str.Settings.AlwaysOnTop">窗口置顶</sys:String>
     <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist">打开单个文件时，同文件夹其它音视频加入列表</sys:String>
-    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">仅在选择/打开一个文件时生效；多选、Shift 追加或播放列表文件不受影响。按文件名排序，当前文件在首位。</sys:String>
+    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">仅在选择/打开一个文件时生效；多选、Shift 仅追加不切换、播放列表文件不受影响。新打开的内容会追加进现有列表而不清空。按文件名排序，当前文件在首位。</sys:String>
     <sys:String x:Key="Str.Settings.HideChrome">全屏时自动隐藏控制栏（鼠标移到画面底部显示）</sys:String>
     <sys:String x:Key="Str.Settings.RememberRecent">记录最近打开的文件</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay">全屏隐藏延迟（秒）</sys:String>

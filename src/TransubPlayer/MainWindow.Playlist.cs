@@ -20,7 +20,7 @@ public partial class MainWindow
 
     public void HandleExternalOpen(string[] paths)
     {
-        if (paths.Length == 0) return;
+        if (paths.Length == 0 || _shutdownStarted || _shutdownComplete) return;
         if (_tray?.IsInTray == true)
             _tray.Restore();
         WindowChromeUtil.ScheduleBringToFront(this);
@@ -30,30 +30,41 @@ public partial class MainWindow
             return;
         }
 
-        _ = OpenFilesAsync(paths, append: false);
+        _ = OpenFilesAsync(paths, appendWithoutPlay: false);
     }
 
-    private async Task OpenFilesAsync(IEnumerable<string> incoming, bool append)
+    /// <param name="appendWithoutPlay">
+    /// Shift+open/drop: append to the playlist and keep the current item playing.
+    /// Default open merges into the existing playlist (does not clear) and plays the first new item.
+    /// </param>
+    private async Task OpenFilesAsync(IEnumerable<string> incoming, bool appendWithoutPlay)
     {
-        var media = BuildOpenQueue(incoming, append);
+        if (_shutdownStarted || _shutdownComplete) return;
+        var media = BuildOpenQueue(incoming, appendWithoutPlay);
         if (media.Count == 0)
         {
             SetStatus(Loc.Get("Main.Status.NoMedia"));
             return;
         }
 
-        if (append && _queue.Count > 0)
+        // Shift: append only — do not interrupt current playback.
+        if (appendWithoutPlay && _queue.Count > 0)
         {
+            var before = _queue.Count;
             _queue.Append(media);
-            SetStatus(Loc.Format("Main.Status.PlaylistAdded", media.Count, _queue.Count));
-            _preview?.ShowOsd(Loc.Format("Main.Osd.PlaylistAdded", media.Count));
-            if (UserTips.ShouldShow(_settings, UserTips.ShiftAppendPlaylist))
-            {
-                UserTips.Dismiss(_settings, UserTips.ShiftAppendPlaylist);
-                _preview?.ShowOsd(Loc.Get("Main.Osd.ShiftAppend"), 2600);
-            }
+            var added = _queue.Count - before;
+            SetStatus(Loc.Format("Main.Status.PlaylistAdded", added, _queue.Count));
+            _preview?.ShowOsd(Loc.Format("Main.Osd.PlaylistAdded", added));
+            MaybeTipShiftAppend();
             ShowPlaylist(true);
             RefreshPlaylistUi();
+            return;
+        }
+
+        // Keep existing playlist entries; open/play the first of the newly requested media.
+        if (_queue.Count > 0)
+        {
+            await MergeAndPlayAsync(media, incoming);
             return;
         }
 
@@ -67,16 +78,81 @@ public partial class MainWindow
         await PlayQueueCurrentAsync();
     }
 
-    private IReadOnlyList<string> BuildOpenQueue(IEnumerable<string> incoming, bool append)
+    private async Task MergeAndPlayAsync(IReadOnlyList<string> media, IEnumerable<string> incoming)
+    {
+        var playPath = media[0];
+        var before = _queue.Count;
+        _queue.Append(media);
+        var added = _queue.Count - before;
+        var idx = _queue.IndexOf(playPath);
+        if (idx >= 0)
+            _queue.TryActivate(idx);
+
+        if (_queue.Count > 1)
+            ShowPlaylist(true);
+
+        if (added > 0)
+        {
+            SetStatus(Loc.Format("Main.Status.PlaylistAdded", added, _queue.Count));
+            if (_settings.AddSameFolderToPlaylist && CountRawPaths(incoming) == 1 && media.Count > 1)
+                _preview?.ShowOsd(Loc.Format("Main.Osd.SameFolderAdded", media.Count));
+            else
+                _preview?.ShowOsd(Loc.Format("Main.Osd.PlaylistAdded", added));
+            MaybeTipShiftAppend();
+        }
+
+        await PlayQueueCurrentAsync();
+    }
+
+    private void MaybeTipShiftAppend()
+    {
+        if (!UserTips.ShouldShow(_settings, UserTips.ShiftAppendPlaylist)) return;
+        UserTips.Dismiss(_settings, UserTips.ShiftAppendPlaylist);
+        _preview?.ShowOsd(Loc.Get("Main.Osd.ShiftAppend"), 2600);
+    }
+
+    private IReadOnlyList<string> BuildOpenQueue(IEnumerable<string> incoming, bool appendWithoutPlay)
     {
         var collected = PlaybackQueue.CollectMedia(incoming);
-        if (append || !_settings.AddSameFolderToPlaylist || collected.Count != 1)
+        // Shift-append only adds what was dropped/picked — do not expand same-folder siblings.
+        if (appendWithoutPlay || !_settings.AddSameFolderToPlaylist || collected.Count != 1)
             return collected;
         if (CountRawPaths(incoming) > 1)
             return collected;
 
         var expanded = PlaybackQueue.CollectSameFolderPlaylist(collected[0]);
         return expanded.Count > 1 ? expanded : collected;
+    }
+
+    /// <summary>
+    /// Update playlist for recent/favorites open: keep existing items, append siblings, activate <paramref name="path"/>.
+    /// </summary>
+    private void SyncQueueForOpen(string path)
+    {
+        IReadOnlyList<string> queue;
+        if (MediaSourceHelper.IsNonLocalMedia(path))
+            queue = [path];
+        else
+        {
+            queue = _settings.AddSameFolderToPlaylist
+                ? PlaybackQueue.CollectSameFolderPlaylist(path)
+                : PlaybackQueue.CollectMedia([path]);
+            if (queue.Count == 0)
+                queue = PlaybackQueue.CollectMedia([path]);
+        }
+
+        if (_queue.Count == 0)
+        {
+            _queue.Replace(queue);
+            return;
+        }
+
+        _queue.Append(queue);
+        var idx = _queue.IndexOf(path);
+        if (idx < 0 && queue.Count > 0)
+            idx = _queue.IndexOf(queue[0]);
+        if (idx >= 0)
+            _queue.TryActivate(idx);
     }
 
     private static int CountRawPaths(IEnumerable<string> incoming)
@@ -99,20 +175,10 @@ public partial class MainWindow
 
     private async Task OpenPathAsync(string path, bool syncQueue = true)
     {
-        if (_preview is null) return;
+        if (_shutdownStarted || _shutdownComplete || _preview is null) return;
         WindowChromeUtil.BringToFront(this);
         if (syncQueue)
-        {
-            if (MediaSourceHelper.IsNonLocalMedia(path))
-                _queue.Replace([path]);
-            else
-            {
-                var queue = _settings.AddSameFolderToPlaylist
-                    ? PlaybackQueue.CollectSameFolderPlaylist(path)
-                    : PlaybackQueue.CollectMedia([path]);
-                _queue.Replace(queue.Count > 0 ? queue : PlaybackQueue.CollectMedia([path]));
-            }
-        }
+            SyncQueueForOpen(path);
 
         var gen = Interlocked.Increment(ref _openGen);
         try { _openCts?.Cancel(); } catch { /* ignore */ }
@@ -246,7 +312,7 @@ public partial class MainWindow
 
     private async void OnMediaEnded()
     {
-        if (_advancing) return;
+        if (_shutdownStarted || _shutdownComplete || _advancing) return;
         // Ignore false EOF shortly after open, but allow auto-next for very short clips.
         var dur = _preview?.Duration ?? 0;
         if (dur >= 2.0 && (DateTime.UtcNow - _openedUtc).TotalSeconds < 1.5)

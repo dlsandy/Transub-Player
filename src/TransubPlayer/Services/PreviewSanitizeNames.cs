@@ -3,47 +3,21 @@ using System.Text.RegularExpressions;
 namespace TransubPlayer.Services;
 
 /// <summary>
-/// Light-preview port of Transub3 name-loop stems, pollution strip, kinship / address fixes.
-/// Full lexicon + honorific extract stays in Transub; Player only needs streaming-path parity.
-/// Source: <c>ja-person-names-core.js</c>, <c>mt-sanitize-core.js</c>, <c>subtitle-glossary-core.js</c>.
+/// Light-preview name-loop / kinship / address fixes.
+/// Full stem tables come from release-only <see cref="ISanitizeNameTable"/>; OSS defaults empty.
 /// </summary>
 internal static class PreviewSanitizeNames
 {
-    /// <summary>Multi-char ZH stems Whisper / MT often invent or loop (EXTRA_POLLUTION + surnames).</summary>
-    internal static readonly string[] MultiLoopStems =
-    [
-        "玲奈", "莉奈", "佳奈", "纱奈", "沙奈", "真理", "理子", "绘真", "绘里",
-        "美咲", "结衣", "阳菜", "春奈", "桃子", "琴音", "黄奈", "奏翔", "斗碧",
-        "乃爱", "爱奈", "露娜", "环奈", "花音", "雏子", "真寻", "圣音", "明日香",
-        "七海", "仓木", "北野", "喜多野", "奈奈", "妮可", "惠梨香", "日奈子",
-        "理绪", "莉子", "真希", "穗香", "绮罗", "铃音", "飞鸟", "麻衣",
-        // Common surname loops (佐藤佐藤…)
-        "佐藤", "铃木", "高桥", "田中", "伊藤", "渡边", "山本", "中村",
-        "小林", "加藤", "吉田", "山田", "佐佐木", "松本", "井上", "木村",
-        "清水", "山口", "阿部", "池田", "桥本", "石川", "前田", "藤田",
-        "小川", "冈田", "后藤", "长谷川", "石井", "村上", "近藤", "坂本",
-        "远藤", "青木", "藤原", "西村", "福田", "太田", "三浦", "冈本",
-        "松田", "中岛", "原田", "小野", "田村", "竹内", "金子", "中川",
-        "中野", "松井", "岩崎", "横山", "上田",
-    ];
+    private static IReadOnlyList<string> MultiLoopStems => ReleaseFeatures.NameTable.MultiLoopStems;
+    private static IReadOnlyList<string> SingleLoopStems => ReleaseFeatures.NameTable.SingleLoopStems;
 
-    internal static readonly string[] SingleLoopStems =
-    [
-        "葵", "嬉", "笑", "爱", "愛", "盐", "塩", "鸭", "鴨", "舞", "桃", "玲", "樱", "凛", "花", "月",
-        "琉", "律", "春", "陆", "蓝", "兰", "翼", "光", "望", "萌", "杏", "铃", "雪", "梦", "林", "森", "原",
-    ];
-
-    internal static readonly string[] LoopTokens = MultiLoopStems
-        .Concat(SingleLoopStems)
-        .Distinct(StringComparer.Ordinal)
-        .OrderByDescending(t => t.Length)
-        .ThenBy(t => t, StringComparer.Ordinal)
-        .ToArray();
-
-    private static readonly HashSet<string> MultiStemSet = new(MultiLoopStems, StringComparer.Ordinal);
-    private static readonly HashSet<string> SingleStemSet = new(SingleLoopStems, StringComparer.Ordinal);
-    private static readonly HashSet<string> AllStemSet = new(
-        MultiLoopStems.Concat(SingleLoopStems), StringComparer.Ordinal);
+    private static IReadOnlyList<string> LoopTokens
+        => MultiLoopStems
+            .Concat(SingleLoopStems)
+            .Distinct(StringComparer.Ordinal)
+            .OrderByDescending(t => t.Length)
+            .ThenBy(t => t, StringComparer.Ordinal)
+            .ToArray();
 
     private static readonly Regex HonorificRe = new(@"(さん|くん|ちゃん|君|様|氏)", RegexOptions.Compiled);
     private static readonly Regex PunctOnlyRe = new(@"^[…⋅・.\s。！？!?～〜ー\-'""\u3000]*$", RegexOptions.Compiled);
@@ -52,7 +26,7 @@ internal static class PreviewSanitizeNames
     private static readonly Regex TrailingHonorific = new(
         @"(?:同学|小姐|先生|桑|君|酱|大人|老师)$", RegexOptions.Compiled);
 
-    /// <summary>ASR / display: strip Whisper name loops using Transub3 EXTRA stems.</summary>
+    /// <summary>ASR / display: strip Whisper name loops using configured stems.</summary>
     public static string StripNameLoops(string text)
     {
         var raw = text ?? "";
@@ -91,8 +65,6 @@ internal static class PreviewSanitizeNames
                 cur = "";
         }
 
-        // Keep single name-call cues (MFYD-185); only wipe when raw had honorific-less debris
-        // and the leftover is still a bare pollution stem — match prior Player behavior.
         if (IsNameOnlyDebris(cur) && !HonorificRe.IsMatch(raw))
             cur = "";
 
@@ -103,7 +75,8 @@ internal static class PreviewSanitizeNames
     {
         var bare = NameBareRe.Replace((text ?? "").Trim(), "");
         if (bare.Length == 0 || bare.Length > 4) return false;
-        return AllStemSet.Contains(bare);
+        return MultiLoopStems.Contains(bare, StringComparer.Ordinal)
+               || SingleLoopStems.Contains(bare, StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -142,7 +115,6 @@ internal static class PreviewSanitizeNames
             }
         }
 
-        // Single-char: whole-cue or consecutive loops only
         foreach (var stem in SingleLoopStems)
         {
             if (!cur.Contains(stem, StringComparison.Ordinal)) continue;
@@ -181,7 +153,6 @@ internal static class PreviewSanitizeNames
         var cur = text ?? "";
         var src = source ?? "";
 
-        // BUILTIN_ADDRESS: dup honorific
         cur = cur.Replace("小姐小姐", "小姐", StringComparison.Ordinal);
         cur = cur.Replace("先生先生", "先生", StringComparison.Ordinal);
 
@@ -211,7 +182,6 @@ internal static class PreviewSanitizeNames
             cur = Regex.Replace(cur, @"(老公)(?:\s*\1)+", "$1");
         }
 
-        // BUILTIN oka_sama: 奥小姐 → 太太 when source has no 奥小姐 and no brother context
         if (cur.Contains("奥小姐", StringComparison.Ordinal)
             && !src.Contains("奥小姐", StringComparison.Ordinal)
             && !Regex.IsMatch(src, @"お兄|お姉|姉さん|兄さん"))
@@ -239,10 +209,8 @@ internal static class PreviewSanitizeNames
             cur = cur.Replace("姐小姐", "姐姐", StringComparison.Ordinal);
         }
 
-        // Legacy Player: 到的XX小姐
         cur = Regex.Replace(cur, @"到的(?=[\u4e00-\u9fffぁ-んァ-ンー]{1,6}(?:小姐|先生|同学|桑|君|酱)?)", "");
 
-        // BUILTIN danna leftover
         if (cur.Contains("旦那小姐", StringComparison.Ordinal))
             cur = cur.Replace("旦那小姐", "老公", StringComparison.Ordinal);
 
@@ -262,7 +230,6 @@ internal static class PreviewSanitizeNames
                           || srcN.Contains(NormalizePersonStem(stem ?? ""), StringComparison.Ordinal)))
             return true;
 
-        // Honorific on raw JA (美咲さん) even when loops elsewhere
         if (Regex.IsMatch(source, Regex.Escape(s) + @"(?:さん|ちゃん|くん|君|様)"))
             return true;
 

@@ -50,9 +50,9 @@ internal static class MediaSourceHelper
             {
                 trimmed = "https://" + trimmed;
             }
-            else if (LiveCamStreamResolver.TryNormalizeBareHandle(trimmed, out var stripchatPage))
+            else if (ReleaseFeatures.Streams.TryNormalizeBareHandle(trimmed, out var livePage))
             {
-                normalized = stripchatPage;
+                normalized = livePage;
                 return true;
             }
         }
@@ -75,7 +75,7 @@ internal static class MediaSourceHelper
 
         if (IsLiveCamPage(path))
         {
-            if (TryParseLiveCamUsername(path, out var user))
+            if (ReleaseFeatures.Streams.TryParseLiveUsername(path, out var user))
                 return Loc.Format("MediaSource.Live.User", user);
         }
 
@@ -91,18 +91,5 @@ internal static class MediaSourceHelper
     }
 
     public static bool IsLiveCamPage(string? url)
-        => LiveCamStreamResolver.IsLiveCamPage(url);
-
-    private static bool TryParseLiveCamUsername(string url, out string username)
-    {
-        username = "";
-        var m = System.Text.RegularExpressions.Regex.Match(
-            url,
-            LiveCamSeal.UserRe,
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-        if (!m.Success) return false;
-        username = m.Groups["user"].Value;
-        var bare = username.Contains('@') ? username[..username.IndexOf('@')] : username;
-        return !string.IsNullOrWhiteSpace(bare);
-    }
+        => ReleaseFeatures.Streams.IsLivePage(url);
 }

@@ -328,13 +328,13 @@ public partial class MainWindow
 
         var paused = _preview.Paused;
         var now = DateTime.UtcNow;
-        // When paused / no media motion, skip heavy work most ticks (still refresh play glyph).
-        var heavyDue = !paused
-            || (now - _lastChromeHeavyUtc).TotalMilliseconds >= 500
+        // Throttle even while playing — _uiTimer already ticks ~200ms; StateChanged floods
+        // during ASR/MT must not re-run full chrome on every cue flush.
+        var heavyDue = (now - _lastChromeHeavyUtc).TotalMilliseconds >= 180
             || paused != _lastChromePaused;
         if (!heavyDue)
         {
-            PlayButton.Content = "▶";
+            PlayButton.Content = paused ? "⏸" : "▶";
             return;
         }
 

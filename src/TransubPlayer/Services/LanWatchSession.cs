@@ -470,10 +470,15 @@ internal sealed class LanWatchSession : IDisposable
     {
         if (_sourceSrt is null || _mediaPath is null) return;
         var incoming = SubtitleFile.ParseSrt(_sourceSrt);
+        if (incoming.Count == 0) return;
         PreviewTextSanitize.CleanAsrCues(incoming, _settings, _scene.ContentProfile);
+        if (incoming.Count == 0) return;
         PlaylistPrefetch.ApplyTranslationCache(incoming, _mediaPath, _settings.TranslateTarget);
         lock (_cueLock)
         {
+            // Same shrink guard as desktop PreviewSubtitleSync — empty/torn reads must not wipe cues.
+            if (_cues.Count >= 8 && incoming.Count < _cues.Count * 3 / 4)
+                return;
             SubtitleFile.MergePreserveZh(_cues, incoming);
             CueCount = _cues.Count;
             TranslatedCount = _cues.Count(c => !string.IsNullOrWhiteSpace(c.Zh));

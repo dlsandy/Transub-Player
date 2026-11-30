@@ -39,6 +39,7 @@ public partial class MainWindow : Window
     private bool _shutdownStarted;
     private bool _shutdownComplete;
     private bool _closeForUpdate;
+    private int _chromeRefreshQueued;
 
     public MainWindow()
     {
@@ -106,7 +107,16 @@ public partial class MainWindow : Window
             // Use lambdas — BeginInvoke(methodGroup) reflects the raw CLR signature.
             // Optional parameters (e.g. RefreshPresetUi(bool = true)) then throw
             // TargetParameterCountException: "Parameter count mismatch."
-            _preview.StateChanged += () => Dispatcher.BeginInvoke(() => RefreshChrome());
+            _preview.StateChanged += () =>
+            {
+                // Coalesce floods from ASR/MT — at most one RefreshChrome queued.
+                if (Interlocked.CompareExchange(ref _chromeRefreshQueued, 1, 0) != 0) return;
+                Dispatcher.BeginInvoke(() =>
+                {
+                    Interlocked.Exchange(ref _chromeRefreshQueued, 0);
+                    RefreshChrome();
+                });
+            };
             _preview.PacksChanged += () => Dispatcher.BeginInvoke(() => RefreshPresetUi());
             _preview.MediaEnded += () => Dispatcher.BeginInvoke(() => OnMediaEnded());
             _preview.VideoSizeChanged += (w, h) => Dispatcher.BeginInvoke(() => FitWindowToVideo(w, h));
@@ -432,7 +442,7 @@ public partial class MainWindow : Window
             Multiselect = true,
         };
         if (dlg.ShowDialog(this) == true)
-            await OpenFilesAsync(dlg.FileNames, append: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+            await OpenFilesAsync(dlg.FileNames, appendWithoutPlay: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
     }
 
     private async void OpenUrl_Click(object sender, RoutedEventArgs e)
@@ -456,23 +466,23 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog() != true || string.IsNullOrWhiteSpace(dlg.Url)) return;
         if (dlg.AddToFavorites)
             TryAddFavoriteFromOpenUrl(dlg.Url);
-        await OpenFilesAsync([dlg.Url], append: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+        await OpenFilesAsync([dlg.Url], appendWithoutPlay: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
     }
 
     private async void ScreenCapture_Click(object sender, RoutedEventArgs e)
-        => await OpenFilesAsync([MediaSourceHelper.DesktopCaptureUrl], append: false);
+        => await OpenFilesAsync([MediaSourceHelper.DesktopCaptureUrl], appendWithoutPlay: false);
 
     private async void Window_Drop(object sender, DragEventArgs e)
     {
         if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0)
         {
-            await OpenFilesAsync(files, append: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+            await OpenFilesAsync(files, appendWithoutPlay: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
             return;
         }
 
         if (e.Data.GetData(DataFormats.Text) is string text
             && MediaSourceHelper.TryNormalizeMedia(text, out var url))
-            await OpenFilesAsync([url], append: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+            await OpenFilesAsync([url], appendWithoutPlay: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
     }
 
     private void Window_DragOver(object sender, DragEventArgs e)

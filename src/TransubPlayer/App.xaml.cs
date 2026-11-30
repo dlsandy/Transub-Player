@@ -31,7 +31,17 @@ public partial class App : System.Windows.Application
                 Interlocked.Exchange(ref _unhandledDialogOpen, 0);
             }
         };
-        SessionEnding += (_, _) => ChildProcessLifetime.KillRemaining();
+        // Logoff/shutdown: ask MainWindow to close orderly (ShutdownAsync). Do not KillRemaining
+        // here — that races Whisper GPU release / mpv quit. OnExit + ProcessExit remain backstops.
+        SessionEnding += (_, _) =>
+        {
+            try
+            {
+                if (MainWindow is { } w)
+                    w.Dispatcher.BeginInvoke(() => { try { w.Close(); } catch { /* ignore */ } });
+            }
+            catch { /* OnExit / ProcessExit backstop */ }
+        };
         AppDomain.CurrentDomain.ProcessExit += (_, _) => ChildProcessLifetime.KillRemaining();
 
         // Zip extracts keep Zone.Identifier; Windows Defender / SmartScreen may block exe + mpv + python.

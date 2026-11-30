@@ -13,8 +13,11 @@ internal sealed record ManagedGgufSpec(
 /// <summary>Lightweight GGUF + llama-server catalog (Player default: TranslateGemma 4B Q4).</summary>
 internal static class ManagedLlmCatalog
 {
-    /// <summary>Latest llama.cpp release tag that ships win-vulkan-x64 (pinned at implement time).</summary>
-    public const string LlamaCppTag = "b10679";
+    /// <summary>Pinned llama.cpp release that ships win-vulkan-x64 (bump + stamp to force reinstall).</summary>
+    public const string LlamaCppTag = "b12791";
+
+    /// <summary>Written beside llama-server.exe so <see cref="ManagedLlmInstaller"/> can detect stale runtimes.</summary>
+    public const string LlamaRuntimeTagFileName = "llama-cpp.tag";
 
     /// <summary>GGUF must reach this fraction of <see cref="ManagedGgufSpec.SizeHintMb"/> to count as complete.</summary>
     public const double GgufCompleteSizeRatio = 0.7;
@@ -66,16 +69,18 @@ internal static class ManagedLlmCatalog
 /// <summary>Downloads llama-server runtime and GGUF into the resolved advanced-llm dirs.</summary>
 internal static class ManagedLlmInstaller
 {
-    public static bool HasLlamaRuntime(AppSettings settings)
+    public static bool HasLlamaRuntime(AppSettings? settings)
     {
         var installRoot = AppPaths.ResolveAdvancedLlmInstallRoot(settings);
+        // Player-managed install root must match the pinned tag (forces upgrade off b10679 etc.).
         if (HasLlamaRuntime(installRoot))
-            return true;
+            return IsCurrentLlamaRuntimeTag(Path.Combine(installRoot, "runtime"));
 
         // Custom dir: only that tree counts so an empty chosen folder still gets installed.
-        if (!string.IsNullOrWhiteSpace(settings.AdvancedLlmPath))
+        if (!string.IsNullOrWhiteSpace(settings?.AdvancedLlmPath))
             return false;
 
+        // Shared / Transub trees: any llama-server is enough (do not overwrite foreign installs).
         return HasLlamaRuntime(AppPaths.ResolveAdvancedLlmRoot(settings));
     }
 
@@ -94,6 +99,29 @@ internal static class ManagedLlmInstaller
         {
             return false;
         }
+    }
+
+    public static bool IsCurrentLlamaRuntimeTag(string runtimeDir)
+    {
+        try
+        {
+            var path = Path.Combine(runtimeDir, ManagedLlmCatalog.LlamaRuntimeTagFileName);
+            if (!File.Exists(path)) return false;
+            var tag = File.ReadAllText(path).Trim();
+            return string.Equals(tag, ManagedLlmCatalog.LlamaCppTag, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static void WriteLlamaRuntimeTag(string runtimeDir)
+    {
+        Directory.CreateDirectory(runtimeDir);
+        File.WriteAllText(
+            Path.Combine(runtimeDir, ManagedLlmCatalog.LlamaRuntimeTagFileName),
+            ManagedLlmCatalog.LlamaCppTag + Environment.NewLine);
     }
 
     public static bool HasPreferredGguf(AppSettings settings)
@@ -231,19 +259,25 @@ internal static class ManagedLlmInstaller
         Action<string> log,
         CancellationToken ct)
     {
-        if (settings is not null ? HasLlamaRuntime(settings) : HasLlamaRuntime())
+        if (HasLlamaRuntime(settings))
         {
             status("翻译运行时已就绪");
             return;
         }
 
+        var installRoot = AppPaths.ResolveAdvancedLlmInstallRoot(settings);
+        var upgrading = HasLlamaRuntime(installRoot)
+                        && !IsCurrentLlamaRuntimeTag(Path.Combine(installRoot, "runtime"));
+
         await ModelDownloadActivity.RunAsync(async token =>
         {
-            var root = AppPaths.ResolveAdvancedLlmInstallRoot(settings);
+            var root = installRoot;
             var runtimeDir = AppPaths.ResolveAdvancedLlmRuntimeDir(settings);
             Directory.CreateDirectory(runtimeDir);
             var zipPath = Path.Combine(root, "llama-server-vulkan.zip");
-            status("正在下载翻译运行时 llama-server（约 32 MB）…");
+            status(upgrading
+                ? $"正在升级翻译运行时 llama-server（{ManagedLlmCatalog.LlamaCppTag}）…"
+                : "正在下载翻译运行时 llama-server（约 37 MB）…");
             log("下载 " + ManagedLlmCatalog.LlamaServerZipUrl);
             await DownloadFileAsync(ManagedLlmCatalog.LlamaServerZipUrl, zipPath, status, token, minCompleteBytes: 20_000_000)
                 .ConfigureAwait(false);
@@ -270,8 +304,9 @@ internal static class ManagedLlmInstaller
 
             if (!File.Exists(Path.Combine(runtimeDir, "llama-server.exe")))
                 throw new InvalidOperationException("llama-server 安装失败。");
-            status("翻译运行时已安装");
-            log("llama-server → " + runtimeDir);
+            WriteLlamaRuntimeTag(runtimeDir);
+            status(upgrading ? "翻译运行时已升级" : "翻译运行时已安装");
+            log($"llama-server {ManagedLlmCatalog.LlamaCppTag} → " + runtimeDir);
         }, ct).ConfigureAwait(false);
     }
 

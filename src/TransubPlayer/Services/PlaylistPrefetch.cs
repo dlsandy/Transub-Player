@@ -160,7 +160,8 @@ internal sealed class PlaylistPrefetch
     public async Task StopAsync(int waitMs = 2000)
     {
         Cancel();
-        var deadline = DateTime.UtcNow.AddMilliseconds(Math.Clamp(waitMs, 200, 10_000));
+        // Shutdown may pass 30s — keep the clamp high enough for a stuck Whisper window.
+        var deadline = DateTime.UtcNow.AddMilliseconds(Math.Clamp(waitMs, 200, 60_000));
         while (DateTime.UtcNow < deadline)
         {
             lock (_gate)
@@ -389,7 +390,9 @@ internal sealed class PlaylistPrefetch
                 .Where(c => !string.IsNullOrWhiteSpace(c.Zh))
                 .Select(c => $"{c.Start:0.00}\t{c.Text.Replace('\t', ' ')}\t{c.Zh!.Replace('\t', ' ')}");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllLines(path, lines);
+            var tmp = path + ".tmp";
+            File.WriteAllLines(tmp, lines);
+            File.Move(tmp, path, overwrite: true);
         }
         catch
         {

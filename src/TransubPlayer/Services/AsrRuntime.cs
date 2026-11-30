@@ -63,13 +63,15 @@ internal static class AsrRuntime
     }
 
     public static bool IsGpuLibraryLoaded()
-        => RuntimeOptions.LoadedLibrary is RuntimeLibrary.Vulkan or RuntimeLibrary.Cuda;
+        => RuntimeOptions.LoadedLibrary is RuntimeLibrary.Vulkan
+            or RuntimeLibrary.Cuda
+            or RuntimeLibrary.Cuda12;
 
     public static string LoadedLibraryLabel()
         => RuntimeOptions.LoadedLibrary switch
         {
             RuntimeLibrary.Vulkan => Loc.Get("Settings.AsrBackend.VulkanShort"),
-            RuntimeLibrary.Cuda => "CUDA",
+            RuntimeLibrary.Cuda or RuntimeLibrary.Cuda12 => "CUDA",
             RuntimeLibrary.Cpu => Loc.Get("Settings.AsrBackend.Cpu"),
             RuntimeLibrary.CpuNoAvx => Loc.Get("Settings.AsrBackend.Cpu"),
             null => Loc.Get("Settings.AsrBackend.NotLoaded"),
@@ -91,7 +93,7 @@ internal static class AsrRuntime
         var preferGpu = PreferGpu(settings);
         var gpuReady = loaded switch
         {
-            RuntimeLibrary.Vulkan or RuntimeLibrary.Cuda => true,
+            RuntimeLibrary.Vulkan or RuntimeLibrary.Cuda or RuntimeLibrary.Cuda12 => true,
             RuntimeLibrary.Cpu or RuntimeLibrary.CpuNoAvx => false,
             // Not loaded yet — show preference so settings UI is not blank.
             _ => preferGpu,
@@ -99,7 +101,7 @@ internal static class AsrRuntime
         var gpuName = loaded switch
         {
             RuntimeLibrary.Vulkan => Loc.Get("Settings.AsrBackend.VulkanShort"),
-            RuntimeLibrary.Cuda => "CUDA",
+            RuntimeLibrary.Cuda or RuntimeLibrary.Cuda12 => "CUDA",
             RuntimeLibrary.Cpu or RuntimeLibrary.CpuNoAvx => Loc.Get("Settings.AsrBackend.Cpu"),
             _ => preferGpu ? Loc.Get("Settings.AsrBackend.VulkanShort") : Loc.Get("Settings.AsrBackend.Cpu"),
         };
@@ -113,7 +115,7 @@ internal static class AsrRuntime
             DetectLanguage = disk.DetectLanguage,
             LiveProbed = true,
             AsrGpuReady = gpuReady,
-            HasCuda = loaded == RuntimeLibrary.Cuda,
+            HasCuda = loaded is RuntimeLibrary.Cuda or RuntimeLibrary.Cuda12,
             GpuName = gpuName,
             AsrBackends = gpuReady ? ["vulkan", "cpu"] : ["cpu"],
         };

@@ -99,7 +99,7 @@ public partial class MainWindow
 
         var selected = _preview?.ActiveSource ?? SubtitleSourceKind.Off;
         var hasLocal = _preview?.HasLocalSubtitle == true;
-        var show = HasMedia && _preview?.IsStreamPlayback != true;
+        var show = HasMedia && _preview?.IsLiveStreamPlayback != true;
         var sig = $"{show}|{selected}|{hasLocal}";
         if (string.Equals(sig, _subSourceUiSig, StringComparison.Ordinal))
             return;
@@ -144,7 +144,7 @@ public partial class MainWindow
 
     private void RefreshLocalSubSwitchUi()
     {
-        if (_preview is null || !HasMedia || _preview.IsStreamPlayback)
+        if (_preview is null || !HasMedia || _preview.IsLiveStreamPlayback)
         {
             if (_localSubUiSig is not null)
             {

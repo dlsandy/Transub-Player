@@ -30,7 +30,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="#2563EB"/>
+                                <Setter TargetName="Track" Property="Background" Value="#F8B62D"/>
                                 <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
                                 <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
                             </Trigger>
@@ -62,19 +62,19 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#E0E7FF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#FFF8E8"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2563EB"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#F8B62D"/>
+                                <Setter Property="Foreground" Value="#14120B"/>
                             </Trigger>
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
                                     <Condition Property="IsSelected" Value="True"/>
                                     <Condition Property="IsMouseOver" Value="True"/>
                                 </MultiTrigger.Conditions>
-                                <Setter TargetName="Bd" Property="Background" Value="#1D4ED8"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#E0A020"/>
+                                <Setter Property="Foreground" Value="#14120B"/>
                             </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -117,15 +117,15 @@
                         <TextBlock x:Name="PasswordStateText" TextWrapping="Wrap" TextAlignment="Center"
                                    Margin="0,6,0,0" FontSize="12" Foreground="#6B7280"/>
                         <TextBlock x:Name="StateText" TextWrapping="Wrap" TextAlignment="Center"
-                                   Margin="0,8,0,0" Foreground="#2563EB" FontWeight="SemiBold"/>
+                                   Margin="0,8,0,0" Foreground="#F8B62D" FontWeight="SemiBold"/>
                     </StackPanel>
                 </Border>
 
-                <Border Background="#EEF2FF" BorderBrush="#C7D2FE" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+                <Border Background="#FFF8E8" BorderBrush="#F0D48A" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="{loc:Loc Lan.Window.SessionTitle}" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                        <TextBlock x:Name="SessionSummaryText" TextWrapping="Wrap" Foreground="#3730A3"/>
-                        <TextBlock x:Name="SessionDetailText" TextWrapping="Wrap" Foreground="#4F46E5" Margin="0,4,0,0" FontSize="12"/>
+                        <TextBlock x:Name="SessionSummaryText" TextWrapping="Wrap" Foreground="#7A5A10"/>
+                        <TextBlock x:Name="SessionDetailText" TextWrapping="Wrap" Foreground="#A67C1A" Margin="0,4,0,0" FontSize="12"/>
                     </StackPanel>
                 </Border>
 

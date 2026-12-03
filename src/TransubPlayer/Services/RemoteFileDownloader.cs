@@ -12,11 +12,20 @@ namespace TransubPlayer.Services;
 /// </summary>
 internal static class RemoteFileDownloader
 {
+    /// <summary>
+    /// GitHub release accelerators commonly reachable from CN.
+    /// Prefixes are prepended to the full https://github.com/... URL.
+    /// Order: prefer stable gh-proxy family, then other public accelerators.
+    /// </summary>
     private static readonly string[] GitHubProxyPrefixes =
     [
-        "https://ghfast.top/",
         "https://gh-proxy.com/",
-        "https://mirror.ghproxy.com/",
+        "https://cdn.gh-proxy.com/",
+        "https://hk.gh-proxy.com/",
+        "https://edgeone.gh-proxy.com/",
+        "https://ghfast.top/",
+        "https://ghproxy.net/",
+        "https://ghproxy.cn/",
     ];
 
     private static readonly Lazy<HttpClient> SharedHttp = new(CreateClient);
@@ -26,7 +35,8 @@ internal static class RemoteFileDownloader
         var handler = new SocketsHttpHandler
         {
             AutomaticDecompression = DecompressionMethods.All,
-            ConnectTimeout = TimeSpan.FromSeconds(30),
+            // Fail over to the next mirror quickly when a host is blocked / unreachable.
+            ConnectTimeout = TimeSpan.FromSeconds(15),
             PooledConnectionLifetime = TimeSpan.FromMinutes(10),
             AllowAutoRedirect = true,
             UseProxy = true,
@@ -87,6 +97,14 @@ internal static class RemoteFileDownloader
         throw new InvalidOperationException(FormatError(last), last);
     }
 
+    /// <summary>Browser-friendly GitHub URL: first CN accelerator, else original.</summary>
+    public static string PreferGitHubMirror(string url)
+    {
+        if (!IsGitHubReleaseUrl(url) || GitHubProxyPrefixes.Length == 0)
+            return url;
+        return GitHubProxyPrefixes[0] + url;
+    }
+
     internal static IReadOnlyList<string> BuildCandidates(string url)
     {
         var list = new List<string>();
@@ -98,20 +116,23 @@ internal static class RemoteFileDownloader
                 list.Add(u);
         }
 
-        Add(url);
-
         if (TryGetHfAlternate(url, out var hfAlt))
-            Add(hfAlt);
-
-        if (IsGitHubReleaseUrl(url))
         {
+            // HF: keep requested endpoint first, then official↔mirror alternate.
+            Add(url);
+            Add(hfAlt);
+        }
+        else if (IsGitHubReleaseUrl(url))
+        {
+            // GitHub: try CN accelerators first — github.com often hangs or fails in CN.
             foreach (var prefix in GitHubProxyPrefixes)
                 Add(prefix + url);
-        }
-
-        // Generic: one extra attempt of the same URL (brief backoff in DownloadAsync).
-        if (list.Count == 1)
             Add(url);
+        }
+        else
+        {
+            Add(url);
+        }
 
         return list;
     }

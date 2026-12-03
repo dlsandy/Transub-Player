@@ -8,7 +8,7 @@ internal sealed class EngineCapabilities
     public EngineKind Kind { get; init; } = EngineKind.Embedded;
     public string? EngineRoot { get; init; }
     public string Label { get; init; } = "";
-    public bool SileroVad { get; init; }
+    public bool TenVad { get; init; }
     public bool DetectLanguage { get; init; } = true;
     public bool LiveProbed { get; init; }
     public bool AsrGpuReady { get; init; }
@@ -26,17 +26,18 @@ internal sealed class EngineCapabilities
             Kind = EngineKind.Embedded,
             EngineRoot = modelsRoot,
             Label = Loc.Get("Settings.Engine.Embedded"),
-            SileroVad = false,
+            TenVad = TenVadNative.IsAvailable,
             DetectLanguage = true,
             LiveProbed = true,
             AsrGpuReady = false,
             HasCuda = false,
+            VadBackends = TenVadNative.IsAvailable ? ["ten"] : [],
         };
 
     public string FormatStatusLine()
     {
         var bits = new List<string> { Label };
-        bits.Add(SileroVad
+        bits.Add(TenVad
             ? Loc.Get("Settings.EngineCaps.VadOn")
             : Loc.Get("Settings.EngineCaps.VadOffLite"));
 

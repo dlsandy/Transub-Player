@@ -24,7 +24,12 @@ public partial class App : System.Windows.Application
             try
             {
                 PlayerLog.Write("UI 未处理异常：" + args.Exception);
-                MessageBox.Show(args.Exception.Message, "Transub Player", MessageBoxButton.OK, MessageBoxImage.Error);
+                var msg = args.Exception.Message;
+                if (args.Exception.InnerException is { } inner
+                    && !string.IsNullOrWhiteSpace(inner.Message)
+                    && !msg.Contains(inner.Message, StringComparison.Ordinal))
+                    msg = msg + "\n\n" + inner.Message;
+                MessageBox.Show(msg, "Transub Player", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {

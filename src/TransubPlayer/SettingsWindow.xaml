@@ -9,22 +9,22 @@
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
         ResizeMode="CanResizeWithGrip"
-        Background="#F3F4F6"
-        Foreground="#111827"
+        Background="#0B0C0E"
+        Foreground="#F3F4F6"
         FontFamily="Segoe UI Variable, Segoe UI"
         FontSize="14"
         FocusVisualStyle="{x:Null}">
     <Window.Resources>
-        <!-- 浅色设置主题：易读、不跟播放器深色壳 -->
-        <Color x:Key="BgColor">#F3F4F6</Color>
-        <Color x:Key="SurfaceColor">#FFFFFF</Color>
-        <Color x:Key="LineColor">#E5E7EB</Color>
-        <Color x:Key="TextColor">#111827</Color>
-        <Color x:Key="MutedColor">#6B7280</Color>
-        <Color x:Key="AccentColor">#2563EB</Color>
-        <Color x:Key="AccentHoverColor">#1D4ED8</Color>
-        <Color x:Key="NavHoverColor">#EEF2FF</Color>
-        <Color x:Key="NavSelectedColor">#DBEAFE</Color>
+        <!-- 2.0 dark cinema — same tokens as player (no light theme) -->
+        <Color x:Key="BgColor">#0B0C0E</Color>
+        <Color x:Key="SurfaceColor">#16181C</Color>
+        <Color x:Key="LineColor">#2A2E36</Color>
+        <Color x:Key="TextColor">#F3F4F6</Color>
+        <Color x:Key="MutedColor">#9CA3AF</Color>
+        <Color x:Key="AccentColor">#F8B62D</Color>
+        <Color x:Key="AccentHoverColor">#E0A020</Color>
+        <Color x:Key="NavHoverColor">#2A2410</Color>
+        <Color x:Key="NavSelectedColor">#3D2E0A</Color>
         <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}"/>
         <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}"/>
         <SolidColorBrush x:Key="LineBrush" Color="{StaticResource LineColor}"/>
@@ -32,11 +32,11 @@
         <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}"/>
         <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
         <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}"/>
-        <SolidColorBrush x:Key="AccentInkBrush" Color="White"/>
+        <SolidColorBrush x:Key="AccentInkBrush" Color="#14120B"/>
         <SolidColorBrush x:Key="NavHoverBrush" Color="{StaticResource NavHoverColor}"/>
         <SolidColorBrush x:Key="NavSelectedBrush" Color="{StaticResource NavSelectedColor}"/>
-        <SolidColorBrush x:Key="FieldBgBrush" Color="#FAFBFC"/>
-        <SolidColorBrush x:Key="DangerBrush" Color="#DC2626"/>
+        <SolidColorBrush x:Key="FieldBgBrush" Color="#12141A"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#F87171"/>
         <sys:Double x:Key="FieldHeight">36</sys:Double>
         <Thickness x:Key="FieldPadding">10,0</Thickness>
 
@@ -65,11 +65,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#F8FAFC"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#CBD5E1"/>
+                                <Setter TargetName="bd" Property="Background" Value="#1E2126"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#3B4450"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#EEF2F7"/>
+                                <Setter TargetName="bd" Property="Background" Value="#12141A"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
@@ -105,8 +105,8 @@
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#1E40AF"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#1E40AF"/>
+                                <Setter TargetName="bd" Property="Background" Value="#C48910"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#C48910"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.45"/>
@@ -176,11 +176,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#CBD5E1"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#3B4450"/>
                             </Trigger>
                             <Trigger Property="IsFocused" Value="True">
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                <Setter TargetName="bd" Property="Background" Value="White"/>
+                                <Setter TargetName="bd" Property="Background" Value="#1A1D24"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.5"/>
@@ -228,8 +228,8 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#CBD5E1"/>
-                                                <Setter TargetName="Bd" Property="Background" Value="White"/>
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B4450"/>
+                                                <Setter TargetName="Bd" Property="Background" Value="#1A1D24"/>
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
                                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
@@ -262,11 +262,11 @@
                                      VerticalContentAlignment="Center"/>
                             <Popup Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
                                    IsOpen="{TemplateBinding IsDropDownOpen}">
-                                <Border Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                <Border Background="#16181C" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
                                         CornerRadius="8" Margin="0,4,0,0" Padding="4"
                                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
                                     <Border.Effect>
-                                        <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.12" Color="#000000"/>
+                                        <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" Color="#000000"/>
                                     </Border.Effect>
                                     <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" CanContentScroll="True">
                                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
@@ -318,24 +318,51 @@
             </Setter>
         </Style>
         <Style TargetType="CheckBox">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="ContentTemplate">
+            <Setter Property="Template">
                 <Setter.Value>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}"
-                                   FontSize="14" Margin="2,0,0,0"/>
-                    </DataTemplate>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal">
+                            <Border x:Name="box" Width="18" Height="18" CornerRadius="4"
+                                    Background="{StaticResource FieldBgBrush}"
+                                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                    VerticalAlignment="Center" Margin="0,0,8,0">
+                                <Path x:Name="check" Data="M3,9 L7,13 L15,4" Stroke="{StaticResource AccentBrush}"
+                                      StrokeThickness="1.8" Fill="Transparent" Stretch="None"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Visibility="Collapsed" Margin="1,0,0,0"/>
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="check" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="box" Property="BorderBrush" Value="#3B4450"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style TargetType="Slider">
+        <!-- Reuse app VolumeSlider chrome so ticks stay readable on dark cinema bg. -->
+        <Style TargetType="Slider" BasedOn="{StaticResource VolumeSlider}">
             <Setter Property="Margin" Value="0,4,0,0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="MinHeight" Value="22"/>
         </Style>
         <Style TargetType="ScrollBar"/>
         <Style TargetType="ScrollViewer">
@@ -535,6 +562,10 @@
                                     <CheckBox x:Name="TextSanitizeBox" Content="{loc:Loc Settings.TextSanitize}" Margin="0,0,0,4"
                                               Checked="DependencyGate_Changed" Unchecked="DependencyGate_Changed"/>
                                     <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.TextSanitize.Hint}"/>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.WatchStrategy}"/>
+                                    <ComboBox x:Name="WatchStrategyBox" Margin="0,0,0,4" MaxWidth="360" HorizontalAlignment="Left"
+                                              SelectionChanged="WatchStrategyBox_SelectionChanged"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.WatchStrategy.Hint}" Margin="0,0,0,8"/>
                                     <CheckBox x:Name="PlayImmediatelyBox" Content="{loc:Loc Settings.PlayImmediatelyOnOpen}" Margin="0,0,0,4"
                                               Checked="DependencyGate_Changed" Unchecked="DependencyGate_Changed"/>
                                     <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.PlayImmediatelyOnOpen.Hint}" Margin="0,0,0,8"/>
@@ -546,8 +577,16 @@
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.WaitZhMinutes}"/>
                                         <ComboBox x:Name="WaitZhMinutesBox"/>
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.WaitZh.DepHint}" Margin="0,0,0,4"/>
-                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.WaitZh.HintLong}" Margin="0"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.WaitZh.DepHint}" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="LiveAsrBox" Content="{loc:Loc Settings.LiveAsr}" Margin="0,0,0,4"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.LiveAsr.Hint}" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="TenVadBox" Content="{loc:Loc Settings.TenVad}" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="TenVadHint" Style="{StaticResource Hint}" Text="{loc:Loc Settings.TenVad.Hint}" Margin="0,0,0,8"/>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.AsrTimingPolish}"/>
+                                    <ComboBox x:Name="AsrTimingPolishBox" Margin="0,0,0,4" MaxWidth="360" HorizontalAlignment="Left"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.AsrTimingPolish.Hint}" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="AutoLoadFinishedSubBox" Content="{loc:Loc Settings.AutoLoadFinishedSubtitle}" Margin="0,0,0,4"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.AutoLoadFinishedSubtitle.Hint}" Margin="0"/>
                                 </StackPanel>
                             </Border>
 
@@ -725,7 +764,7 @@
                                         </StackPanel>
                                     </UniformGrid>
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.Subtitle.PreviewLabel}"/>
-                                    <Border x:Name="SubPreviewPanel" Background="#111827" BorderBrush="#1F2937"
+                                    <Border x:Name="SubPreviewPanel" Background="#12141A" BorderBrush="{StaticResource LineBrush}"
                                             BorderThickness="1" CornerRadius="8" Padding="16,28" Margin="0,0,0,8" MinHeight="88">
                                         <TextBlock x:Name="SubPreviewSample" Text="{loc:Loc Settings.Subtitle.PreviewSample}"
                                                    Foreground="#F9FAFB"

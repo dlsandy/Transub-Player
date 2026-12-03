@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TransubPlayer.Core</RootNamespace>
+    <AssemblyName>TransubPlayer.Core</AssemblyName>
+    <Version>2.0.0-alpha.1</Version>
+    <Description>Platform-agnostic subtitle engine contracts and schedulers for Transub Player 2.0.</Description>
+  </PropertyGroup>
+
+</Project>

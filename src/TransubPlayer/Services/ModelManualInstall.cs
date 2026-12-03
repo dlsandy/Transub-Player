@@ -76,7 +76,8 @@ internal static class ModelManualInstall
                     break;
                 case PresetGapKind.LlamaRuntime:
                     OpenPath(AppPaths.ResolveAdvancedLlmRuntimeDir(settings));
-                    TryOpenUrl(ManagedLlmCatalog.LlamaServerZipUrl);
+                    // Prefer a CN GitHub accelerator so the browser download is usable inland.
+                    TryOpenUrl(RemoteFileDownloader.PreferGitHubMirror(ManagedLlmCatalog.LlamaServerZipUrl));
                     opened = true;
                     break;
                 case PresetGapKind.AsrModel:

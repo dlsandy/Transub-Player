@@ -13,8 +13,8 @@ internal sealed record ManagedGgufSpec(
 /// <summary>Lightweight GGUF + llama-server catalog (Player default: TranslateGemma 4B Q4).</summary>
 internal static class ManagedLlmCatalog
 {
-    /// <summary>Pinned llama.cpp release that ships win-vulkan-x64 (bump + stamp to force reinstall).</summary>
-    public const string LlamaCppTag = "b12791";
+    /// <summary>Pinned llama.cpp release for fresh installs (win-vulkan-x64). Existing installs are kept.</summary>
+    public const string LlamaCppTag = "b12921";
 
     /// <summary>Written beside llama-server.exe so <see cref="ManagedLlmInstaller"/> can detect stale runtimes.</summary>
     public const string LlamaRuntimeTagFileName = "llama-cpp.tag";
@@ -69,12 +69,16 @@ internal static class ManagedLlmCatalog
 /// <summary>Downloads llama-server runtime and GGUF into the resolved advanced-llm dirs.</summary>
 internal static class ManagedLlmInstaller
 {
+    /// <summary>
+    /// True when a usable <c>llama-server.exe</c> is on disk.
+    /// Presence only — do not require <see cref="ManagedLlmCatalog.LlamaCppTag"/> match,
+    /// otherwise every Player release that bumps the pin falsely reports「缺少运行库」and forces a re-download.
+    /// </summary>
     public static bool HasLlamaRuntime(AppSettings? settings)
     {
         var installRoot = AppPaths.ResolveAdvancedLlmInstallRoot(settings);
-        // Player-managed install root must match the pinned tag (forces upgrade off b10679 etc.).
         if (HasLlamaRuntime(installRoot))
-            return IsCurrentLlamaRuntimeTag(Path.Combine(installRoot, "runtime"));
+            return true;
 
         // Custom dir: only that tree counts so an empty chosen folder still gets installed.
         if (!string.IsNullOrWhiteSpace(settings?.AdvancedLlmPath))
@@ -82,6 +86,15 @@ internal static class ManagedLlmInstaller
 
         // Shared / Transub trees: any llama-server is enough (do not overwrite foreign installs).
         return HasLlamaRuntime(AppPaths.ResolveAdvancedLlmRoot(settings));
+    }
+
+    /// <summary>Player-managed runtime exists but is not the pinned download tag (optional upgrade).</summary>
+    public static bool NeedsLlamaRuntimeUpgrade(AppSettings? settings)
+    {
+        var installRoot = AppPaths.ResolveAdvancedLlmInstallRoot(settings);
+        if (!HasLlamaRuntime(installRoot))
+            return false;
+        return !IsCurrentLlamaRuntimeTag(Path.Combine(installRoot, "runtime"));
     }
 
     public static bool HasLlamaRuntime(string? root = null)
@@ -259,15 +272,14 @@ internal static class ManagedLlmInstaller
         Action<string> log,
         CancellationToken ct)
     {
+        // Already usable → keep it. Tag bumps must not force a ~37 MB re-download on every Player upgrade.
         if (HasLlamaRuntime(settings))
         {
-            status("翻译运行时已就绪");
+            status(Localization.Loc.Get("Settings.PackStatus.LlamaReady"));
             return;
         }
 
         var installRoot = AppPaths.ResolveAdvancedLlmInstallRoot(settings);
-        var upgrading = HasLlamaRuntime(installRoot)
-                        && !IsCurrentLlamaRuntimeTag(Path.Combine(installRoot, "runtime"));
 
         await ModelDownloadActivity.RunAsync(async token =>
         {
@@ -275,14 +287,12 @@ internal static class ManagedLlmInstaller
             var runtimeDir = AppPaths.ResolveAdvancedLlmRuntimeDir(settings);
             Directory.CreateDirectory(runtimeDir);
             var zipPath = Path.Combine(root, "llama-server-vulkan.zip");
-            status(upgrading
-                ? $"正在升级翻译运行时 llama-server（{ManagedLlmCatalog.LlamaCppTag}）…"
-                : "正在下载翻译运行时 llama-server（约 37 MB）…");
+            status(Localization.Loc.Get("Settings.Status.LlamaDownloading"));
             log("下载 " + ManagedLlmCatalog.LlamaServerZipUrl);
             await DownloadFileAsync(ManagedLlmCatalog.LlamaServerZipUrl, zipPath, status, token, minCompleteBytes: 20_000_000)
                 .ConfigureAwait(false);
 
-            status("正在解压 llama-server…");
+            status(Localization.Loc.Get("Settings.Status.LlamaExtracting"));
             var extractTemp = Path.Combine(root, "runtime-extract");
             if (Directory.Exists(extractTemp))
                 Directory.Delete(extractTemp, recursive: true);
@@ -305,7 +315,7 @@ internal static class ManagedLlmInstaller
             if (!File.Exists(Path.Combine(runtimeDir, "llama-server.exe")))
                 throw new InvalidOperationException("llama-server 安装失败。");
             WriteLlamaRuntimeTag(runtimeDir);
-            status(upgrading ? "翻译运行时已升级" : "翻译运行时已安装");
+            status(Localization.Loc.Get("Settings.Status.LlamaInstalled"));
             log($"llama-server {ManagedLlmCatalog.LlamaCppTag} → " + runtimeDir);
         }, ct).ConfigureAwait(false);
     }
@@ -339,7 +349,7 @@ internal static class ManagedLlmInstaller
         var root = AppPaths.ResolveAdvancedLlmInstallRoot(settings);
         if (HasGgufForModel(root, spec.Id))
         {
-            status("翻译模型已就绪");
+            status(Localization.Loc.Get("Settings.Models.TranslateDone"));
             return;
         }
 
@@ -349,14 +359,14 @@ internal static class ManagedLlmInstaller
         var minBytes = ManagedLlmCatalog.MinGgufBytes(spec);
         if (IsCompleteGguf(dest, minBytes))
         {
-            status("翻译模型已就绪");
+            status(Localization.Loc.Get("Settings.Models.TranslateDone"));
             return;
         }
 
         var url = ManagedLlmCatalog.ApplyHfMirror(spec.GgufUrl, hfEndpoint);
         await ModelDownloadActivity.RunAsync(async token =>
         {
-            status($"正在下载翻译模型 {spec.DisplayName}（{spec.SizeHint}）…");
+            status(Localization.Loc.Format("Settings.ModelDownload.Starting", spec.DisplayName, spec.SizeHint));
             log("下载 " + url);
             var partial = dest + ".partial";
             try
@@ -369,7 +379,11 @@ internal static class ManagedLlmInstaller
                         ? DownloadProgressUi.FormatBytes(new FileInfo(partial).Length)
                         : "0 B";
                     throw new InvalidOperationException(
-                        $"翻译模型下载不完整（已下载 {actual}，期望约 {spec.SizeHint}）。请重试或检查网络。");
+                        Localization.Loc.Format(
+                            "Settings.ModelDownload.Incomplete",
+                            spec.DisplayName,
+                            actual,
+                            spec.SizeHint));
                 }
 
                 if (File.Exists(dest)) File.Delete(dest);
@@ -381,7 +395,7 @@ internal static class ManagedLlmInstaller
                 throw;
             }
 
-            status("翻译模型已下载");
+            status(Localization.Loc.Get("Settings.Status.GgufDownloaded"));
             log("GGUF → " + dest);
         }, ct).ConfigureAwait(false);
     }

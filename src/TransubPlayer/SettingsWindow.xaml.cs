@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shell;
 using Microsoft.Win32;
+using TransubPlayer.Core;
 using TransubPlayer.Localization;
 using TransubPlayer.Services;
 
@@ -135,6 +136,22 @@ public partial class SettingsWindow : Window
         };
         AsrModelBox.DisplayMemberPath = nameof(LabeledOption.Label);
         AsrModelBox.SelectedValuePath = nameof(LabeledOption.Value);
+
+        EnsureWatchStrategyOptions();
+        WatchStrategyBox.DisplayMemberPath = nameof(LabeledOption.Label);
+        WatchStrategyBox.SelectedValuePath = nameof(LabeledOption.Value);
+
+        AsrTimingPolishBox.ItemsSource = new[]
+        {
+            new LabeledOption(Loc.Get("Settings.AsrTimingPolish.Auto"), "auto"),
+            new LabeledOption(Loc.Get("Settings.AsrTimingPolish.On"), "on"),
+            new LabeledOption(Loc.Get("Settings.AsrTimingPolish.Off"), "off"),
+        };
+        AsrTimingPolishBox.DisplayMemberPath = nameof(LabeledOption.Label);
+        AsrTimingPolishBox.SelectedValuePath = nameof(LabeledOption.Value);
+
+        SubModeBox.DisplayMemberPath = nameof(LabeledOption.Label);
+        SubModeBox.SelectedValuePath = nameof(LabeledOption.Value);
     }
 
     private static LabeledOption[] BuildTranslateTargetOptions() =>
@@ -220,9 +237,21 @@ public partial class SettingsWindow : Window
         RebuildSubModeOptions();
         TextSanitizeBox.IsChecked = _settings.TextSanitizeEnabled;
         GlossaryPathBox.Text = _settings.GlossaryPath;
+        var strategy = WatchStrategies.Parse(_settings.WatchStrategy);
+        if (string.IsNullOrWhiteSpace(_settings.WatchStrategy))
+            strategy = WatchStrategies.FromLegacy(_settings.PlayImmediatelyOnOpen, _settings.WaitForFirstZhBeforePlay);
+        SelectComboValue(WatchStrategyBox, WatchStrategies.ToSetting(strategy), WatchStrategies.WatchAlong);
         PlayImmediatelyBox.IsChecked = _settings.PlayImmediatelyOnOpen;
         AutoRestartAsrBox.IsChecked = _settings.AutoRestartAsrWhenLagging;
         WaitFirstZhBox.IsChecked = _settings.WaitForFirstZhBeforePlay;
+        LiveAsrBox.IsChecked = _settings.LiveAsrEnabled;
+        TenVadBox.IsChecked = _settings.TenVadEnabled;
+        RefreshTenVadGate();
+        SelectComboValue(
+            AsrTimingPolishBox,
+            AppSettings.NormalizeAsrTimingPolish(_settings.AsrTimingPolish),
+            "auto");
+        AutoLoadFinishedSubBox.IsChecked = _settings.AutoLoadFinishedSubtitle;
         SelectComboValue(WaitZhMinutesBox, NormalizeWaitZhMinutes(_settings.WaitForZhMinutes), "1");
         FullscreenQuietOsdBox.IsChecked = _settings.FullscreenQuietOsd;
         ApplySubModeToUi(subMode);
@@ -378,6 +407,19 @@ public partial class SettingsWindow : Window
         AsrGpuDeviceBox.IsEnabled = show && gpuBackend;
     }
 
+    private void RefreshTenVadGate()
+    {
+        if (TenVadBox is null || TenVadHint is null)
+            return;
+
+        var available = TenVadNative.IsAvailable;
+        TenVadBox.IsEnabled = available;
+        TenVadHint.Text = available
+            ? Loc.Get("Settings.TenVad.Hint")
+            : Loc.Get("Settings.TenVad.Missing");
+        // Keep checked state from settings even when DLL is missing, so Save does not wipe preference.
+    }
+
     private void PopulateUpdateSourceBox()
     {
         UpdateSourceBox.ItemsSource = new List<LabeledOption>
@@ -483,9 +525,18 @@ public partial class SettingsWindow : Window
         _settings.TranslateModelId = TranslateModels.Normalize(TranslateModelBox.SelectedValue as string);
         _settings.TextSanitizeEnabled = TextSanitizeBox.IsChecked != false;
         _settings.GlossaryPath = GlossaryPathBox.Text.Trim();
+        // Checkboxes are source of truth after the user may tweak them post-preset.
         _settings.PlayImmediatelyOnOpen = PlayImmediatelyBox.IsChecked == true;
         _settings.AutoRestartAsrWhenLagging = AutoRestartAsrBox.IsChecked != false;
         _settings.WaitForFirstZhBeforePlay = WaitFirstZhBox.IsChecked == true;
+        _settings.WatchStrategy = WatchStrategies.ToSetting(
+            WatchStrategies.FromLegacy(_settings.PlayImmediatelyOnOpen, _settings.WaitForFirstZhBeforePlay));
+        _settings.LiveAsrEnabled = LiveAsrBox.IsChecked != false;
+        if (TenVadNative.IsAvailable)
+            _settings.TenVadEnabled = TenVadBox.IsChecked != false;
+        _settings.AsrTimingPolish = AppSettings.NormalizeAsrTimingPolish(
+            AsrTimingPolishBox.SelectedValue as string);
+        _settings.AutoLoadFinishedSubtitle = AutoLoadFinishedSubBox.IsChecked == true;
         _settings.WaitForZhMinutes = ParseWaitZhMinutes(WaitZhMinutesBox.SelectedValue as string);
         _settings.FullscreenQuietOsd = FullscreenQuietOsdBox.IsChecked != false;
         _settings.SubFont = string.IsNullOrWhiteSpace(SubFontBox.Text) ? "Microsoft YaHei" : SubFontBox.Text.Trim();
@@ -1079,6 +1130,26 @@ public partial class SettingsWindow : Window
 
     private void WaitFirstZhBox_Changed(object? sender, RoutedEventArgs? e)
         => RefreshDependencyGates();
+
+    private void EnsureWatchStrategyOptions()
+    {
+        WatchStrategyBox.ItemsSource = new[]
+        {
+            new LabeledOption(Loc.Get("Settings.WatchStrategy.WatchAlong"), WatchStrategies.WatchAlong),
+            new LabeledOption(Loc.Get("Settings.WatchStrategy.WaitTranslation"), WatchStrategies.WaitForTranslation),
+        };
+    }
+
+    private void WatchStrategyBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || WatchStrategyBox.SelectedValue is not string raw) return;
+        var strategy = WatchStrategies.Parse(raw);
+        WatchStrategies.Apply(strategy, out var playImm, out var waitZh, out var autoRestart);
+        PlayImmediatelyBox.IsChecked = playImm;
+        WaitFirstZhBox.IsChecked = waitZh;
+        AutoRestartAsrBox.IsChecked = autoRestart;
+        RefreshDependencyGates();
+    }
 
     /// <summary>
     /// Disable controls that have no effect given other checkboxes / subtitle mode.

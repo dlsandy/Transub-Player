@@ -81,7 +81,7 @@ public partial class MainWindow
                     ? Loc.Get("Main.Preset.Disabled.Local")
                     : _preview.UsingExistingSub
                         ? Loc.Get("Main.Preset.Disabled.External")
-                        : _preview.IsStreamPlayback
+                        : _preview.IsLiveStreamPlayback
                             ? Loc.Get("Main.Preset.Disabled.Stream")
                             : Loc.Get("Main.Preset.Tip");
             }

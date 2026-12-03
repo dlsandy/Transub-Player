@@ -139,11 +139,14 @@ Open Settings now?</sys:String>
     <sys:String x:Key="Str.Main.Menu.OpenUrl">Open stream URL…</sys:String>
     <sys:String x:Key="Str.Main.Menu.ScreenCapture">Play screen capture</sys:String>
     <sys:String x:Key="Str.Main.OpenDialog.Title">Open media</sys:String>
-    <sys:String x:Key="Str.Main.Status.StreamPlaybackOnly">Streaming playback · live source extraction unavailable</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamPlaybackOnly">Live stream · source extraction unavailable</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamDetectingDuration">Network VOD · reading duration…</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamVodReady">Network VOD · ready for source extraction</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamVodPreview">Network VOD · starting source extraction…</sys:String>
     <sys:String x:Key="Str.Main.Status.ScreenCapture">Screen capture · live source extraction unavailable</sys:String>
     <sys:String x:Key="Str.OpenUrl.Title">Open stream URL</sys:String>
     <sys:String x:Key="Str.OpenUrl.Prompt">Enter a URL or live streamer ID</sys:String>
-    <sys:String x:Key="Str.OpenUrl.Hint">Supports HLS (.m3u8), direct links, live page URLs or username/numeric ID, and common live streams. Drag or paste.</sys:String>
+    <sys:String x:Key="Str.OpenUrl.Hint">Supports HLS (.m3u8), direct links, live page URLs or username/numeric ID, and common live streams. Network VOD with a known duration can run source extraction; live streams play only. Drag or paste.</sys:String>
     <sys:String x:Key="Str.OpenUrl.Open">Open</sys:String>
     <sys:String x:Key="Str.OpenUrl.AddFavorite">Also add to favorites</sys:String>
     <sys:String x:Key="Str.OpenUrl.Invalid">Unrecognized address. Check the format and try again.</sys:String>
@@ -212,16 +215,16 @@ Open Settings now?</sys:String>
     <sys:String x:Key="Str.Settings.Tab.Models">Models</sys:String>
     <sys:String x:Key="Str.Settings.Tab.Lan">LAN</sys:String>
     <sys:String x:Key="Str.Settings.Lan.Title">Scan to play</sys:String>
-    <sys:String x:Key="Str.Settings.Lan.Hint">Phone and PC on the same Wi‑Fi. ASR and translation stay on the desktop; the page only plays video and switches translation / source / bilingual.</sys:String>
+    <sys:String x:Key="Str.Settings.Lan.Hint">Same Wi‑Fi; ASR/MT on PC, phone only plays and switches subs.</sys:String>
     <sys:String x:Key="Str.Settings.Lan.Enable">Start LAN access with the app</sys:String>
     <sys:String x:Key="Str.Settings.Lan.Password">Access password</sys:String>
-    <sys:String x:Key="Str.Settings.Lan.PasswordHint">Optional. When set, the phone must enter the password and the QR omits the invite token; leave empty to open via QR alone.</sys:String>
+    <sys:String x:Key="Str.Settings.Lan.PasswordHint">Optional. With a password, enter it after scanning; leave empty to open via QR.</sys:String>
     <sys:String x:Key="Str.Settings.Lan.Port">Port</sys:String>
     <sys:String x:Key="Str.Settings.Lan.PortHint">If the port is busy, a nearby port is tried automatically.</sys:String>
     <sys:String x:Key="Str.Settings.Lan.Roots">Shared folders</sys:String>
     <sys:String x:Key="Str.Settings.Lan.AddRoot">Add folder</sys:String>
     <sys:String x:Key="Str.Settings.Lan.RemoveRoot">Remove selected</sys:String>
-    <sys:String x:Key="Str.Settings.Lan.TokenHint">Without a password the QR embeds an invite token; with a password the phone must enter it. LAN only.</sys:String>
+    <sys:String x:Key="Str.Settings.Lan.TokenHint">LAN only.</sys:String>
     <sys:String x:Key="Str.Main.Menu.LanShare">LAN scan…</sys:String>
     <sys:String x:Key="Str.Main.LanShare.Tip">Mobile playback</sys:String>
     <sys:String x:Key="Str.Main.LanShare.TipOn">Mobile on · {0}:{1}</sys:String>
@@ -277,7 +280,7 @@ Copy to clipboard? The phone must enter this after scanning.</sys:String>
     <sys:String x:Key="Str.Lan.Window.SessionOff">LAN is off</sys:String>
     <sys:String x:Key="Str.Lan.Window.Viewers">{0} device(s) online</sys:String>
     <sys:String x:Key="Str.Lan.Window.ViewersBrowsing">{0} device(s) browsing</sys:String>
-    <sys:String x:Key="Str.Settings.Models.Hint">Recognition defaults to Auto (whisper turbo). You can lock turbo manually. Translation language is under General.</sys:String>
+    <sys:String x:Key="Str.Settings.Models.Hint">Default Auto uses whisper turbo. Translation language is under General.</sys:String>
     <sys:String x:Key="Str.Settings.Models.AsrQuality">Recognition model</sys:String>
     <sys:String x:Key="Str.Settings.Models.SourceLangNote">Source language can be changed in the player bar; filenames may auto-match, and unnamed files use short audio sense.</sys:String>
     <sys:String x:Key="Str.Settings.Models.DeleteTurbo">Remove turbo</sys:String>
@@ -305,7 +308,7 @@ Copy to clipboard? The phone must enter this after scanning.</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslateReadyShared">Translation model: ready (reusing Transub)</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslateMissing">Translation model: not installed</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslateMissingSized">Translation model: not installed ({0})</sys:String>
-    <sys:String x:Key="Str.Settings.Models.Status.TranslateRuntimeMissing">Translation model: runtime missing (~32 MB) plus model file</sys:String>
+    <sys:String x:Key="Str.Settings.Models.Status.TranslateRuntimeMissing">Translation model: runtime missing (~32 MB)</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslatePartial">Translation model: runtime only — still need the selected model</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslatePartialSized">Translation model: runtime only — still need the selected model ({0})</sys:String>
     <sys:String x:Key="Str.Settings.Models.QualityNeedInstall">Recognition model is not ready. Install missing components first (turbo ~1.6 GB, needs GPU).</sys:String>
@@ -439,6 +442,12 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.AsrPartial">{0} download incomplete</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.LlamaReady">Translation runtime ready</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.LlamaMissing">Translation runtime not installed</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaDownloading">Downloading translation runtime (~37 MB)…</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaExtracting">Extracting llama-server…</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaInstalled">Translation runtime installed</sys:String>
+    <sys:String x:Key="Str.Settings.Status.GgufDownloaded">Translation model downloaded</sys:String>
+    <sys:String x:Key="Str.Main.Status.DepsWaitingConfirm">Waiting for component confirmation…</sys:String>
+    <sys:String x:Key="Str.Main.Status.DepsDetectedContinue">Dependencies detected — continuing</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.GgufReady">Translation model ready</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.GgufMissing">Translation model not installed</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.Title">Manual install</sys:String>
@@ -461,7 +470,7 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.ImportAsr">Import ASR model from folder</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.CurrentPreset">Manual install (current settings)</sys:String>
     <sys:String x:Key="Str.Settings.UiLanguage">Interface language</sys:String>
-    <sys:String x:Key="Str.Settings.UiLanguage.Hint">Applies on save. UI packs: Chinese, English, Spanish, Japanese, and Korean.</sys:String>
+    <sys:String x:Key="Str.Settings.UiLanguage.Hint">Applies on save (zh / en / es / ja / ko).</sys:String>
     <sys:String x:Key="Str.Settings.Section.Interface">Interface</sys:String>
     <sys:String x:Key="Str.Settings.Section.SubtitleSource">Subtitle source</sys:String>
     <sys:String x:Key="Str.Settings.Section.Window">Window</sys:String>
@@ -485,10 +494,10 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Settings.AsrBackend.Vulkan">Vulkan (GPU)</sys:String>
     <sys:String x:Key="Str.Settings.AsrBackend.VulkanShort">Vulkan</sys:String>
     <sys:String x:Key="Str.Settings.AsrBackend.NotLoaded">Not loaded</sys:String>
-    <sys:String x:Key="Str.Settings.AsrBackend.Hint">Prefer Vulkan to lower CPU use (on dual GPUs we pin away from Intel Arc onto NVIDIA/AMD). Recognition threads are capped; GPU mode still uses a little CPU for audio prep. If this process already loaded the CPU library, restart the player to switch to GPU. If another app is encoding with Intel QSV (e.g. HandBrake): keep Auto/Vulkan when a discrete NVIDIA/AMD is present; CPU recognition fights the encoder for cores and can freeze the PC — or pause the encode first.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrBackend.Hint">Prefer Vulkan. Restart the player if a switch does not apply.</sys:String>
     <sys:String x:Key="Str.Settings.AsrGpuDevice.Label">Recognition GPU</sys:String>
     <sys:String x:Key="Str.Settings.AsrGpuDevice.Auto">Auto (prefer NVIDIA/AMD, avoid Intel)</sys:String>
-    <sys:String x:Key="Str.Settings.AsrGpuDevice.Hint">When multiple GPUs are detected, pick which one Whisper uses. If HandBrake holds Intel Arc QSV, choose NVIDIA — not Arc. If this process already loaded the GPU recognition library, restart the player after changing.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrGpuDevice.Hint">Pick a GPU when several are present. Restart after changing.</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuDeviceNeedsRestart">Recognition GPU changed · restart the player to apply</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceNeedsRestart">Recognition GPU saved · restart the player</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceRestart">Recognition GPU changed · re-extracting…</sys:String>
@@ -517,12 +526,12 @@ Engine {1}
 Models {2}</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.ModelsTabHint">Download or delete ASR / translation models under Models.</sys:String>
     <sys:String x:Key="Str.Settings.Models.TranslateInGeneral">Choose translation language under General.</sys:String>
-    <sys:String x:Key="Str.Settings.General.LiveSourceHint">Prefer sidecar / SubtitleCat / auto ASR / wait-for-translation apply only when the control-bar source is Live. Local, Online, or Off ignore those checkboxes.</sys:String>
-    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch">When no local subtitle, search SubtitleCat and pick a download</sys:String>
-    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">Searches by title; catalog codes/keywords are auto-extracted. Falls back to Xunlei when SubtitleCat is unreachable. Failures are shown, then ASR continues.</sys:String>
+    <sys:String x:Key="Str.Settings.General.LiveSourceHint">These options apply only when the bar source is Live subtitles.</sys:String>
+    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch">Search online when no local subtitle</sys:String>
+    <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">Search by title; failures can fall back to ASR.</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay.Current">Now {0} s</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.RunWizard">Run setup wizard again</sys:String>
-    <sys:String x:Key="Str.Settings.Association.Hint">Check extensions to open with Transub Player on double-click, then click Apply. Writes per-user registry (no admin). Uncheck and apply to remove defaults set by this app.</sys:String>
+    <sys:String x:Key="Str.Settings.Association.Hint">Check extensions, then Apply. Uncheck and Apply to remove.</sys:String>
     <sys:String x:Key="Str.Settings.Association.Category.Video">Video</sys:String>
     <sys:String x:Key="Str.Settings.Association.Category.Audio">Audio</sys:String>
     <sys:String x:Key="Str.Settings.Association.Category.Subtitle">Subtitles</sys:String>
@@ -705,16 +714,27 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeDeletePreset">Delete preset</sys:String>
     <sys:String x:Key="Str.ColorGrade.Title">Color grade</sys:String>
     <sys:String x:Key="Str.ColorGrade.Hint">Sliders preview live and are remembered. You can also save a named preset.</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Tab.Grade">Grade</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Tab.Lut">LUT</sys:String>
     <sys:String x:Key="Str.ColorGrade.Brightness">Brightness</sys:String>
     <sys:String x:Key="Str.ColorGrade.Contrast">Contrast</sys:String>
     <sys:String x:Key="Str.ColorGrade.Saturation">Saturation</sys:String>
     <sys:String x:Key="Str.ColorGrade.Gamma">Gamma</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Temperature">Temp</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Temperature.Tip">Negative cools; positive warms</sys:String>
     <sys:String x:Key="Str.ColorGrade.Hue">Hue</sys:String>
     <sys:String x:Key="Str.ColorGrade.Shadows">Shadows</sys:String>
     <sys:String x:Key="Str.ColorGrade.Shadows.Tip">Positive lifts dark tones; negative crushes shadows</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Highlights">Highlights</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Highlights.Tip">Positive lifts brights; negative recovers blown highs</sys:String>
     <sys:String x:Key="Str.ColorGrade.Sharpness">Sharpness</sys:String>
     <sys:String x:Key="Str.ColorGrade.Sharpness.Tip">Positive sharpens; negative softens</sys:String>
-    <sys:String x:Key="Str.ColorGrade.Reset">Reset</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets">Presets</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets.Tip">Apply a saved color-grade preset</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets.Manual">Manual</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Reset">Reset all</sys:String>
+    <sys:String x:Key="Str.ColorGrade.ResetItem.Tip">Reset this control</sys:String>
+    <sys:String x:Key="Str.ColorGrade.ResetAll.Tip">Reset all controls to default</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset">Save preset</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.Tip">Name it to reuse from the Color grade menu</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.NeedName">Enter a preset name first</sys:String>
@@ -782,7 +802,7 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Status.StreamRecordSavedNote">Recording saved · {0} ({1})</sys:String>
     <sys:String x:Key="Str.Main.Osd.StreamRecording">● Recording</sys:String>
     <sys:String x:Key="Str.Main.Osd.StreamRecordSaved">Recording saved · {0}</sys:String>
-    <sys:String x:Key="Str.Main.StreamQuality.Tip">Switch stream quality</sys:String>
+    <sys:String x:Key="Str.Main.StreamQuality.Tip">Switch stream quality (Q)</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.Default">Default</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.Mirror">Mirror</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.MirrorN">Mirror {0}</sys:String>
@@ -924,7 +944,7 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Osd.SourceLangFromPlayhead">Source language changed · recognizing from {0}</sys:String>
     <sys:String x:Key="Str.Main.Preset.Disabled.Local">Local subtitles · source/target language unavailable</sys:String>
     <sys:String x:Key="Str.Main.Preset.Disabled.External">External subtitles · source/target language unavailable</sys:String>
-    <sys:String x:Key="Str.Main.Preset.Disabled.Stream">Stream playback · source/target language unavailable</sys:String>
+    <sys:String x:Key="Str.Main.Preset.Disabled.Stream">Live stream · source/target language unavailable</sys:String>
     <sys:String x:Key="Str.Main.Recording.BlockSubtitleChange.Title">Recording</sys:String>
     <sys:String x:Key="Str.Main.Recording.BlockSubtitleChange">Stop recording before changing source language or re-recognizing.</sys:String>
     <sys:String x:Key="Str.Main.TranslateTarget.Confirm.Title">Change translation language?</sys:String>
@@ -937,6 +957,8 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Status.Mode.WaitingPause">{0} · paused until subtitles are ready</sys:String>
     <sys:String x:Key="Str.Main.Status.Mode.External">Sidecar file has no layout switch · use 0 to show/hide</sys:String>
     <sys:String x:Key="Str.Main.Status.LiveActive">Live subtitles · generating</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveSwitchStarting">Switched to live · starting recognition in background…</sys:String>
+    <sys:String x:Key="Str.Main.Osd.LiveSwitchStarting">Starting live subtitles</sys:String>
     <sys:String x:Key="Str.Main.Status.PresetRestart">Re-extracting source with the new source language…</sys:String>
     <sys:String x:Key="Str.Main.Status.LangSwitch.WaitingPause">Language changed · paused until subtitles reach the playhead</sys:String>
     <sys:String x:Key="Str.Main.Status.WaitZhUntil">Waiting for translation to {0}… playback paused</sys:String>
@@ -1038,7 +1060,7 @@ Start/End Home/End · Frame , .
 Volume ↑↓ · wheel · fine seek Shift+wheel
 ZH/Src/Dual 1/2/3 · toggle subs V/0 · sync Z/X ±0.5s
 Playlist L · prev/next P/N · mute M · screenshot S · clip C
-speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
+picture enhance E · stream quality Q · speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.Header">Recommended first setup</sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.UiLang">UI language chosen</sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.AutoPreview">Auto source extraction on</sys:String>
@@ -1049,9 +1071,9 @@ speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.PreviewLabel">Display sample</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.PreviewSample">Sample subtitle 示例字幕</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.PreviewHint">Approximate look while adjusting size, outline, and margin (mpv renders the real output).</sys:String>
-    <sys:String x:Key="Str.Settings.PreferExternal">Prefer sidecar subtitles (.srt / .ass); skip auto ASR</sys:String>
-    <sys:String x:Key="Str.Settings.AutoPreview">Auto-start ASR when no sidecar exists</sys:String>
-    <sys:String x:Key="Str.Settings.Translate">Translation: use local model when available; otherwise source first</sys:String>
+    <sys:String x:Key="Str.Settings.PreferExternal">Prefer sidecar subtitles (.srt / .ass)</sys:String>
+    <sys:String x:Key="Str.Settings.AutoPreview">Auto ASR when no sidecar</sys:String>
+    <sys:String x:Key="Str.Settings.Translate">Enable translation (source first if no model)</sys:String>
     <sys:String x:Key="Str.Settings.TranslateTarget">Translation language</sys:String>
     <sys:String x:Key="Str.Settings.TranslateTarget.Hint">Defaults follow the UI language; change anytime. Simplified/Traditional/en/es/ja/ko share one translation model, not in the default pack.</sys:String>
     <sys:String x:Key="Str.Settings.TranslateTarget.Zh">Simplified Chinese</sys:String>
@@ -1101,20 +1123,38 @@ speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
     <sys:String x:Key="Str.Sanitize.Ready.GlossaryCount">glossary {0}</sys:String>
     <sys:String x:Key="Str.Sanitize.Ready.GlossaryNone">glossary none</sys:String>
     <sys:String x:Key="Str.Settings.WaitFirstZh">Wait longer: don't play until translation reaches target duration</sys:String>
-    <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen">Play immediately on open (don't wait for translation)</sys:String>
-    <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen.Hint">On by default: play immediately; Translation/Bilingual shows source while translation catches up near the playhead. Uncheck to pause until the first translated batch.</sys:String>
-    <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging">Auto re-recognize from playhead when far behind</sys:String>
-    <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging.Hint">After seeking into ungenerated territory and staying a few seconds, restart recognition from the playhead instead of waiting for a linear catch-up.</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy">Watch strategy</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.Hint">Presets for play-now / wait-for-translation; fine-tune below.</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.WatchAlong">Watch along (default)</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.WaitTranslation">Wait for translation</sys:String>
+    <sys:String x:Key="Str.Settings.LiveAsr">Live / open-ended stream rolling ASR</sys:String>
+    <sys:String x:Key="Str.Settings.LiveAsr.Hint">Short rolling windows for true live and screen capture. Turn off on weak GPUs.</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad">TEN VAD skip silent windows</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad.Hint">Skip near-silent ASR windows to ease Whisper load. First-run default follows local CPU / GPU / RAM.</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad.Missing">ten_vad.dll missing (run tools/fetch-ten-vad.ps1). Toggle has no effect; recognition still works.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish">ASR timing polish</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Hint">Tighten cue edges with window PCM energy and split glued lines at energy valleys near punctuation. No ForcedAligner; bad snaps roll back.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Auto">Auto</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.On">Always on</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Off">Off</sys:String>
+    <sys:String x:Key="Str.Settings.AutoLoadFinishedSubtitle">Auto-load finished Transub subtitles</sys:String>
+    <sys:String x:Key="Str.Settings.AutoLoadFinishedSubtitle.Hint">Off by default (prompt only). When on, load the sidecar as soon as it appears.</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveAsrRunning">Live recognition</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveAsrWindow">Live recognition · {0}</sys:String>
+    <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen">Play immediately on open</sys:String>
+    <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen.Hint">Default on: play first, translation catches up. Off = wait for first batch.</sys:String>
+    <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging">Re-recognize from playhead when lagging</sys:String>
+    <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging.Hint">After seeking past generated subs and pausing briefly, restart from the playhead.</sys:String>
     <sys:String x:Key="Str.Settings.WaitZhMinutes">Translation must reach (minutes)</sys:String>
-    <sys:String x:Key="Str.Settings.WaitZh.DepHint">Requires translation, auto source extraction, auto-play on open, and default mode Translation/Bilingual. Unless 「Play immediately」 is checked, open waits for the first translated batch; check the option below to wait longer.</sys:String>
+    <sys:String x:Key="Str.Settings.WaitZh.DepHint">Needs translation, auto ASR, auto-play, and Translation/Bilingual mode.</sys:String>
     <sys:String x:Key="Str.Settings.FullscreenQuietOsd">Fewer lag prompts in fullscreen</sys:String>
     <sys:String x:Key="Str.Settings.RememberBounds">Remember window size and position</sys:String>
     <sys:String x:Key="Str.Settings.LockAspect">Lock aspect ratio when resizing</sys:String>
     <sys:String x:Key="Str.Settings.LockAspect.Hint">Keep picture aspect while dragging window edges. Uses the video aspect when available; ignored in fullscreen or maximized.</sys:String>
     <sys:String x:Key="Str.Settings.AlwaysOnTop">Always on top</sys:String>
-    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist">Add other media in the same folder when opening one file</sys:String>
-    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">Applies when you open or pick a single file only; multi-select, Shift+append-without-switching, and playlist files are unchanged. Newly opened media is appended — the playlist is not cleared. Sorted by file name; current file first.</sys:String>
-    <sys:String x:Key="Str.Settings.HideChrome">Auto-hide controls in fullscreen (move mouse to bottom edge)</sys:String>
+    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist">Add same-folder media when opening one file</sys:String>
+    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">Single-file open only; appends to the list with the current file first.</sys:String>
+    <sys:String x:Key="Str.Settings.HideChrome">Auto-hide controls in fullscreen</sys:String>
     <sys:String x:Key="Str.Settings.RememberRecent">Remember recent files</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay">Fullscreen hide delay (seconds)</sys:String>
     <sys:String x:Key="Str.Settings.RecentMax">Recent files count</sys:String>
@@ -1125,7 +1165,7 @@ speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
     <sys:String x:Key="Str.Settings.AutoPlay">Auto-play after opening</sys:String>
     <sys:String x:Key="Str.Settings.AutoPlayNext">Auto-play next playlist item</sys:String>
     <sys:String x:Key="Str.Settings.PrefetchPlaylist">Prefetch subtitles for upcoming playlist items</sys:String>
-    <sys:String x:Key="Str.Settings.PrefetchPlaylist.Hint">When the playlist has multiple files, prefetch runs after the current item; opening next may reuse cached subtitles. Skips when auto ASR is off, or when Prefer sidecar finds a local subtitle.</sys:String>
+    <sys:String x:Key="Str.Settings.PrefetchPlaylist.Hint">After the current item, prefetch next-item subs in the background. Needs auto ASR.</sys:String>
     <sys:String x:Key="Str.Settings.RememberPos">Remember playback position (ask to jump on next open)</sys:String>
     <sys:String x:Key="Str.Settings.DefaultVolume">Default volume</sys:String>
     <sys:String x:Key="Str.Settings.DefaultSpeed">Default speed</sys:String>
@@ -1135,8 +1175,8 @@ speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
     <sys:String x:Key="Str.Settings.HwDec">Hardware decode</sys:String>
     <sys:String x:Key="Str.Settings.VideoFit">Video scaling</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance">Picture enhance</sys:String>
-    <sys:String x:Key="Str.Settings.VideoEnhance.Tip">Real-time sharpen, deband, and high-quality scaling. Off by default; also from the player menu or E. If it stutters, switch to Off or Light.</sys:String>
-    <sys:String x:Key="Str.Settings.Playback.AdvancedHint">Hardware decode writes to mpv immediately; reopen the file if the picture does not switch. 「Fit window to video」 resizes on open (1:1 pixels, clamped to screen; skipped when maximized/fullscreen). Picture enhance applies immediately.</sys:String>
+    <sys:String x:Key="Str.Settings.VideoEnhance.Tip">Sharpen/deband. Off by default; press E. If it stutters, use Off or Light.</sys:String>
+    <sys:String x:Key="Str.Settings.Playback.AdvancedHint">If hardware decode does not switch, reopen the file. Picture enhance applies immediately.</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.Hint">Subtitle appearance and sync. Source extraction toggles are under General.</sys:String>
     <sys:String x:Key="Str.Settings.SubDefaultMode">Default display</sys:String>
     <sys:String x:Key="Str.Settings.SubFont">Font (editable)</sys:String>
@@ -1148,7 +1188,7 @@ speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
     <sys:String x:Key="Str.Settings.SubFontSize">Font size</sys:String>
     <sys:String x:Key="Str.Settings.SubBorder">Outline</sys:String>
     <sys:String x:Key="Str.Settings.SubMargin">Bottom margin</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.Hint">Recognition always uses the bundled lite engine (whisper turbo, on-demand). The Transub install folder below is only for production handoff and reusing translation models / glossaries / lexicons.</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.Hint">ASR uses bundled whisper turbo. Transub folder is for handoff and asset reuse only.</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EngineUrl">Engine URL</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.HfMirror">Model mirror</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource">App update source</sys:String>
@@ -1156,7 +1196,7 @@ speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitHub">GitHub</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitCode">GitCode</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">Check for updates on startup (about once a day)</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.UpdateHint">You can also open Help → Check for updates. Builds are published to GitHub / GitCode Releases. Portable builds can replace files and restart; installed builds should use the setup installer; a dev build only opens the releases page.</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateHint">Also via Help → Check for updates. Portable can overwrite; installed builds use the setup.</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TranslateUrl">Translation URL</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TransubDir">Transub install folder (empty = auto)</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.OpenSite">Open website</sys:String>
@@ -1170,13 +1210,13 @@ speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
     <sys:String x:Key="Str.Settings.TransubReuse.Glossary">glossary</sys:String>
     <sys:String x:Key="Str.Settings.TransubReuse.Lexicon">preview lexicon</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.Line">Engine tier: {0}</sys:String>
-    <sys:String x:Key="Str.Settings.EngineCaps.VadOn">Silero VAD available</sys:String>
-    <sys:String x:Key="Str.Settings.EngineCaps.VadOffLite">Silero VAD off (embedded ASR)</sys:String>
+    <sys:String x:Key="Str.Settings.EngineCaps.VadOn">TEN VAD available</sys:String>
+    <sys:String x:Key="Str.Settings.EngineCaps.VadOffLite">TEN VAD unavailable (ASR still works)</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.GpuReady">GPU ASR ready</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.GpuCpu">Running on CPU ASR</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.ModelsDir">ASR models folder (empty = Player data/models)</sys:String>
     <sys:String x:Key="Str.Settings.Paths.Section">Model &amp; runtime folders</sys:String>
-    <sys:String x:Key="Str.Settings.Paths.Hint">Files are large (ASR ~1 GB, translation ~2.5 GB). Prefer a non-system drive. Leave empty for Player defaults; existing usable files in the folder are not reinstalled.</sys:String>
+    <sys:String x:Key="Str.Settings.Paths.Hint">Large files — prefer a non-system drive. Leave empty for defaults.</sys:String>
     <sys:String x:Key="Str.Settings.Paths.ModelsDir">ASR models folder (empty = data/models)</sys:String>
     <sys:String x:Key="Str.Settings.Paths.RuntimeDir">Translation runtime folder (empty = data/advanced-llm)</sys:String>
     <sys:String x:Key="Str.Settings.Paths.BrowseModels">Choose ASR models folder</sys:String>
@@ -1257,6 +1297,6 @@ Start/End Home/End · Frame , .
 Volume ↑↓ · wheel · fine seek Shift+wheel
 EN / source / dual 1/2/3 (when translation target = English) · sub V/0 · sync Z/X ±0.5s
 Playlist L · prev/next P/N · mute M · screenshot S · clip C
-loop/reset speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
+picture enhance E · stream quality Q · loop/reset speed [ / ] · fullscreen F/F11/Enter · top T · help F1</sys:String>
 
 </ResourceDictionary>

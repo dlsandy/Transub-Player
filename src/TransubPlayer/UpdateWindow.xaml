@@ -19,13 +19,13 @@
         <Color x:Key="UpdLineColor">#E5E7EB</Color>
         <Color x:Key="UpdTextColor">#111827</Color>
         <Color x:Key="UpdMutedColor">#6B7280</Color>
-        <Color x:Key="UpdAccentColor">#2563EB</Color>
-        <Color x:Key="UpdAccentHoverColor">#1D4ED8</Color>
-        <Color x:Key="UpdHighlightBgColor">#EFF6FF</Color>
-        <Color x:Key="UpdHighlightBorderColor">#BFDBFE</Color>
+        <Color x:Key="UpdAccentColor">#F8B62D</Color>
+        <Color x:Key="UpdAccentHoverColor">#E0A020</Color>
+        <Color x:Key="UpdHighlightBgColor">#FFF8E8</Color>
+        <Color x:Key="UpdHighlightBorderColor">#F0D48A</Color>
         <Color x:Key="UpdOkColor">#059669</Color>
         <Color x:Key="UpdErrColor">#DC2626</Color>
-        <Color x:Key="UpdInfoColor">#2563EB</Color>
+        <Color x:Key="UpdInfoColor">#F8B62D</Color>
         <SolidColorBrush x:Key="UpdTextBrush" Color="{StaticResource UpdTextColor}"/>
         <SolidColorBrush x:Key="UpdSurfaceBrush" Color="{StaticResource UpdSurfaceColor}"/>
         <SolidColorBrush x:Key="UpdLineBrush" Color="{StaticResource UpdLineColor}"/>
@@ -69,7 +69,7 @@
         </Style>
         <Style x:Key="UpdPrimaryButton" TargetType="Button" BasedOn="{StaticResource UpdButton}">
             <Setter Property="Background" Value="{StaticResource UpdAccentBrush}"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#14120B"/>
             <Setter Property="BorderBrush" Value="{StaticResource UpdAccentBrush}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Template">
@@ -123,10 +123,10 @@
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource UpdAccentBrush}"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource UpdAccentBrush}"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Foreground" Value="#14120B"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#93C5FD"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#E0A020"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.5"/>

@@ -35,7 +35,7 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Grid Margin="8,8,8,8">
+                        <Grid Margin="8,0,8,0" Height="32" VerticalAlignment="Center">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -79,9 +79,9 @@
                                     </ContextMenu>
                                 </Button.ContextMenu>
                                 <StackPanel Orientation="Horizontal">
-                                    <Image Source="pack://application:,,,/Assets/app.png" Width="28" Height="28" Margin="0,0,8,0"
+                                    <Image Source="pack://application:,,,/Assets/app.png" Width="18" Height="18" Margin="0,0,6,0"
                                            RenderOptions.BitmapScalingMode="HighQuality"/>
-                                    <TextBlock Text="Transub Player" FontWeight="SemiBold" FontSize="15"
+                                    <TextBlock Text="Transub Player" FontWeight="SemiBold" FontSize="13"
                                                VerticalAlignment="Center"
                                                Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                     <Path Margin="6,0,2,0" VerticalAlignment="Center" Stretch="None"
@@ -95,6 +95,39 @@
                                        Text="{loc:Loc Main.Tagline}" IsHitTestVisible="False"/>
                         </Grid>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button x:Name="ColorGradeButton" Style="{StaticResource CaptionActionButton}"
+                                    Click="ColorGradeButton_Click" IsEnabled="False"
+                                    ToolTip="{loc:Loc Main.Menu.ColorGrade}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE790;" FontSize="13"
+                                               VerticalAlignment="Center" Margin="0,0,5,0"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                    <TextBlock Text="{loc:Loc Main.Menu.ColorGrade}" FontSize="12"
+                                               VerticalAlignment="Center"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                    <Path Margin="5,0,0,0" VerticalAlignment="Center" Stretch="None"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.3" Width="8" Height="5"
+                                          Data="M1,1 L4,4 L7,1"/>
+                                </StackPanel>
+                            </Button>
+                            <Popup x:Name="ColorGradePopup" PlacementTarget="{Binding ElementName=ColorGradeButton}"
+                                   Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                                   PopupAnimation="Fade" HorizontalOffset="-8" VerticalOffset="2"
+                                   Opened="ColorGradePopup_Opened" Closed="ColorGradePopup_Closed">
+                                <Border Background="{StaticResource SurfaceRaisedBrush}"
+                                        BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                        CornerRadius="10" Margin="0,0,0,4">
+                                    <controls:ColorGradePanel x:Name="ColorGradePanelHost"/>
+                                </Border>
+                            </Popup>
+                            <ComboBox x:Name="StreamQualityBox" Style="{StaticResource TitleBarComboBox}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Id"
+                                      MinWidth="72" MaxWidth="120" MaxDropDownHeight="280"
+                                      Visibility="Collapsed" IsEnabled="False"
+                                      SelectionChanged="StreamQualityBox_SelectionChanged"
+                                      ToolTip="{loc:Loc Main.StreamQuality.Tip}"/>
                             <Button Style="{StaticResource CaptionButton}" Click="Open_Click" ToolTip="{loc:Loc Main.Open}">
                                 <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                       StrokeThickness="1.4" Width="12" Height="10" Stretch="None"
@@ -140,13 +173,15 @@
 
                         <Grid x:Name="SeekRow" Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="44"/>
+                                <!-- Fit HH:MM:SS (≥1h); 44px clipped DurLabel under the seek track -->
+                                <ColumnDefinition Width="60"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="44"/>
+                                <ColumnDefinition Width="60"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="PosLabel" VerticalAlignment="Center" HorizontalAlignment="Left"
                                        Text="00:00" FontSize="11" FontFamily="Consolas, Cascadia Mono, Segoe UI"
-                                       Foreground="{StaticResource MutedBrush}"/>
+                                       Foreground="{StaticResource MutedBrush}"
+                                       TextTrimming="CharacterEllipsis"/>
                             <Grid x:Name="SeekArea" Grid.Column="1" Margin="8,0" VerticalAlignment="Center"
                                   Background="Transparent"
                                   SizeChanged="SeekArea_SizeChanged"
@@ -171,7 +206,8 @@
                             </Grid>
                             <TextBlock x:Name="DurLabel" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                        Text="00:00" FontSize="11" FontFamily="Consolas, Cascadia Mono, Segoe UI"
-                                       Foreground="{StaticResource MutedBrush}"/>
+                                       Foreground="{StaticResource MutedBrush}"
+                                       TextTrimming="CharacterEllipsis"/>
                         </Grid>
 
                         <Grid Grid.Row="1">
@@ -371,14 +407,6 @@
                                                 ToolTip="{loc:Loc Main.Clip.StopTip}"/>
                                     </StackPanel>
                                 </Border>
-                                <ComboBox x:Name="StreamQualityBox" Style="{StaticResource ControlBarComboBox}"
-                                          DisplayMemberPath="Label"
-                                          SelectedValuePath="Id"
-                                          MinWidth="72" MaxWidth="110" MaxDropDownHeight="280"
-                                          Margin="0,0,2,0" FontSize="12"
-                                          Visibility="Collapsed" IsEnabled="False"
-                                          SelectionChanged="StreamQualityBox_SelectionChanged"
-                                          ToolTip="{loc:Loc Main.StreamQuality.Tip}"/>
                                 <Button x:Name="RecordButton" Style="{StaticResource TransportIconButton}"
                                         Content="&#xE7C8;" FontFamily="Segoe MDL2 Assets"
                                         Click="ToggleStreamRecord_Click" ToolTip="{loc:Loc Main.StreamRecord.StartTip}"

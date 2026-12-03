@@ -1,5 +1,7 @@
 using System.IO;
 using TransubPlayer.Controls;
+using TransubPlayer.Core;
+using TransubPlayer.Core.Engines;
 using TransubPlayer.Localization;
 
 namespace TransubPlayer.Services;
@@ -13,6 +15,13 @@ internal sealed class PreviewController : IDisposable
     private readonly MpvPlayer _mpv = new();
     private readonly PreviewSubtitleSync _subs;
     private readonly AsrPipeline _engine;
+    private readonly WhisperAsrEngine _asrPort;
+    private readonly SubtitleCoverageScheduler _coverageScheduler = new();
+    private readonly GpuArbitration _gpuArb = new();
+    private readonly MediaOpenOrchestrator _openOrch = new();
+    private readonly SynchronizationContext? _uiSync;
+    private LiveAsrSession? _liveAsr;
+    private IDisposable? _liveAsrGpuEpoch;
     private LlamaServerProcess? _llama;
     private readonly SemaphoreSlim _translateGate = new(1, 1);
     private bool? _translateReady;
@@ -149,18 +158,17 @@ internal sealed class PreviewController : IDisposable
 
     /// <summary>字幕来源为「本地字幕」：不连识别引擎，控制栏不显示预设/版式芯片。</summary>
     public bool IsLocalSubtitleSource => ActiveSource == SubtitleSourceKind.Local;
-    /// <summary>网络流 / 桌面采集：只播画面，不做字幕任务。</summary>
+    /// <summary>网络流 / 桌面采集（含有时长的网络点播）。</summary>
     public bool IsStreamPlayback
         => !string.IsNullOrWhiteSpace(MediaPath)
            && MediaSourceHelper.IsNonLocalMedia(MediaPath);
     /// <summary>
-    /// 桌面采集，或仍按直播 light-IPC 拉流且尚无可靠总时长：不显示进度条。
-    /// HLS 点播（m3u8 但有 duration）在拿到时长后不再视为直播。
+    /// 桌面采集，或网络流尚无可靠总时长：只播画面、不做 ASR。
+    /// 网络点播（HTTP/HLS 等）在拿到 duration 后不再视为直播，可走原文提取。
     /// </summary>
     public bool IsLiveStreamPlayback
         => IsStreamPlayback
-           && (MediaSourceHelper.IsScreenCapture(MediaPath)
-               || (_mpv.LiveLightIpc && Duration <= 1));
+           && (MediaSourceHelper.IsScreenCapture(MediaPath) || Duration <= 1);
     /// <summary>
     /// 进度条 / 快进退：本地文件始终可；网络点播在 duration 已知后可（含 VOD HLS）。
     /// </summary>
@@ -168,12 +176,14 @@ internal sealed class PreviewController : IDisposable
         => !string.IsNullOrWhiteSpace(MediaPath)
            && !MediaSourceHelper.IsScreenCapture(MediaPath)
            && (!IsStreamPlayback || Duration > 1);
-    /// <summary>走 ASR/翻译原文提取路径（非成片外挂、非仅本地字幕来源、非流媒体）。</summary>
+    /// <summary>走 ASR/翻译原文提取路径（非成片外挂、非仅本地字幕来源；直播在启用 Live ASR 时也显示）。</summary>
     public bool ShowPreviewChrome
         => !string.IsNullOrWhiteSpace(MediaPath)
            && !UsingExistingSub
            && !IsLocalSubtitleSource
-           && !IsStreamPlayback;
+           && (!IsLiveStreamPlayback || _settings.LiveAsrEnabled);
+
+    public bool IsLiveAsrRunning => _liveAsr?.IsRunning == true;
     public double Duration { get; private set; }
     public double Position { get; private set; }
     public bool Paused { get; private set; } = true;
@@ -328,6 +338,8 @@ internal sealed class PreviewController : IDisposable
         if (SubtitleDisplayModeUtil.IsContentMode(_displayMode))
             _lastContentMode = _displayMode;
         _engine = new AsrPipeline(settings, PublishStatusWithCoverage, PlayerLog.WriteEngine);
+        _asrPort = new WhisperAsrEngine(_engine);
+        _uiSync = SynchronizationContext.Current;
         _subs = new PreviewSubtitleSync(
             settings,
             status,
@@ -400,7 +412,32 @@ internal sealed class PreviewController : IDisposable
             () => _settings.TranslateEnabled,
             () => MediaPath);
         _prefetch.Changed += state => PrefetchChanged?.Invoke(state);
-        _finishedSub.Changed += () => StateChanged?.Invoke();
+        _finishedSub.Changed += OnFinishedSubtitleChanged;
+    }
+
+    private void OnFinishedSubtitleChanged()
+    {
+        void Raise() => StateChanged?.Invoke();
+        void AutoLoad()
+        {
+            if (!_settings.AutoLoadFinishedSubtitle || !_finishedSub.HasPending)
+                return;
+            _ = AcceptFinishedSubtitleAsync(CancellationToken.None);
+        }
+
+        // FileSystemWatcher may raise on a pool thread — marshal to UI when we have one.
+        if (_uiSync is null)
+        {
+            Raise();
+            AutoLoad();
+            return;
+        }
+
+        _uiSync.Post(_ =>
+        {
+            Raise();
+            AutoLoad();
+        }, null);
     }
 
     /// <summary>True when a Transub-finished sidecar appeared after handoff and user has not dismissed.</summary>
@@ -420,7 +457,7 @@ internal sealed class PreviewController : IDisposable
         _log($"续播 {MediaTimeFormat.Format(at)}");
         ShowOsd(Loc.Format("Main.Osd.Resumed", MediaTimeFormat.Format(at)), 2200);
         // Jump mid-file: prefer recognizing near the resume point instead of waiting on a t=0 job.
-        if (ShowPreviewChrome && !UsingExistingSub && !IsStreamPlayback && at >= 20)
+        if (ShowPreviewChrome && !UsingExistingSub && !IsLiveStreamPlayback && at >= 20)
             _ = RestartPreviewFromPlayheadAsync(CancellationToken.None);
         StateChanged?.Invoke();
     }
@@ -760,7 +797,7 @@ internal sealed class PreviewController : IDisposable
                 _mpvPlayUrl = playPath;
                 _mpvPlayHeaders = _streamHeaders;
                 _mpvPlayOsd = osdName;
-                _log("直播 URL → " + playPath);
+                _log("流媒体 URL → " + playPath);
                 if (!await EnsureLoadIntoMpvAsync(playPath, streamAutoPlay, _streamHeaders, osdName).ConfigureAwait(false))
                     throw new InvalidOperationException(Loc.Get("Main.Status.MpvLoadFailed"));
                 await _host.Dispatcher.InvokeAsync(() => _host.HookEmbeddedChildren());
@@ -768,13 +805,51 @@ internal sealed class PreviewController : IDisposable
                     _mpv.SetPause(false);
                 Paused = !streamAutoPlay;
                 StateChanged?.Invoke();
-                EndBootstrap();
-                if (streamMeta is not null)
-                    PublishStreamStatus(Loc.Format("Main.Status.LivePlaying", streamMeta.DisplayName));
-                else
-                    PublishStreamStatus(Loc.Get(MediaSourceHelper.IsScreenCapture(path)
-                        ? "Main.Status.ScreenCapture"
-                        : "Main.Status.StreamPlaybackOnly"));
+
+                if (MediaSourceHelper.IsScreenCapture(path))
+                {
+                    EndBootstrap();
+                    PublishStreamStatus(Loc.Get("Main.Status.ScreenCapture"));
+                    return;
+                }
+
+                // Classify live vs VOD: ASR only when duration is known (seekable network VOD).
+                PublishStreamStatus(Loc.Get("Main.Status.StreamDetectingDuration"));
+                var isVod = await WaitForVodDurationAsync(gen, ct).ConfigureAwait(false);
+                ThrowIfStaleMedia(gen, ct);
+                if (!isVod)
+                {
+                    EndBootstrap();
+                    if (streamMeta is not null)
+                        PublishStreamStatus(Loc.Format("Main.Status.LivePlaying", streamMeta.DisplayName));
+                    else
+                        PublishStreamStatus(Loc.Get("Main.Status.StreamPlaybackOnly"));
+                    return;
+                }
+
+                // Network VOD: same Live ASR/MT path as local files (no sidecar / SubtitleCat).
+                StateChanged?.Invoke();
+                if (SourcePreference == SubtitleSourceKind.Off)
+                {
+                    EndBootstrap();
+                    PublishStatus(Loc.Get("Main.Status.StreamVodReady"));
+                    return;
+                }
+
+                if (!_settings.AutoStartPreview)
+                {
+                    EndBootstrap();
+                    _manualPreviewNeeded = true;
+                    PublishStatus(Loc.Get("Main.Status.PreviewNotAuto"));
+                    StateChanged?.Invoke();
+                    return;
+                }
+
+                _manualPreviewNeeded = false;
+                handOffToPreview = true;
+                _log($"网络点播 · duration={Duration:0.#}s · 启动原文提取");
+                PublishStatus(Loc.Get("Main.Status.StreamVodPreview"));
+                _ = StartPreviewInBackgroundAsync(gen, ct);
                 return;
             }
 
@@ -1197,7 +1272,7 @@ internal sealed class PreviewController : IDisposable
         return Task.CompletedTask;
     }
 
-    private async Task UseLiveSubtitleAsync(CancellationToken ct, bool pauseForWait = false)
+    private Task UseLiveSubtitleAsync(CancellationToken ct, bool pauseForWait = false)
     {
         // Mid-playback switch from Off/Local/Online: honor wait-for-translation like open.
         if (pauseForWait && ShouldArmWaitOnLiveSwitch())
@@ -1212,21 +1287,13 @@ internal sealed class PreviewController : IDisposable
                 BeginWaitForFirstZh();
         }
 
-        var startedFresh = false;
-        if (UsingExistingSub)
-        {
-            await StartPreviewIgnoringExternalAsync(ct).ConfigureAwait(false);
-            startedFresh = true;
-        }
-        else if (_previewRunCts is null && CueCount == 0)
-        {
-            await StartPreviewAsync(ct).ConfigureAwait(false);
-            startedFresh = true;
-        }
+        var needStart = UsingExistingSub
+                        || (_previewRunCts is null && CueCount == 0 && !IsLiveAsrRunning);
 
         if (_displayMode == SubtitleDisplayMode.Off)
-            SetDisplayMode(_lastContentMode, announce: !startedFresh);
-        else if (!startedFresh)
+            SetDisplayMode(_lastContentMode, announce: !needStart);
+
+        if (!needStart)
         {
             if (!_waitingForFirstZh)
             {
@@ -1235,9 +1302,77 @@ internal sealed class PreviewController : IDisposable
             }
 
             StateChanged?.Invoke();
+            return Task.CompletedTask;
+        }
+
+        // Do NOT await Whisper init / LID / first chunks here — that froze the UI for Local→Live.
+        // Open-media path already fire-and-forgets StartPreviewInBackgroundAsync; match that.
+        KickLivePreviewAfterExternal(ct);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Detach external/local track and start realtime ASR without blocking the UI thread.
+    /// Reuses preview cache when present; otherwise restarts from the playhead mid-file
+    /// (avoids wiping cache + re-recognizing from 0:00 while the user is already watching).
+    /// </summary>
+    private void KickLivePreviewAfterExternal(CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(MediaPath))
+            return;
+
+        var gen = Volatile.Read(ref _mediaGeneration);
+        var mediaPath = MediaPath!;
+        var fromExternal = UsingExistingSub;
+        var pos = Position;
+        var hasCache = PreviewPaths.HasReadyAsr(mediaPath);
+
+        UsingExistingSub = false;
+        _subs.SetUsingExistingSub(false);
+        ActiveSubPath = null;
+        _externalOrigin = ExternalSubOrigin.None;
+        _previewRetryAvailable = false;
+        _manualPreviewNeeded = false;
+        SaveSubtitleSource(SubtitleSourceKind.Live);
+
+        if (hasCache)
+        {
+            // Keep on-disk ASR/MT; only drop the external sidecar track.
+            _mpv.ClearSubtitle();
+            ActiveSubPath = null;
+            _announcedFirstSourceCue = false;
+            _announcedFirstZhCue = false;
+            _coverage.Reset();
+            StateChanged?.Invoke();
+        }
+        else if (pos >= 15)
+        {
+            // Mid-file: recognize from playhead instead of forcing a full-file restart.
+            ArmPartialAsrFromPlayhead(pos, announce: false);
         }
         else
-            StateChanged?.Invoke();
+        {
+            BeginFreshPreviewExtraction();
+        }
+
+        PublishStatus(Loc.Get("Main.Status.LiveSwitchStarting"));
+        ShowOsd(
+            fromExternal
+                ? Loc.Get("Main.Osd.LiveSwitchStarting")
+                : Loc.Get("Main.Osd.StartPreview"),
+            2200);
+        StateChanged?.Invoke();
+
+        _ = StartPreviewInBackgroundAsync(gen, ct).ContinueWith(t =>
+        {
+            if (t.IsFaulted && t.Exception is not null)
+            {
+                var ex = t.Exception.GetBaseException();
+                if (IsCurrentMedia(gen, mediaPath))
+                    MarkPreviewFailed(ex.Message);
+                _log("实时字幕启动失败：" + ex.Message);
+            }
+        }, TaskScheduler.Default);
     }
 
     /// <summary>
@@ -1380,7 +1515,7 @@ internal sealed class PreviewController : IDisposable
     {
         if (string.IsNullOrWhiteSpace(MediaPath))
             throw new InvalidOperationException("尚未打开影片。");
-        if (IsStreamPlayback)
+        if (IsLiveStreamPlayback && !_settings.LiveAsrEnabled)
             throw new InvalidOperationException(Loc.Get("Main.Status.StreamPlaybackOnly"));
 
         SaveSubtitleSource(SubtitleSourceKind.Live);
@@ -1405,7 +1540,7 @@ internal sealed class PreviewController : IDisposable
         ShowPreviewChrome
         && !string.IsNullOrWhiteSpace(MediaPath)
         && !UsingExistingSub
-        && !IsStreamPlayback
+        && !IsLiveStreamPlayback
         && Position >= 15;
 
     /// <summary>Keep cues before playhead; re-run ASR from the aligned chunk at the current position.</summary>
@@ -1451,8 +1586,12 @@ internal sealed class PreviewController : IDisposable
     {
         if (string.IsNullOrWhiteSpace(MediaPath))
             throw new InvalidOperationException("尚未打开影片。");
-        if (IsStreamPlayback)
+        if (IsLiveStreamPlayback)
+        {
+            if (_settings.LiveAsrEnabled)
+                await StartLiveAsrAsync(gen, ct).ConfigureAwait(false);
             return;
+        }
 
         ResolveScene();
         var startFrom = _nextPreviewStartFrom;
@@ -1619,6 +1758,7 @@ internal sealed class PreviewController : IDisposable
                 }
             }
 
+            var extractPath = string.IsNullOrWhiteSpace(_mpvPlayUrl) ? mediaPath : _mpvPlayUrl;
             var body = new AsrJobRequest(
                 mediaPath,
                 outDir,
@@ -1628,7 +1768,9 @@ internal sealed class PreviewController : IDisposable
                 StartFromSeconds: startFrom,
                 KnownDurationSec: Duration > 1 ? Duration : 0,
                 SeedCues: seedCues,
-                GetLiveDurationSec: () => Duration);
+                GetLiveDurationSec: () => Duration,
+                ExtractMediaPath: extractPath,
+                HttpHeaders: _mpvPlayHeaders);
             await _engine.StartJobAsync(
                 body,
                 ct,
@@ -1888,7 +2030,7 @@ internal sealed class PreviewController : IDisposable
 
     public void TogglePause()
     {
-        if (_playbackEnded && !string.IsNullOrWhiteSpace(MediaPath) && !IsStreamPlayback)
+        if (_playbackEnded && !string.IsNullOrWhiteSpace(MediaPath) && !IsLiveStreamPlayback)
         {
             ReplayFromStart();
             return;
@@ -1918,6 +2060,49 @@ internal sealed class PreviewController : IDisposable
     }
 
     /// <summary>
+    /// Wait until mpv reports a seekable duration (&gt;1s). Used to gate network VOD ASR.
+    /// Light-IPC HLS needs explicit get_property polls; observe_property may already fill Duration.
+    /// </summary>
+    private async Task<bool> WaitForVodDurationAsync(int gen, CancellationToken ct)
+    {
+        if (Duration > 1)
+            return true;
+
+        // ~12s: VOD HLS often needs several playlist reloads before duration is stable.
+        for (var i = 0; i < 60; i++)
+        {
+            ThrowIfStaleMedia(gen, ct);
+            try
+            {
+                var d = await _mpv.GetDoubleAsync("duration", 400).ConfigureAwait(false);
+                if (d is double dur && dur > 1)
+                {
+                    Duration = dur;
+                    _coverage.SetMediaDuration(dur);
+                    StateChanged?.Invoke();
+                    return true;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch
+            {
+                // property not ready yet
+            }
+
+            if (Duration > 1)
+                return true;
+
+            try { await Task.Delay(200, ct).ConfigureAwait(false); }
+            catch (OperationCanceledException) { throw; }
+        }
+
+        return Duration > 1;
+    }
+
+    /// <summary>
     /// Poll time-pos / duration for light-IPC streams (no observe_property flood).
     /// Also runs while paused so VOD HLS can discover duration and show the seek bar.
     /// </summary>
@@ -1938,6 +2123,7 @@ internal sealed class PreviewController : IDisposable
     public void TickFirstCueEta()
     {
         MaybeAutoRestartAsrOnLag();
+        MaybeEnqueueSpeculativeCoverage();
 
         if (!_coverage.AwaitingFirstCue || CueCount > 0)
             return;
@@ -1965,7 +2151,7 @@ internal sealed class PreviewController : IDisposable
             return;
         }
 
-        if (!CanRestartFromPlayhead || UsingExistingSub || IsStreamPlayback)
+        if (!CanRestartFromPlayhead || UsingExistingSub || IsLiveStreamPlayback)
         {
             _lagPastReadySinceUtc = null;
             return;
@@ -1995,11 +2181,26 @@ internal sealed class PreviewController : IDisposable
 
         _lagPastReadySinceUtc = null;
         _lastAutoRestartUtc = DateTime.UtcNow;
+        if (!string.IsNullOrWhiteSpace(MediaPath))
+            _coverageScheduler.RequestPlayheadRestart(MediaPath, Position);
         _log($"自动从播放头识别 · gap={gap:0.#}s · ready={ready:0.#}s");
         PublishStatus(Loc.Get("Main.Status.AutoRestartFromPlayhead"));
         ShowOsd(Loc.Get("Main.Osd.AutoRestartFromPlayhead"), 2400);
         _ = RestartPreviewFromPlayheadAsync(CancellationToken.None)
             .ContinueWith(_ => Interlocked.Exchange(ref _autoRestartBusy, 0), TaskScheduler.Default);
+    }
+
+    /// <summary>When the linear job is ahead of the playhead, enqueue speculative coverage toward SpeculativeAheadSec.</summary>
+    private void MaybeEnqueueSpeculativeCoverage()
+    {
+        if (string.IsNullOrWhiteSpace(MediaPath) || UsingExistingSub || IsLiveStreamPlayback)
+            return;
+        if (_engine.HasActiveJob || Duration <= 1)
+            return;
+        var covered = Math.Max(SubFrontier, 0);
+        if (covered < Position + 30)
+            return;
+        _coverageScheduler.RequestSpeculativeAhead(MediaPath, covered, Position, Duration);
     }
 
     private async Task PollLiveClockAsync()
@@ -2273,7 +2474,9 @@ internal sealed class PreviewController : IDisposable
             _settings.ColorSaturation = parameters.Saturation;
             _settings.ColorGamma = parameters.Gamma;
             _settings.ColorHue = parameters.Hue;
+            _settings.ColorTemperature = parameters.Temperature;
             _settings.ColorShadows = parameters.Shadows;
+            _settings.ColorHighlights = parameters.Highlights;
             _settings.ColorSharpness = parameters.Sharpness;
         }
 
@@ -2623,7 +2826,7 @@ internal sealed class PreviewController : IDisposable
 
     private async Task<bool> TryRestartPreviewForBackendChangeAsync(CancellationToken ct)
     {
-        if (IsLocalSubtitleSource || UsingExistingSub || string.IsNullOrWhiteSpace(MediaPath) || IsStreamPlayback)
+        if (IsLocalSubtitleSource || UsingExistingSub || string.IsNullOrWhiteSpace(MediaPath) || IsLiveStreamPlayback)
             return false;
         if (!ShowPreviewChrome || !_settings.AutoStartPreview)
             return false;
@@ -2641,7 +2844,7 @@ internal sealed class PreviewController : IDisposable
         PacksChanged?.Invoke();
         StateChanged?.Invoke();
 
-        if (IsLocalSubtitleSource || UsingExistingSub || string.IsNullOrWhiteSpace(MediaPath) || IsStreamPlayback)
+        if (IsLocalSubtitleSource || UsingExistingSub || string.IsNullOrWhiteSpace(MediaPath) || IsLiveStreamPlayback)
             return;
         if (!ShowPreviewChrome || !_settings.AutoStartPreview)
             return;
@@ -3113,12 +3316,107 @@ internal sealed class PreviewController : IDisposable
     }
 
     private static double ComputeAsrChunkStart(double playheadSeconds)
+        => AdaptiveChunkPolicy.AlignRestartStart(playheadSeconds);
+
+    private async Task StartLiveAsrAsync(int gen, CancellationToken ct)
     {
-        var step = AsrPipeline.ChunkStepSec;
-        if (playheadSeconds <= step)
-            return 0;
-        var chunk = (int)Math.Floor(playheadSeconds / step);
-        return Math.Max(0, (chunk - 1) * step);
+        if (string.IsNullOrWhiteSpace(MediaPath))
+            return;
+
+        ResolveScene();
+        ThrowIfStaleMedia(gen);
+        await CancelPriorEngineJobAsync(ct).ConfigureAwait(false);
+        ThrowIfStaleMedia(gen);
+
+        await StopLiveAsrAsync().ConfigureAwait(false);
+
+        var mediaPath = MediaPath!;
+        var outDir = PreviewPaths.OutDir(mediaPath);
+        Directory.CreateDirectory(outDir);
+        var liveSource = Path.Combine(outDir, "live.source.srt");
+        // Same sidecar contract as file preview so MT / dual / display sync can follow live.source.srt.
+        _subs.SetOutputPaths(
+            liveSource,
+            PreviewPaths.TranslatedPreviewSrt(mediaPath, _settings.TranslateTarget),
+            PreviewPaths.DualSrt(mediaPath),
+            PreviewPaths.DisplaySrt(mediaPath));
+        _subs.WatchSource();
+
+        void OnLiveSourceUpdated(string path)
+        {
+            void Apply()
+            {
+                try
+                {
+                    if (_disposed != 0 || string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                        return;
+                    // Ingest into cue sync (not raw ApplySub) so translate/display modes work.
+                    _subs.OnSourceChanged();
+                    if (WantsPreviewMt)
+                        _ = _subs.TryTranslatePendingAsync();
+                    StateChanged?.Invoke();
+                }
+                catch (Exception ex)
+                {
+                    _log("LiveAsr apply: " + ex.Message);
+                }
+            }
+
+            if (_uiSync is null) Apply();
+            else _uiSync.Post(_ => Apply(), null);
+        }
+
+        _liveAsr = new LiveAsrSession(
+            _engine,
+            _settings,
+            PublishStatusWithCoverage,
+            _log,
+            getPlayheadSec: () => Position,
+            onSourceUpdated: OnLiveSourceUpdated);
+
+        // Keep ASR epoch for the whole live session (not just StartAsync).
+        _liveAsrGpuEpoch?.Dispose();
+        _liveAsrGpuEpoch = _gpuArb.BeginAsrEpoch();
+        await DemoteTranslateGpuForAsrAsync(ct).ConfigureAwait(false);
+        await _asrPort.EnsureReadyAsync(ct).ConfigureAwait(false);
+        ThrowIfStaleMedia(gen);
+
+        var lang = string.IsNullOrWhiteSpace(_settings.SourceLanguage) || _settings.SourceLanguage == "auto"
+            ? (SensedSourceLanguage ?? ActiveScene.Language ?? "auto")
+            : _settings.SourceLanguage;
+
+        // Tie to controller lifetime, not the one-shot preview-run token.
+        var lifeCt = _lifetimeCts.Token;
+        await _liveAsr.StartAsync(
+            new LiveAsrStartRequest(
+                MediaPath: mediaPath,
+                OutputDirectory: outDir,
+                Language: lang,
+                ExtractMediaPath: _mpvPlayUrl ?? mediaPath,
+                HttpHeaders: _mpvPlayHeaders ?? _streamHeaders),
+            lifeCt).ConfigureAwait(false);
+
+        if (!string.IsNullOrWhiteSpace(_liveAsr.SourceSrtPath))
+            OnLiveSourceUpdated(_liveAsr.SourceSrtPath);
+
+        _coverageScheduler.RequestLiveRolling(MediaPath, 0);
+        _openOrch.BumpGeneration();
+        StateChanged?.Invoke();
+    }
+
+    private async Task StopLiveAsrAsync()
+    {
+        var live = Interlocked.Exchange(ref _liveAsr, null);
+        if (live is not null)
+        {
+            try { await live.StopAsync(CancellationToken.None).ConfigureAwait(false); }
+            catch { /* ignore */ }
+            try { await live.DisposeAsync().ConfigureAwait(false); }
+            catch { /* ignore */ }
+        }
+
+        _liveAsrGpuEpoch?.Dispose();
+        _liveAsrGpuEpoch = null;
     }
 
     private string ModeUiLabel(SubtitleDisplayMode mode) => mode switch
@@ -3169,6 +3467,8 @@ internal sealed class PreviewController : IDisposable
         _mpv.ClearSubtitle();
 
         _subs.Reset();
+        await StopLiveAsrAsync().ConfigureAwait(false);
+        _coverageScheduler.Clear();
 
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(60));
@@ -3219,11 +3519,15 @@ internal sealed class PreviewController : IDisposable
     /// <summary>
     /// Pause playlist prefetch and release Whisper GPU so a LAN watch session can load its own factory.
     /// </summary>
+    private IDisposable? _lanGpuEpoch;
+
     public async Task BeginLanShareExclusiveAsync(CancellationToken ct)
     {
         if (_disposed != 0) return;
         _prefetch?.SetLiveBusy(true);
         CancelPlaylistPrefetch();
+        _lanGpuEpoch?.Dispose();
+        _lanGpuEpoch = _gpuArb.BeginLanExclusive();
         try
         {
             await _engine.CancelJobAsync(ct).ConfigureAwait(false);
@@ -3240,6 +3544,8 @@ internal sealed class PreviewController : IDisposable
     public void EndLanShareExclusive()
     {
         if (_disposed != 0) return;
+        _lanGpuEpoch?.Dispose();
+        _lanGpuEpoch = null;
         _prefetch?.SetLiveBusy(false);
     }
 
@@ -3248,6 +3554,8 @@ internal sealed class PreviewController : IDisposable
     /// </summary>
     public async Task ShutdownAsync()
     {
+        await StopLiveAsrAsync().ConfigureAwait(false);
+        _coverageScheduler.Clear();
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         try { _lifetimeCts.Cancel(); } catch { /* ignore */ }
         try { SavePlaybackPosition(); } catch { /* ignore */ }
@@ -3880,12 +4188,16 @@ internal sealed class PreviewController : IDisposable
         PublishStatus(Loc.Get("Main.Status.SensingSourceLang"));
         try
         {
+            var extractPath = string.IsNullOrWhiteSpace(_mpvPlayUrl) ? mediaPath : _mpvPlayUrl;
             var json = await _engine.DetectLanguageAsync(
                     mediaPath,
                     AsrModel,
                     SourceLanguageSense.DurationSec,
                     SourceLanguageSense.StartSec,
-                    ct)
+                    ct,
+                    knownMediaDurationSec: Duration > 1 ? Duration : 0,
+                    httpHeaders: _mpvPlayHeaders,
+                    extractMediaPath: extractPath)
                 .ConfigureAwait(false);
             ThrowIfStaleMedia(gen);
 
@@ -4005,7 +4317,7 @@ internal sealed class PreviewController : IDisposable
             return !HasBlockingAsrGaps(report);
         }
 
-        _status("等待确认组件…");
+        _status(Loc.Get("Main.Status.DepsWaitingConfirm"));
         var choice = await OfferPresetSetupAsync(report).ConfigureAwait(false);
         switch (choice)
         {
@@ -4033,7 +4345,7 @@ internal sealed class PreviewController : IDisposable
                 }
                 else
                 {
-                    _status("依赖已检测到，继续");
+                    _status(Loc.Get("Main.Status.DepsDetectedContinue"));
                 }
 
                 return true;

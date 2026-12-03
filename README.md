@@ -141,6 +141,7 @@ Requires Windows + .NET SDK. First run needs network access to fetch mpv and mod
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\fetch-mpv.ps1
+powershell -ExecutionPolicy Bypass -File tools\fetch-ten-vad.ps1
 dotnet run --project src\TransubPlayer\TransubPlayer.csproj
 ```
 

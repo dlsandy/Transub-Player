@@ -1,4 +1,5 @@
 using System.Text.Json;
+using TransubPlayer.Core;
 using TransubPlayer.Localization;
 using Whisper.net;
 using Whisper.net.Ggml;
@@ -10,12 +11,12 @@ namespace TransubPlayer.Services;
 /// </summary>
 internal sealed class AsrPipeline : IDisposable
 {
-    /// <summary>Steady-state window length (seconds).</summary>
-    internal const double ChunkSec = 90;
-    internal const double ChunkOverlapSec = 2;
+    /// <summary>Steady-state window length (seconds). Delegates to <see cref="AdaptiveChunkPolicy"/>.</summary>
+    internal static double ChunkSec => AdaptiveChunkPolicy.SteadyChunkSec;
+    internal static double ChunkOverlapSec => AdaptiveChunkPolicy.OverlapSec;
     /// <summary>Shorter first window so the first on-screen cue arrives sooner.</summary>
-    internal const double FirstChunkSec = 30;
-    internal static double ChunkStepSec => ChunkSec - ChunkOverlapSec;
+    internal static double FirstChunkSec => AdaptiveChunkPolicy.FirstChunkSec;
+    internal static double ChunkStepSec => AdaptiveChunkPolicy.ChunkStepSec;
 
     private readonly AppSettings _settings;
     private readonly Action<string> _status;
@@ -30,6 +31,7 @@ internal sealed class AsrPipeline : IDisposable
     private Task? _runTask;
     private string? _jobId;
     private string _modelsRoot = "";
+    private bool _tenVadMissingLogged;
 
     public string EngineLabel => Loc.Get("Settings.Engine.Embedded");
     public string ModelsRoot => _modelsRoot;
@@ -212,28 +214,36 @@ internal sealed class AsrPipeline : IDisposable
         string? asrModel,
         double durationSec,
         double startSec,
-        CancellationToken ct)
+        CancellationToken ct,
+        double knownMediaDurationSec = 0,
+        IReadOnlyDictionary<string, string>? httpHeaders = null,
+        string? extractMediaPath = null)
     {
         _ = asrModel;
         // Never overlap another Whisper ProcessAsync on the shared factory (Vulkan).
         await WaitUntilIdleAsync(ct).ConfigureAwait(false);
         await EnsureAsrModelAsync(ct).ConfigureAwait(false);
         var modelPath = AsrModelStore.TurboPath(_modelsRoot);
+        var extractPath = string.IsNullOrWhiteSpace(extractMediaPath) ? mediaPath : extractMediaPath;
 
-        var mediaDuration = 0.0;
-        try
+        var mediaDuration = knownMediaDurationSec > 1 ? knownMediaDurationSec : 0.0;
+        if (mediaDuration <= 1)
         {
-            var probed = await AsrAudioExtract.ProbeDurationAsync(mediaPath, ct).ConfigureAwait(false);
-            if (!AsrAudioExtract.IsFallbackDuration(probed))
-                mediaDuration = probed;
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch
-        {
-            // Multi-window still works with unknown duration (offsets used as-is).
+            try
+            {
+                var probed = await AsrAudioExtract.ProbeDurationAsync(extractPath, ct, httpHeaders)
+                    .ConfigureAwait(false);
+                if (!AsrAudioExtract.IsFallbackDuration(probed))
+                    mediaDuration = probed;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch
+            {
+                // Multi-window still works with unknown duration (offsets used as-is).
+            }
         }
 
         var windowSec = durationSec > 1 ? durationSec : SourceLanguageSense.DurationSec;
@@ -249,12 +259,13 @@ internal sealed class AsrPipeline : IDisposable
             await using var processor = BuildProcessor("auto");
             var (lang, confidence, detail) = await AsrLanguageDetect.ProbeAsync(
                     processor,
-                    mediaPath,
+                    extractPath,
                     mediaDuration,
                     starts,
                     windowSec,
                     _log,
-                    ct)
+                    ct,
+                    httpHeaders)
                 .ConfigureAwait(false);
 
             if (!string.IsNullOrWhiteSpace(detail))
@@ -541,7 +552,16 @@ internal sealed class AsrPipeline : IDisposable
                 {
                     try
                     {
-                        wav = await AsrAudioExtract.ExtractWavAsync(job.MediaPath, start, len, ct).ConfigureAwait(false);
+                        var extractPath = string.IsNullOrWhiteSpace(job.ExtractMediaPath)
+                            ? job.MediaPath
+                            : job.ExtractMediaPath;
+                        wav = await AsrAudioExtract.ExtractWavAsync(
+                                extractPath,
+                                start,
+                                len,
+                                ct,
+                                job.HttpHeaders)
+                            .ConfigureAwait(false);
                     }
                     catch (OperationCanceledException)
                     {
@@ -564,6 +584,20 @@ internal sealed class AsrPipeline : IDisposable
 
                         _log($"ASR extract ended early at {start:0.#}s · {ex.Message}");
                         break;
+                    }
+
+                    // TEN VAD: skip Whisper on near-silent windows (live + VOD share this path).
+                    if (_settings.TenVadEnabled && ShouldSkipSilentWindow(wav, start, len))
+                    {
+                        AsrAudioExtract.TryDeleteTemp(wav);
+                        wav = null;
+                        await FlushSourceAsync(incremental: false).ConfigureAwait(false);
+                        var skipNext = start + len - ChunkOverlapSec;
+                        if (skipNext <= cursor + 0.05)
+                            break;
+                        cursor = skipNext;
+                        isFirstWindow = false;
+                        continue;
                     }
 
                     await _factoryGate.WaitAsync(ct).ConfigureAwait(false);
@@ -601,6 +635,17 @@ internal sealed class AsrPipeline : IDisposable
                     {
                         _factoryGate.Release();
                     }
+
+                    // Cheap PCM timing polish while the extract WAV is still available.
+                    CueTimingPolishBridge.TryPolishWindowCues(
+                        cues,
+                        cleanFrom,
+                        wav,
+                        start,
+                        len,
+                        _settings.AsrTimingPolish,
+                        job.ContentProfile,
+                        _log);
                 }
                 finally
                 {
@@ -659,7 +704,11 @@ internal sealed class AsrPipeline : IDisposable
             return known;
         }
 
-        var probed = await AsrAudioExtract.ProbeDurationAsync(job.MediaPath, ct).ConfigureAwait(false);
+        var probePath = string.IsNullOrWhiteSpace(job.ExtractMediaPath)
+            ? job.MediaPath
+            : job.ExtractMediaPath;
+        var probed = await AsrAudioExtract.ProbeDurationAsync(probePath, ct, job.HttpHeaders)
+            .ConfigureAwait(false);
         if (AsrAudioExtract.IsFallbackDuration(probed))
         {
             // Prefetch / no player duration: do not burn ~1h of Whisper on a failed probe.
@@ -863,6 +912,32 @@ internal sealed class AsrPipeline : IDisposable
             _jobCts = null;
             try { leftover.Dispose(); } catch { /* ignore */ }
         }
+    }
+
+    /// <summary>True when TEN VAD reports near-silence (or DLL missing → never skip).</summary>
+    private bool ShouldSkipSilentWindow(string? wav, double start, double len)
+    {
+        if (string.IsNullOrWhiteSpace(wav))
+            return false;
+        if (!TenVadNative.IsAvailable)
+        {
+            if (!_tenVadMissingLogged)
+            {
+                _tenVadMissingLogged = true;
+                _log("TEN VAD: " + (TenVadNative.LoadError ?? "unavailable · ASR without silence skip"));
+            }
+
+            return false;
+        }
+
+        var scan = TenVadScanner.TryScanWav(wav);
+        if (scan is null)
+            return false;
+        if (scan.Value.HasSpeech)
+            return false;
+
+        _log($"TEN VAD: skip silent {start:0.#}s+{len:0.#}s · speech={scan.Value.SpeechRatio:P1} ({scan.Value.SpeechSeconds:0.##}s)");
+        return true;
     }
 
     private static string MapWhisperLanguage(string? language)

@@ -23,7 +23,9 @@ internal static class ColorGradeStore
         public int Saturation { get; set; }
         public int Gamma { get; set; }
         public int Hue { get; set; }
+        public int Temperature { get; set; }
         public int Shadows { get; set; }
+        public int Highlights { get; set; }
         public int Sharpness { get; set; }
 
         public ColorGradeParams ToParams()
@@ -35,7 +37,9 @@ internal static class ColorGradeStore
                 Saturation = Saturation,
                 Gamma = Gamma,
                 Hue = Hue,
+                Temperature = Temperature,
                 Shadows = Shadows,
+                Highlights = Highlights,
                 Sharpness = Sharpness,
             };
             p.Normalize();
@@ -50,7 +54,9 @@ internal static class ColorGradeStore
             Saturation = p.Saturation,
             Gamma = p.Gamma,
             Hue = p.Hue,
+            Temperature = p.Temperature,
             Shadows = p.Shadows,
+            Highlights = p.Highlights,
             Sharpness = p.Sharpness,
         };
     }

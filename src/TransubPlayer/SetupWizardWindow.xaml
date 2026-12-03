@@ -20,8 +20,8 @@
         <Color x:Key="LineColor">#E5E7EB</Color>
         <Color x:Key="TextColor">#111827</Color>
         <Color x:Key="MutedColor">#6B7280</Color>
-        <Color x:Key="AccentColor">#2563EB</Color>
-        <Color x:Key="AccentHoverColor">#1D4ED8</Color>
+        <Color x:Key="AccentColor">#F8B62D</Color>
+        <Color x:Key="AccentHoverColor">#E0A020</Color>
         <Color x:Key="NavHoverColor">#EEF2FF</Color>
         <Color x:Key="NavSelectedColor">#DBEAFE</Color>
         <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}"/>
@@ -31,7 +31,7 @@
         <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}"/>
         <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
         <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}"/>
-        <SolidColorBrush x:Key="AccentInkBrush" Color="White"/>
+        <SolidColorBrush x:Key="AccentInkBrush" Color="#14120B"/>
         <SolidColorBrush x:Key="NavHoverBrush" Color="{StaticResource NavHoverColor}"/>
         <SolidColorBrush x:Key="NavSelectedBrush" Color="{StaticResource NavSelectedColor}"/>
         <SolidColorBrush x:Key="FieldBgBrush" Color="#FAFBFC"/>
@@ -104,8 +104,8 @@
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#1E40AF"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#1E40AF"/>
+                                <Setter TargetName="bd" Property="Background" Value="#C48910"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#C48910"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.45"/>

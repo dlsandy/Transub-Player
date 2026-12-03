@@ -60,7 +60,9 @@ Edit 交接时编辑器会收到 `playerHandoff` session（状态提示 + 智能
 
 - Transub 将成片写到媒体旁（`.srt` / `.ass` 等，见 `SubtitleFile.EnumerateSidecarCandidates`）
 - Player `FinishedSubtitleMonitor` 检出新/改写文件 → 弹出「成片字幕已就绪」
-- **不自动加载**：用户点「加载成片」才切轨；不强制改播放/暂停状态
+- **默认不自动加载**：用户点「加载成片」才切轨；不强制改播放/暂停状态
+- **2.0 可选**：设置 `AutoLoadFinishedSubtitle` 开启后，检出成片 sidecar 即自动切轨（仍可用「稍后」关掉提示路径）
+- **Mac：** `transub://` 握手随 Transub Mac 可用性分期；MVP 可不阻塞于完整回写
 
 ## 共享资产（可选）
 

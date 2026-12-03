@@ -4,8 +4,8 @@
   --line: #2a3140;
   --text: #e8eaed;
   --muted: #9aa3b2;
-  --accent: #3b82f6;
-  --accent-on: #1d4ed8;
+  --accent: #f8b62d;
+  --accent-on: #e0a020;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -287,7 +287,7 @@ video {
   transition: width 0.25s ease;
 }
 .frontier-track.zh {
-  background: #3b82f6;
+  background: #f8b62d;
   opacity: 0.9;
 }
 .frontier-legend {
@@ -308,4 +308,4 @@ video {
   vertical-align: middle;
 }
 .leg-src::before { background: #6b7280; }
-.leg-zh::before { background: #3b82f6; }
+.leg-zh::before { background: #f8b62d; }

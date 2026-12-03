@@ -532,7 +532,7 @@ internal sealed class PreviewSubtitleSync : IDisposable
             if (_disposed) return;
             _log("翻译模型：" + ex.Message);
             _setTranslateReady(false);
-            _status("暂显原文 · 翻译失败（可切显示方式）");
+            _status(Loc.Get("Main.Status.FallbackSource.Mt"));
             if (TranslatedCount == 0)
                 _onZhTranslationFailed?.Invoke();
         }

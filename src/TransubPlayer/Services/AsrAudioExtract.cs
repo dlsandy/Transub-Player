@@ -18,7 +18,10 @@ internal static class AsrAudioExtract
         @"^DURATION:([0-9]+(?:\.[0-9]+)?)\s*$",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-    public static async Task<double> ProbeDurationAsync(string mediaPath, CancellationToken ct)
+    public static async Task<double> ProbeDurationAsync(
+        string mediaPath,
+        CancellationToken ct,
+        IReadOnlyDictionary<string, string>? httpHeaders = null)
     {
         var mpv = MpvLocator.Find()
             ?? throw new InvalidOperationException(Loc.Get("Main.Status.MpvMissing"));
@@ -40,6 +43,9 @@ internal static class AsrAudioExtract
         psi.ArgumentList.Add("--quiet");
         psi.ArgumentList.Add("--terminal=yes");
         psi.ArgumentList.Add("--term-playing-msg=DURATION:${=duration}");
+        if (MediaSourceHelper.IsRemoteUrl(mediaPath))
+            psi.ArgumentList.Add("--network-timeout=30");
+        MpvHttpHeaderArgs.Append(psi.ArgumentList, httpHeaders);
         psi.ArgumentList.Add("--");
         psi.ArgumentList.Add(mediaPath);
 
@@ -79,7 +85,8 @@ internal static class AsrAudioExtract
         string mediaPath,
         double startSec,
         double durationSec,
-        CancellationToken ct)
+        CancellationToken ct,
+        IReadOnlyDictionary<string, string>? httpHeaders = null)
     {
         var mpv = MpvLocator.Find()
             ?? throw new InvalidOperationException(Loc.Get("Main.Status.MpvMissing"));
@@ -104,10 +111,18 @@ internal static class AsrAudioExtract
         psi.ArgumentList.Add("--ao-pcm-waveheader=yes");
         psi.ArgumentList.Add("--af=aresample=16000,format=s16");
         psi.ArgumentList.Add("--audio-channels=mono");
+        if (MediaSourceHelper.IsRemoteUrl(mediaPath))
+        {
+            psi.ArgumentList.Add("--network-timeout=30");
+            // Seekable VOD HLS: allow demuxer to reach --start without stalling forever.
+            psi.ArgumentList.Add("--demuxer-readahead-secs=20");
+        }
+        MpvHttpHeaderArgs.Append(psi.ArgumentList, httpHeaders);
         if (startSec > 0.05)
             psi.ArgumentList.Add($"--start={startSec.ToString("0.###", CultureInfo.InvariantCulture)}");
         if (durationSec > 0)
             psi.ArgumentList.Add($"--length={durationSec.ToString("0.###", CultureInfo.InvariantCulture)}");
+        psi.ArgumentList.Add("--");
         psi.ArgumentList.Add(mediaPath);
 
         try

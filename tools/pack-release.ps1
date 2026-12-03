@@ -80,6 +80,16 @@ function Ensure-Native {
     else {
         Write-Host "mpv: OK ($mpvExe)"
     }
+
+    $tenVadDll = Join-Path $root "native\ten-vad\ten_vad.dll"
+    if (-not (Test-Path $tenVadDll)) {
+        Write-Host "未找到 TEN VAD，正在拉取…"
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "tools\fetch-ten-vad.ps1")
+        if ($LASTEXITCODE -ne 0) { throw "fetch-ten-vad.ps1 failed" }
+    }
+    else {
+        Write-Host "TEN VAD: OK ($tenVadDll)"
+    }
 }
 
 function Publish-App {
@@ -105,6 +115,29 @@ function Publish-App {
     if (-not (Test-Path $exe)) { throw "Publish output missing TransubPlayer.exe" }
 }
 
+function Assert-WhisperNatives {
+    param([string]$StageDir)
+
+    # Whisper.net.Runtime + Runtime.Vulkan copy these into publish output (layout may nest under runtimes/).
+    $required = @(
+        "whisper.dll",
+        "ggml-whisper.dll",
+        "ggml-base-whisper.dll",
+        "ggml-cpu-whisper.dll",
+        "ggml-vulkan-whisper.dll"
+    )
+
+    $found = Get-ChildItem -LiteralPath $StageDir -Recurse -File -Filter "*.dll" -ErrorAction SilentlyContinue |
+        Select-Object -ExpandProperty Name -Unique
+
+    $missing = @($required | Where-Object { $found -notcontains $_ })
+    if ($missing.Count -gt 0) {
+        throw ("安装包缺少 Whisper 原生库: {0}" -f ($missing -join ", "))
+    }
+
+    Write-Host ("Whisper natives: OK ({0})" -f ($required -join ", "))
+}
+
 function Assemble-Stage {
     if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
@@ -120,6 +153,22 @@ function Assemble-Stage {
         & robocopy (Join-Path $root "native\mpv") (Join-Path $stageDir "mpv") /E /NFL /NDL /NJH /NJS /nc /ns /np | Out-Null
         if ($LASTEXITCODE -ge 8) { throw "robocopy mpv failed: $LASTEXITCODE" }
     }
+
+    Assert-WhisperNatives -StageDir $stageDir
+
+    $stagedTenVad = Join-Path $stageDir "ten-vad\ten_vad.dll"
+    if (-not (Test-Path $stagedTenVad)) {
+        $srcTenVad = Join-Path $root "native\ten-vad\ten_vad.dll"
+        if (-not (Test-Path $srcTenVad)) { throw "ten_vad.dll 不存在：$srcTenVad" }
+        Write-Host "发布目录未带上 TEN VAD，从 native 复制…"
+        New-Item -ItemType Directory -Force -Path (Split-Path $stagedTenVad) | Out-Null
+        Copy-Item $srcTenVad $stagedTenVad -Force
+        $lic = Join-Path $root "native\ten-vad\LICENSE.txt"
+        if (Test-Path $lic) {
+            Copy-Item $lic (Join-Path (Split-Path $stagedTenVad) "LICENSE.txt") -Force
+        }
+    }
+    Write-Host "TEN VAD: staged OK"
 
     Get-ChildItem $stageDir -File -Filter "*.pdb" -ErrorAction SilentlyContinue | Remove-Item -Force
 

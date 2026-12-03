@@ -139,7 +139,10 @@
     <sys:String x:Key="Str.Main.Menu.OpenUrl">ストリーム URL を開く…</sys:String>
     <sys:String x:Key="Str.Main.Menu.ScreenCapture">画面キャプチャを再生</sys:String>
     <sys:String x:Key="Str.Main.OpenDialog.Title">メディアを開く</sys:String>
-    <sys:String x:Key="Str.Main.Status.StreamPlaybackOnly">ストリーミング再生 · ライブ原文抽出は利用不可</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamPlaybackOnly">ライブ再生 · 原文抽出は利用不可</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamDetectingDuration">ネットワーク VOD · 長さを取得中…</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamVodReady">ネットワーク VOD · 原文抽出を開始できます</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamVodPreview">ネットワーク VOD · 原文抽出を開始中…</sys:String>
     <sys:String x:Key="Str.Main.Status.ScreenCapture">画面キャプチャ · ライブ原文抽出は利用不可</sys:String>
     <sys:String x:Key="Str.OpenUrl.Title">ストリーム URL を開く</sys:String>
     <sys:String x:Key="Str.OpenUrl.Prompt">URL またはライブ配信の配信者 ID を入力</sys:String>
@@ -305,7 +308,7 @@
     <sys:String x:Key="Str.Settings.Models.Status.TranslateReadyShared">翻訳モデル：準備完了（Transub を再利用）</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslateMissing">翻訳モデル：未インストール</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslateMissingSized">翻訳モデル：未インストール（{0}）</sys:String>
-    <sys:String x:Key="Str.Settings.Models.Status.TranslateRuntimeMissing">翻訳モデル：ランタイム不足（約 32 MB）とモデルファイルが必要</sys:String>
+    <sys:String x:Key="Str.Settings.Models.Status.TranslateRuntimeMissing">翻訳モデル：ランタイム不足（llama-server・約 32 MB）</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslatePartial">翻訳モデル：ランタイムのみ — 選択したモデルがまだ必要</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslatePartialSized">翻訳モデル：ランタイムのみ — 選択したモデルがまだ必要（{0}）</sys:String>
     <sys:String x:Key="Str.Settings.Models.QualityNeedInstall">認識モデルの準備ができていません。先に不足コンポーネントをインストールしてください（turbo 約 1.6 GB、GPU が必要）。</sys:String>
@@ -439,6 +442,12 @@
     <sys:String x:Key="Str.Settings.PackStatus.AsrPartial">{0} ダウンロード未完了</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.LlamaReady">翻訳ランタイム準備完了</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.LlamaMissing">翻訳ランタイム未インストール</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaDownloading">翻訳ランタイムをダウンロード中（約 37 MB）…</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaExtracting">llama-server を展開中…</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaInstalled">翻訳ランタイムをインストールしました</sys:String>
+    <sys:String x:Key="Str.Settings.Status.GgufDownloaded">翻訳モデルをダウンロードしました</sys:String>
+    <sys:String x:Key="Str.Main.Status.DepsWaitingConfirm">コンポーネント確認待ち…</sys:String>
+    <sys:String x:Key="Str.Main.Status.DepsDetectedContinue">依存を検出 · 続行</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.GgufReady">翻訳モデル準備完了</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.GgufMissing">翻訳モデル未インストール</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.Title">手動インストール</sys:String>
@@ -485,10 +494,10 @@
     <sys:String x:Key="Str.Settings.AsrBackend.Vulkan">Vulkan（GPU）</sys:String>
     <sys:String x:Key="Str.Settings.AsrBackend.VulkanShort">Vulkan</sys:String>
     <sys:String x:Key="Str.Settings.AsrBackend.NotLoaded">未読み込み</sys:String>
-    <sys:String x:Key="Str.Settings.AsrBackend.Hint">CPU 負荷を下げるには Vulkan を選んでください（デュアル GPU では Intel Arc を避け NVIDIA/AMD を優先）。認識スレッドは上限付き；GPU でも音声前処理でわずかに CPU を使います。CPU ライブラリを既に読み込んだ場合は再起動が必要です。他アプリが Intel QSV でエンコード中（HandBrake など）のとき：独顕があれば「自動/Vulkan」のまま；CPU 認識はエンコードと CPU を奪い合いフリーズしうるので、先にエンコードを止める方法もあります。</sys:String>
+    <sys:String x:Key="Str.Settings.AsrBackend.Hint">Vulkan 推奨。切替が効かない場合は再起動。</sys:String>
     <sys:String x:Key="Str.Settings.AsrGpuDevice.Label">認識 GPU</sys:String>
     <sys:String x:Key="Str.Settings.AsrGpuDevice.Auto">自動（NVIDIA/AMD 優先、Intel 回避）</sys:String>
-    <sys:String x:Key="Str.Settings.AsrGpuDevice.Hint">複数 GPU があるとき Whisper の使用 GPU を選べます。HandBrake が Intel Arc QSV を使っているときは NVIDIA を選び、Arc は選ばないでください。すでに GPU 認識ライブラリを読み込み済みなら、変更後に再起動が必要です。</sys:String>
+    <sys:String x:Key="Str.Settings.AsrGpuDevice.Hint">複数 GPU 時に指定可。変更後は再起動が必要。</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuDeviceNeedsRestart">認識 GPU を変更しました · 再起動後に有効</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceNeedsRestart">認識 GPU を保存 · プレーヤーを再起動してください</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceRestart">認識 GPU を変更 · 再抽出中…</sys:String>
@@ -517,7 +526,7 @@
 モデル {2}</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.ModelsTabHint">ASR／翻訳モデルのダウンロードまたは削除は「モデル」へ。</sys:String>
     <sys:String x:Key="Str.Settings.Models.TranslateInGeneral">訳文言語は「一般」で選択してください。</sys:String>
-    <sys:String x:Key="Str.Settings.General.LiveSourceHint">サイドカー優先／SubtitleCat／自動 ASR／訳文待ちは、コントロールバーのソースが「ライブ」のときのみ適用。ローカル、オンライン、オフではそれらのチェックボックスは無視されます。</sys:String>
+    <sys:String x:Key="Str.Settings.General.LiveSourceHint">以下は字幕ソースが「ライブ」のときのみ有効。</sys:String>
     <sys:String x:Key="Str.Settings.SubtitleCat.Fetch">ローカル字幕がないとき、SubtitleCat を検索してダウンロードを選択</sys:String>
     <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">タイトルで検索；品番・キーワードは自動抽出。SubtitleCat に届かない場合は迅雷にフォールバック。失敗は表示され、その後 ASR が続行します。</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay.Current">現在 {0} 秒</sys:String>
@@ -705,16 +714,27 @@
     <sys:String x:Key="Str.Main.Menu.ColorGradeDeletePreset">このプリセットを削除</sys:String>
     <sys:String x:Key="Str.ColorGrade.Title">トーン調整</sys:String>
     <sys:String x:Key="Str.ColorGrade.Hint">スライダーはリアルタイム反映され、自動で記憶されます。名前付きプリセットとしても保存できます。</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Tab.Grade">調整</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Tab.Lut">LUT</sys:String>
     <sys:String x:Key="Str.ColorGrade.Brightness">明るさ</sys:String>
     <sys:String x:Key="Str.ColorGrade.Contrast">コントラスト</sys:String>
     <sys:String x:Key="Str.ColorGrade.Saturation">彩度</sys:String>
     <sys:String x:Key="Str.ColorGrade.Gamma">ガンマ</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Temperature">色温度</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Temperature.Tip">負で寒色、正で暖色</sys:String>
     <sys:String x:Key="Str.ColorGrade.Hue">色相</sys:String>
     <sys:String x:Key="Str.ColorGrade.Shadows">シャドウ</sys:String>
     <sys:String x:Key="Str.ColorGrade.Shadows.Tip">正で暗部を持ち上げ、負でシャドウを締める</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Highlights">ハイライト</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Highlights.Tip">正で明るく、負で白飛びを抑える</sys:String>
     <sys:String x:Key="Str.ColorGrade.Sharpness">シャープ</sys:String>
     <sys:String x:Key="Str.ColorGrade.Sharpness.Tip">正でシャープ、負でソフト</sys:String>
-    <sys:String x:Key="Str.ColorGrade.Reset">リセット</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets">プリセット</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets.Tip">保存済みの調整を適用</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets.Manual">手動</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Reset">すべてリセット</sys:String>
+    <sys:String x:Key="Str.ColorGrade.ResetItem.Tip">この項目をリセット</sys:String>
+    <sys:String x:Key="Str.ColorGrade.ResetAll.Tip">すべての調整を初期値に戻す</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset">プリセット保存</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.Tip">名前を付けて保存すると右クリック「カラー調整」から再利用できます</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.NeedName">プリセット名を入力してください</sys:String>
@@ -782,7 +802,7 @@
     <sys:String x:Key="Str.Main.Status.StreamRecordSavedNote">録画を保存しました · {0}（{1}）</sys:String>
     <sys:String x:Key="Str.Main.Osd.StreamRecording">● 録画中</sys:String>
     <sys:String x:Key="Str.Main.Osd.StreamRecordSaved">録画を保存しました · {0}</sys:String>
-    <sys:String x:Key="Str.Main.StreamQuality.Tip">ストリーム画質を切替</sys:String>
+    <sys:String x:Key="Str.Main.StreamQuality.Tip">ストリーム画質を切替（Q）</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.Default">既定</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.Mirror">ミラー</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.MirrorN">ミラー {0}</sys:String>
@@ -924,7 +944,7 @@
     <sys:String x:Key="Str.Main.Osd.SourceLangFromPlayhead">ソース言語を変更 · {0} から認識</sys:String>
     <sys:String x:Key="Str.Main.Preset.Disabled.Local">ローカル字幕 · ソース／訳文言語は利用不可</sys:String>
     <sys:String x:Key="Str.Main.Preset.Disabled.External">外部字幕 · ソース／訳文言語は利用不可</sys:String>
-    <sys:String x:Key="Str.Main.Preset.Disabled.Stream">ストリーム再生 · ソース／訳文言語は利用不可</sys:String>
+    <sys:String x:Key="Str.Main.Preset.Disabled.Stream">ライブ再生 · ソース／訳文言語は利用不可</sys:String>
     <sys:String x:Key="Str.Main.Recording.BlockSubtitleChange.Title">録画中</sys:String>
     <sys:String x:Key="Str.Main.Recording.BlockSubtitleChange">ソース言語の変更や再認識の前に録画を停止してください。</sys:String>
     <sys:String x:Key="Str.Main.TranslateTarget.Confirm.Title">訳文言語を変更しますか？</sys:String>
@@ -937,6 +957,8 @@
     <sys:String x:Key="Str.Main.Status.Mode.WaitingPause">{0} · 字幕の準備まで一時停止</sys:String>
     <sys:String x:Key="Str.Main.Status.Mode.External">サイドカーにレイアウト切替なし · 0 で表示／非表示</sys:String>
     <sys:String x:Key="Str.Main.Status.LiveActive">ライブ字幕 · 生成中</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveSwitchStarting">ライブ字幕に切替 · バックグラウンドで認識を開始…</sys:String>
+    <sys:String x:Key="Str.Main.Osd.LiveSwitchStarting">ライブ字幕を起動中</sys:String>
     <sys:String x:Key="Str.Main.Status.PresetRestart">新しいソース言語で原文を再抽出中…</sys:String>
     <sys:String x:Key="Str.Main.Status.LangSwitch.WaitingPause">言語を変更 · 字幕が再生位置に達するまで一時停止</sys:String>
     <sys:String x:Key="Str.Main.Status.WaitZhUntil">{0} までの訳文を待機中… 再生を一時停止</sys:String>
@@ -1038,7 +1060,7 @@
 音量 ↑↓ · ホイール · 微シーク Shift+ホイール
 訳文／原文／二か国語 1/2/3 · 字幕切替 V/0 · 同期 Z/X ±0.5s
 プレイリスト L · 前／次 P/N · ミュート M · スクリーンショット S · 区間切り出し C
-速度 [ / ] · フルスクリーン F/F11/Enter · 最前面 T · ヘルプ F1</sys:String>
+画質強化 E · 配信画質 Q · 速度 [ / ] · フルスクリーン F/F11/Enter · 最前面 T · ヘルプ F1</sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.Header">推奨の初回セットアップ</sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.UiLang">UI 言語を選択済み</sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.AutoPreview">自動原文抽出オン</sys:String>
@@ -1101,19 +1123,37 @@
     <sys:String x:Key="Str.Sanitize.Ready.GlossaryCount">用語集 {0}</sys:String>
     <sys:String x:Key="Str.Sanitize.Ready.GlossaryNone">用語集 なし</sys:String>
     <sys:String x:Key="Str.Settings.WaitFirstZh">長く待つ：訳文が目標時間に達するまで再生しない</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy">視聴戦略</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.Hint">すぐに再生 / 訳待ち / 遅れ再認識を戦略でまとめます。下の詳細スイッチも有効です。</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.WatchAlong">すぐに見る（既定）</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.WaitTranslation">訳文を待ってから</sys:String>
+    <sys:String x:Key="Str.Settings.LiveAsr">ライブ配信のローリング認識</sys:String>
+    <sys:String x:Key="Str.Settings.LiveAsr.Hint">真のライブや画面キャプチャ向けの短窓 ASR。弱い GPU ではオフに。</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad">TEN VAD で無音窓をスキップ</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad.Hint">ほぼ無音の認識窓を飛ばし Whisper 負荷を下げます。初回は CPU/GPU/メモリから既定のオン/オフを決めます。</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad.Missing">ten_vad.dll が見つかりません（tools/fetch-ten-vad.ps1 を実行）。切替は無効ですが認識は続行できます。</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish">認識タイムスタンプ補正</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Hint">窓内 PCM エネルギーで起止を締め、句読点付近の谷で長文を分割。ForcedAligner は使いません。失敗時は自動ロールバック。</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Auto">自動</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.On">常にオン</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Off">オフ</sys:String>
+    <sys:String x:Key="Str.Settings.AutoLoadFinishedSubtitle">Transub 完成字幕を自動読込</sys:String>
+    <sys:String x:Key="Str.Settings.AutoLoadFinishedSubtitle.Hint">既定オフ（通知のみ）。オンにすると sidecar を検出次第読み込みます。</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveAsrRunning">ライブ認識中</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveAsrWindow">ライブ認識 · {0}</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen">開いたらすぐに再生（訳文を待たない）</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen.Hint">既定でオン：すぐに再生し、訳文／二か国語は追いつくまで原文表示。オフにすると最初の訳文まで一時停止。</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging">遅れが大きいとき再生位置から自動再認識</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging.Hint">未生成の位置へシークして数秒止まると、線形の追いつきを待たず再生位置から再認識します。</sys:String>
     <sys:String x:Key="Str.Settings.WaitZhMinutes">訳文が到達すべき時間（分）</sys:String>
-    <sys:String x:Key="Str.Settings.WaitZh.DepHint">翻訳、自動原文抽出、開いたら自動再生、既定モードが訳文／二か国語が必要。「すぐに再生」がオフの場合、開くと最初の訳文バッチを待機；下のオプションでさらに長く待てます。</sys:String>
+    <sys:String x:Key="Str.Settings.WaitZh.DepHint">翻訳・自動抽出・自動再生、かつ訳文／二か国語モードが必要。</sys:String>
     <sys:String x:Key="Str.Settings.FullscreenQuietOsd">フルスクリーンで遅延プロンプトを減らす</sys:String>
     <sys:String x:Key="Str.Settings.RememberBounds">ウィンドウのサイズと位置を記憶</sys:String>
     <sys:String x:Key="Str.Settings.LockAspect">リサイズ時にアスペクト比を固定</sys:String>
     <sys:String x:Key="Str.Settings.LockAspect.Hint">ウィンドウ端のドラッグ中に画面比率を維持。利用可能なら動画のアスペクトを使用；フルスクリーン／最大化では無視。</sys:String>
     <sys:String x:Key="Str.Settings.AlwaysOnTop">常に最前面</sys:String>
     <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist">1 ファイルを開くとき同じフォルダの他メディアも追加</sys:String>
-    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">単一ファイルを開く／選ぶときのみ；複数選択、Shift+追加（再生切替なし）、プレイリストファイルは変更なし。新しく開いた媒体は既存リストに追加され、クリアしません。ファイル名順；現在のファイルを先頭。</sys:String>
+    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">単一ファイルを開くときのみ。既存リストに追加し、現在のファイルを先頭。</sys:String>
     <sys:String x:Key="Str.Settings.HideChrome">フルスクリーンでコントロールを自動非表示（下端へマウス）</sys:String>
     <sys:String x:Key="Str.Settings.RememberRecent">最近のファイルを記憶</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay">フルスクリーン非表示遅延（秒）</sys:String>
@@ -1125,7 +1165,7 @@
     <sys:String x:Key="Str.Settings.AutoPlay">開いた後に自動再生</sys:String>
     <sys:String x:Key="Str.Settings.AutoPlayNext">プレイリストの次を自動再生</sys:String>
     <sys:String x:Key="Str.Settings.PrefetchPlaylist">次のプレイリスト項目の字幕をプリフェッチ</sys:String>
-    <sys:String x:Key="Str.Settings.PrefetchPlaylist.Hint">プレイリストに複数あるとき、現在の項目の後にプリフェッチ；次を開くとキャッシュ字幕を再利用可。自動 ASR オフ、またはサイドカー優先でローカル字幕があるときはスキップ。</sys:String>
+    <sys:String x:Key="Str.Settings.PrefetchPlaylist.Hint">再生後に次の字幕をバックグラウンド生成。自動 ASR が必要。</sys:String>
     <sys:String x:Key="Str.Settings.RememberPos">再生位置を記憶（次回開くときジャンプ確認）</sys:String>
     <sys:String x:Key="Str.Settings.DefaultVolume">既定の音量</sys:String>
     <sys:String x:Key="Str.Settings.DefaultSpeed">既定の速度</sys:String>
@@ -1136,7 +1176,7 @@
     <sys:String x:Key="Str.Settings.VideoFit">動画スケーリング</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance">画質強化</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance.Tip">リアルタイムのシャープ・デバンド・高品質スケーリング。既定はオフ。右クリックまたは E でも切替可。カクつく場合はオフ／軽量へ。</sys:String>
-    <sys:String x:Key="Str.Settings.Playback.AdvancedHint">ハードウェアデコードはすぐに mpv へ書き込み；映像が切り替わらない場合はファイルを開き直す。「ウィンドウを動画に合わせる」は開いたときにリサイズ（1:1 ピクセル、画面内に制限；最大化／フルスクリーンではスキップ）。画質強化はすぐに反映されます。</sys:String>
+    <sys:String x:Key="Str.Settings.Playback.AdvancedHint">ハードデコードが切り替わらないときは開き直してください。画質強化は即時反映。</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.Hint">字幕の見た目と同期。原文抽出の切替は「一般」。</sys:String>
     <sys:String x:Key="Str.Settings.SubDefaultMode">既定の表示</sys:String>
     <sys:String x:Key="Str.Settings.SubFont">フォント（編集可）</sys:String>
@@ -1148,7 +1188,7 @@
     <sys:String x:Key="Str.Settings.SubFontSize">フォントサイズ</sys:String>
     <sys:String x:Key="Str.Settings.SubBorder">アウトライン</sys:String>
     <sys:String x:Key="Str.Settings.SubMargin">下余白</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.Hint">認識は常に同梱 Lite エンジン（whisper turbo、オンデマンド）。下の Transub インストールフォルダは本番受け渡しと翻訳モデル／用語集／語彙の再利用のみ。</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.Hint">認識は whisper turbo。Transub フォルダは受け渡し／再利用のみ。</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EngineUrl">エンジン URL</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.HfMirror">モデルミラー</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource">アプリ更新元</sys:String>
@@ -1156,7 +1196,7 @@
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitHub">GitHub</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitCode">GitCode</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">起動時に更新を確認（おおよそ 1 日 1 回）</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.UpdateHint">メニュー「ヘルプ → 更新を確認」からも更新センターを開けます。ビルドは GitHub / GitCode の Releases に公開します。ポータブル版は上書き再起動、インストール版はセットアップで更新、開発用出力ではリリースページのみ開きます。</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateHint">「ヘルプ → 更新を確認」からも可。ポータブルは上書き、インストール版はセットアップ。</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TranslateUrl">翻訳 URL</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TransubDir">Transub インストールフォルダ（空＝自動）</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.OpenSite">ウェブサイトを開く</sys:String>
@@ -1170,13 +1210,13 @@
     <sys:String x:Key="Str.Settings.TransubReuse.Glossary">用語集</sys:String>
     <sys:String x:Key="Str.Settings.TransubReuse.Lexicon">プレビュー語彙</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.Line">エンジン階層：{0}</sys:String>
-    <sys:String x:Key="Str.Settings.EngineCaps.VadOn">Silero VAD 利用可</sys:String>
-    <sys:String x:Key="Str.Settings.EngineCaps.VadOffLite">Silero VAD オフ（内蔵 ASR）</sys:String>
+    <sys:String x:Key="Str.Settings.EngineCaps.VadOn">TEN VAD 利用可</sys:String>
+    <sys:String x:Key="Str.Settings.EngineCaps.VadOffLite">TEN VAD 利用不可（認識は続行可）</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.GpuReady">GPU ASR 準備完了</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.GpuCpu">CPU ASR で実行中</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.ModelsDir">ASR モデルフォルダ（空＝Player の data/models）</sys:String>
     <sys:String x:Key="Str.Settings.Paths.Section">モデルとランタイムのフォルダ</sys:String>
-    <sys:String x:Key="Str.Settings.Paths.Hint">ファイルは大きいです（ASR 約 1 GB、翻訳約 2.5 GB）。システムドライブ以外を推奨。空欄は Player 既定。フォルダに利用可能なファイルがあれば再インストールしません。</sys:String>
+    <sys:String x:Key="Str.Settings.Paths.Hint">大きいのでシステムドライブ以外を推奨。空欄は既定フォルダ。</sys:String>
     <sys:String x:Key="Str.Settings.Paths.ModelsDir">ASR モデルフォルダ（空＝data/models）</sys:String>
     <sys:String x:Key="Str.Settings.Paths.RuntimeDir">翻訳ランタイムフォルダ（空＝data/advanced-llm）</sys:String>
     <sys:String x:Key="Str.Settings.Paths.BrowseModels">ASR モデルフォルダを選択</sys:String>
@@ -1257,6 +1297,6 @@
 音量 ↑↓ · ホイール · 微シーク Shift+ホイール
 EN／原文／二か国語 1/2/3（訳文ターゲット＝英語時）· 字幕 V/0 · 同期 Z/X ±0.5s
 プレイリスト L · 前／次 P/N · ミュート M · スクリーンショット S · 区間切り出し C
-速度ループ／リセット [ / ] · フルスクリーン F/F11/Enter · 最前面 T · ヘルプ F1</sys:String>
+画質強化 E · 配信画質 Q · 速度ループ／リセット [ / ] · フルスクリーン F/F11/Enter · 最前面 T · ヘルプ F1</sys:String>
 
 </ResourceDictionary>

@@ -79,13 +79,18 @@ public partial class MainWindow
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // Editable fields (subtitle font, etc.) keep IME / typing.
         if (e.OriginalSource is TextBox)
             return;
+
+        // CN/JP/KR IME often reports Key.ImeProcessed instead of Key.E / Key.V / …
+        // — letter shortcuts (画质增强 E, 字幕 V, 静音 M, …) look "dead" until resolved.
+        var key = ResolvePhysicalKey(e);
 
         // Space must always toggle play/pause on the main shell. ComboBox keeps
         // focus after a pick and would otherwise swallow Space (open/select);
         // focused Buttons can also activate on Space and cancel a TogglePause.
-        if (e.Key == Key.Space)
+        if (key == Key.Space)
         {
             if (ControlBarComboStealsFocus(e))
                 CloseControlBarDropdowns();
@@ -94,15 +99,29 @@ public partial class MainWindow
             return;
         }
 
-        var playbackArrow = IsPlaybackArrowKey(e.Key);
+        var playbackArrow = IsPlaybackArrowKey(key);
         if (playbackArrow && ControlBarComboStealsFocus(e))
             CloseControlBarDropdowns();
 
-        if (!playbackArrow && e.OriginalSource is ComboBox or ComboBoxItem)
+        // Only yield keys to an *open* dropdown (list nav). A closed ComboBox that
+        // still has focus (e.g. after switching 清晰度) must not eat E/V/M/….
+        if (!playbackArrow && ControlBarDropdownIsOpen())
             return;
 
-        if (HandlePlaybackKey(e.Key, e.IsRepeat))
+        if (HandlePlaybackKey(key, e.IsRepeat))
             e.Handled = true;
+    }
+
+    /// <summary>Unwrap IME / Alt-system / dead-char wrappers to the physical key.</summary>
+    private static Key ResolvePhysicalKey(KeyEventArgs e)
+    {
+        if (e.Key == Key.ImeProcessed && e.ImeProcessedKey != Key.None)
+            return e.ImeProcessedKey;
+        if (e.Key == Key.System && e.SystemKey != Key.None)
+            return e.SystemKey;
+        if (e.Key == Key.DeadCharProcessed && e.DeadCharProcessedKey != Key.None)
+            return e.DeadCharProcessedKey;
+        return e.Key;
     }
 
     /// <returns>True when the key was consumed as a player shortcut.</returns>
@@ -153,6 +172,7 @@ public partial class MainWindow
         var ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         var shift = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
         var stream = _preview?.IsStreamPlayback == true;
+        var liveOnly = _preview?.IsLiveStreamPlayback == true;
         var canSeek = _preview?.CanSeek == true;
 
         switch (key)
@@ -246,16 +266,16 @@ public partial class MainWindow
                 _ = ToggleStreamRecordAsync();
                 return true;
             case Key.D1:
-                if (!stream) SetMode(SubtitleDisplayMode.Zh);
+                if (!liveOnly) SetMode(SubtitleDisplayMode.Zh);
                 return true;
             case Key.D2:
-                if (!stream) SetMode(SubtitleDisplayMode.Source);
+                if (!liveOnly) SetMode(SubtitleDisplayMode.Source);
                 return true;
             case Key.D3:
-                if (!stream) SetMode(SubtitleDisplayMode.Dual);
+                if (!liveOnly) SetMode(SubtitleDisplayMode.Dual);
                 return true;
             case Key.D0:
-                if (!stream)
+                if (!liveOnly)
                 {
                     _preview?.ToggleSubVisible();
                     RefreshModeButtons();
@@ -263,6 +283,10 @@ public partial class MainWindow
                 return true;
             case Key.E when !ctrl && !shift:
                 CycleVideoEnhanceFromUi();
+                return true;
+            case Key.Q when !ctrl && !shift:
+                if (stream)
+                    CycleStreamQualityFromUi();
                 return true;
             case Key.L:
                 if (!stream) TogglePlaylist_Click(this, new RoutedEventArgs());
@@ -274,10 +298,10 @@ public partial class MainWindow
                 if (!stream) PlaylistPrev_Click(this, new RoutedEventArgs());
                 return true;
             case Key.Z:
-                if (!stream) _preview?.NudgeSubDelay(0.5);
+                if (!liveOnly) _preview?.NudgeSubDelay(0.5);
                 return true;
             case Key.X:
-                if (!stream) _preview?.NudgeSubDelay(-0.5);
+                if (!liveOnly) _preview?.NudgeSubDelay(-0.5);
                 return true;
             case Key.Escape:
                 if (_isFullscreen) ToggleFullscreen();
@@ -362,11 +386,7 @@ public partial class MainWindow
     /// <summary>底栏 ComboBox 展开或焦点在其内部时，方向键/空格用于播放而非菜单导航。</summary>
     private bool ControlBarComboStealsFocus(KeyEventArgs e)
     {
-        if (SubSourceBox is { IsDropDownOpen: true }
-            || LocalSubBox is { IsDropDownOpen: true }
-            || SourceLangBox is { IsDropDownOpen: true }
-            || TranslateTargetBarBox is { IsDropDownOpen: true }
-            || StreamQualityBox is { IsDropDownOpen: true })
+        if (ControlBarDropdownIsOpen())
             return true;
 
         if (e.OriginalSource is ComboBox or ComboBoxItem)
@@ -382,6 +402,14 @@ public partial class MainWindow
                || IsDescendantOf(StreamQualityBox, src);
     }
 
+    private bool ControlBarDropdownIsOpen()
+        => SubSourceBox is { IsDropDownOpen: true }
+           || LocalSubBox is { IsDropDownOpen: true }
+           || SourceLangBox is { IsDropDownOpen: true }
+           || TranslateTargetBarBox is { IsDropDownOpen: true }
+           || StreamQualityBox is { IsDropDownOpen: true }
+           || ColorGradePopup is { IsOpen: true };
+
     private void CloseControlBarDropdowns()
     {
         if (SubSourceBox is { IsDropDownOpen: true })
@@ -394,6 +422,8 @@ public partial class MainWindow
             TranslateTargetBarBox.IsDropDownOpen = false;
         if (StreamQualityBox is { IsDropDownOpen: true })
             StreamQualityBox.IsDropDownOpen = false;
+        if (ColorGradePopup is { IsOpen: true })
+            ColorGradePopup.IsOpen = false;
     }
 
     private static bool IsDescendantOf(DependencyObject? root, DependencyObject node)

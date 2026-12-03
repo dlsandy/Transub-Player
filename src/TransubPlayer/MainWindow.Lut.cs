@@ -10,7 +10,50 @@ namespace TransubPlayer;
 
 public partial class MainWindow
 {
-    private ColorGradeWindow? _colorGradeWindow;
+    private bool _colorGradePanelBound;
+
+    private void EnsureColorGradePanelBound()
+    {
+        if (ColorGradePanelHost is null || _preview is null) return;
+        var preview = _preview;
+        ColorGradePanelHost.Bind(
+            _settings,
+            apply: p => preview.SetColorGrade(p, persist: true, announce: false),
+            reset: () => preview.ResetColorGrade(announce: true),
+            applyLut: path => preview.SetLutPath(path, persist: true),
+            getLutState: () => (preview.ActiveLutPath, preview.LutFromSidecar),
+            setLutAutoSidecar: enabled => preview.SetLutAutoSidecar(enabled));
+        if (_colorGradePanelBound) return;
+        ColorGradePanelHost.Saved += () => Dispatcher.Invoke(RefreshLutMenu);
+        ColorGradePanelHost.LutChanged += () => Dispatcher.Invoke(RefreshLutMenu);
+        _colorGradePanelBound = true;
+    }
+
+    private void ColorGradeButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_preview is null || ColorGradePopup is null) return;
+        if (ColorGradePopup.IsOpen)
+        {
+            ColorGradePopup.IsOpen = false;
+            return;
+        }
+
+        EnsureColorGradePanelBound();
+        ColorGradePanelHost.ReloadFromSettings();
+        ColorGradePopup.IsOpen = true;
+    }
+
+    private void ColorGradePopup_Opened(object? sender, EventArgs e)
+    {
+        EnsureColorGradePanelBound();
+        ColorGradePanelHost.ReloadFromSettings();
+    }
+
+    private void ColorGradePopup_Closed(object? sender, EventArgs e)
+    {
+        ColorGradePanelHost?.FlushPending();
+        RefreshLutMenu();
+    }
 
     private void RefreshLutMenu()
     {
@@ -24,7 +67,7 @@ public partial class MainWindow
         var grade = _settings.GetColorGrade();
 
         var adjust = new MenuItem { Header = Loc.Get("Main.Menu.ColorGradeAdjust") };
-        adjust.Click += (_, _) => OpenColorGradeWindow();
+        adjust.Click += (_, _) => OpenColorGradePanel();
         ColorGradeMenu.Items.Add(adjust);
 
         var resetGrade = new MenuItem
@@ -35,7 +78,7 @@ public partial class MainWindow
         resetGrade.Click += (_, _) =>
         {
             _preview?.ResetColorGrade(announce: true);
-            _colorGradeWindow?.ReloadFromSettings();
+            ColorGradePanelHost?.ReloadFromSettings();
             RefreshLutMenu();
         };
         ColorGradeMenu.Items.Add(resetGrade);
@@ -169,39 +212,19 @@ public partial class MainWindow
         return Loc.Get("Main.Menu.ColorGrade");
     }
 
-    private void OpenColorGradeWindow()
+    private void OpenColorGradePanel()
     {
-        if (_preview is null) return;
-        if (_colorGradeWindow is not null)
-        {
-            _colorGradeWindow.ReloadFromSettings();
-            _colorGradeWindow.Activate();
-            return;
-        }
-
-        var preview = _preview;
-        var win = new ColorGradeWindow(
-            _settings,
-            apply: p => preview.SetColorGrade(p, persist: true, announce: false),
-            reset: () => preview.ResetColorGrade(announce: true))
-        {
-            Owner = this,
-        };
-        win.Saved += () => Dispatcher.Invoke(RefreshLutMenu);
-        win.Closed += (_, _) =>
-        {
-            _colorGradeWindow = null;
-            RefreshLutMenu();
-        };
-        _colorGradeWindow = win;
-        win.Show();
+        if (_preview is null || ColorGradePopup is null) return;
+        EnsureColorGradePanelBound();
+        ColorGradePanelHost.ReloadFromSettings();
+        ColorGradePopup.IsOpen = true;
     }
 
     private void ApplySavedColorGrade(string name, ColorGradeParams parameters)
     {
         if (_preview is null) return;
         _preview.SetColorGrade(parameters, persist: true, announce: false);
-        _colorGradeWindow?.ReloadFromSettings();
+        ColorGradePanelHost?.ReloadFromSettings();
         _preview.ShowOsd(Loc.Format("Main.Osd.ColorGradePreset", name), 1800);
         RefreshLutMenu();
     }

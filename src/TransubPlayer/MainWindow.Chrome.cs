@@ -214,6 +214,7 @@ public partial class MainWindow
     {
         var on = HasMedia;
         var stream = _preview?.IsStreamPlayback == true;
+        var liveOnly = _preview?.IsLiveStreamPlayback == true;
         var canSeek = on && _preview?.CanSeek == true;
         // 直播 / 尚无时长的流隐藏进度条；网络点播拿到 duration 后显示。本地空状态仍保留禁用轨道。
         SeekBar.IsEnabled = canSeek;
@@ -223,11 +224,12 @@ public partial class MainWindow
         StopButton.IsEnabled = on;
         SeekBackButton.IsEnabled = canSeek;
         SeekFwdButton.IsEnabled = canSeek;
-        ModeZhButton.IsEnabled = on && !stream;
-        ModeSrcButton.IsEnabled = on && !stream;
-        ModeDualButton.IsEnabled = on && !stream;
+        // 网络点播有时长后可切原文/译文；真直播仍禁用。
+        ModeZhButton.IsEnabled = on && !liveOnly;
+        ModeSrcButton.IsEnabled = on && !liveOnly;
+        ModeDualButton.IsEnabled = on && !liveOnly;
         if (SubSourceBox is not null)
-            SubSourceBox.IsEnabled = on && !stream;
+            SubSourceBox.IsEnabled = on && !liveOnly;
         if (TransubButton is not null)
         {
             // Local files only — Transub handoff / export need a file path.
@@ -292,6 +294,10 @@ public partial class MainWindow
         SpeedMenu.IsEnabled = on;
         if (ColorGradeMenu is not null)
             ColorGradeMenu.IsEnabled = on;
+        if (ColorGradeButton is not null)
+            ColorGradeButton.IsEnabled = on;
+        if (!on && ColorGradePopup is { IsOpen: true })
+            ColorGradePopup.IsOpen = false;
         if (VideoEnhanceMenu is not null)
             VideoEnhanceMenu.IsEnabled = on;
         ScreenshotMenu.IsEnabled = on;
@@ -332,11 +338,10 @@ public partial class MainWindow
         // during ASR/MT must not re-run full chrome on every cue flush.
         var heavyDue = (now - _lastChromeHeavyUtc).TotalMilliseconds >= 180
             || paused != _lastChromePaused;
+        // Pause unchanged and within throttle window: skip chrome. Do not touch
+        // PlayButton here — an inverted glyph was flipping ▶/⏸ on every ASR cue flush.
         if (!heavyDue)
-        {
-            PlayButton.Content = paused ? "⏸" : "▶";
             return;
-        }
 
         _lastChromeHeavyUtc = now;
         _lastChromePaused = paused;

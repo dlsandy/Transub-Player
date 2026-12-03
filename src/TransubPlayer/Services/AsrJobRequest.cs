@@ -15,4 +15,8 @@ internal sealed record AsrJobRequest(
     /// Live player duration while the job runs. mpv often revises length after open;
     /// ASR extends the chunk plan when this reports a longer value.
     /// </summary>
-    Func<double>? GetLiveDurationSec = null);
+    Func<double>? GetLiveDurationSec = null,
+    /// <summary>Resolved play URL when <see cref="MediaPath"/> is a page / handle; defaults to MediaPath.</summary>
+    string? ExtractMediaPath = null,
+    /// <summary>HTTP headers for headless mpv extract (Referer / UA / Cookie).</summary>
+    IReadOnlyDictionary<string, string>? HttpHeaders = null);

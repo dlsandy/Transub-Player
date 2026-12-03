@@ -477,7 +477,7 @@ public partial class MainWindow
 
         Topmost = _settings.AlwaysOnTop;
         ResizeMode = _preFsResize;
-        WindowChromeUtil.ApplyChromeMetrics(this, captionHeight: 52, canResize: true);
+        WindowChromeUtil.ApplyChromeMetrics(this, captionHeight: 32, canResize: true);
         RootBorder.Margin = _preFsMargin;
         RootBorder.BorderThickness = _preFsBorder;
         WindowState = WindowState.Normal;

@@ -59,6 +59,25 @@ public sealed class AppSettings
     /// When playhead stays far ahead of the ASR frontier, automatically re-recognize from the playhead.
     /// </summary>
     public bool AutoRestartAsrWhenLagging { get; set; } = true;
+    /// <summary>
+    /// Watch preset: <c>watch_along</c> (default) or <c>wait_translation</c>.
+    /// Applied onto PlayImmediately / WaitForFirstZh when saved from settings.
+    /// </summary>
+    public string WatchStrategy { get; set; } = "watch_along";
+    /// <summary>Enable rolling-window ASR for true live / open-ended streams (2.0).</summary>
+    public bool LiveAsrEnabled { get; set; } = true;
+    /// <summary>
+    /// Skip near-silent ASR windows via TEN VAD (<c>ten_vad.dll</c>).
+    /// First-run default comes from <see cref="TenVadDefaults.RecommendEnabled"/>.
+    /// </summary>
+    public bool TenVadEnabled { get; set; } = true;
+    /// <summary>
+    /// Post-ASR PCM timing polish: energy edge tighten + valley sentence split.
+    /// <c>off</c> | <c>auto</c> (default) | <c>on</c>. No ForcedAligner / heavy models.
+    /// </summary>
+    public string AsrTimingPolish { get; set; } = "auto";
+    /// <summary>When Transub writes a finished sidecar, load it without prompting (default off).</summary>
+    public bool AutoLoadFinishedSubtitle { get; set; }
     /// <summary>Minutes of translated subtitle timeline required before auto-play (0 = first batch).</summary>
     public double WaitForZhMinutes { get; set; } = 1;
     /// <summary>When a sidecar SRT/ASS exists, load it instead of starting preview ASR.</summary>
@@ -136,8 +155,12 @@ public sealed class AppSettings
     public int ColorGamma { get; set; }
     /// <summary>mpv hue (−100…100).</summary>
     public int ColorHue { get; set; }
+    /// <summary>Warm ↔ cool (−100…100).</summary>
+    public int ColorTemperature { get; set; }
     /// <summary>Shadow lift/crush (−100…100).</summary>
     public int ColorShadows { get; set; }
+    /// <summary>Highlight lift/crush (−100…100).</summary>
+    public int ColorHighlights { get; set; }
     /// <summary>Sharpen / soft (−100…100).</summary>
     public int ColorSharpness { get; set; }
 
@@ -150,7 +173,9 @@ public sealed class AppSettings
             Saturation = ColorSaturation,
             Gamma = ColorGamma,
             Hue = ColorHue,
+            Temperature = ColorTemperature,
             Shadows = ColorShadows,
+            Highlights = ColorHighlights,
             Sharpness = ColorSharpness,
         };
         p.Normalize();
@@ -165,7 +190,9 @@ public sealed class AppSettings
         ColorSaturation = p.Saturation;
         ColorGamma = p.Gamma;
         ColorHue = p.Hue;
+        ColorTemperature = p.Temperature;
         ColorShadows = p.Shadows;
+        ColorHighlights = p.Highlights;
         ColorSharpness = p.Sharpness;
         if (saveSoon)
             SaveSoon();
@@ -298,7 +325,14 @@ public sealed class AppSettings
             {
                 var json = File.ReadAllText(AppPaths.SettingsPath);
                 var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
+                var hadTenVadKey = json.Contains("\"tenVadEnabled\"", StringComparison.Ordinal);
                 MigrateLegacy(json, settings);
+                if (!hadTenVadKey)
+                {
+                    try { settings.WriteToDisk(); }
+                    catch { /* first persist of hardware default */ }
+                }
+
                 return settings;
             }
         }
@@ -307,7 +341,10 @@ public sealed class AppSettings
             // keep defaults
         }
 
-        return FreshDefaults();
+        var fresh = FreshDefaults();
+        try { fresh.WriteToDisk(); }
+        catch { /* ignore */ }
+        return fresh;
     }
 
     /// <summary>First-run defaults: UI follows OS; HF mirror follows region; MT target follows UI.</summary>
@@ -317,8 +354,11 @@ public sealed class AppSettings
         {
             UiLanguage = UiLanguages.Auto,
             HfEndpoint = HfEndpoints.Default(),
+            TenVadEnabled = TenVadDefaults.RecommendEnabled(),
         };
         settings.TranslateTarget = TranslateTargets.FromUiLanguage(settings.UiLanguage);
+        try { PlayerLog.WriteEngine(TenVadDefaults.DescribeForLog()); }
+        catch { /* ignore */ }
         return settings;
     }
 
@@ -358,6 +398,11 @@ public sealed class AppSettings
         WaitForFirstZhBeforePlay = copy.WaitForFirstZhBeforePlay;
         PlayImmediatelyOnOpen = copy.PlayImmediatelyOnOpen;
         AutoRestartAsrWhenLagging = copy.AutoRestartAsrWhenLagging;
+        WatchStrategy = string.IsNullOrWhiteSpace(copy.WatchStrategy) ? "watch_along" : copy.WatchStrategy;
+        LiveAsrEnabled = copy.LiveAsrEnabled;
+        TenVadEnabled = copy.TenVadEnabled;
+        AsrTimingPolish = NormalizeAsrTimingPolish(copy.AsrTimingPolish);
+        AutoLoadFinishedSubtitle = copy.AutoLoadFinishedSubtitle;
         WaitForZhMinutes = copy.WaitForZhMinutes;
         PreferExternalSubtitle = copy.PreferExternalSubtitle;
         FetchSubtitleFromSubtitleCat = copy.FetchSubtitleFromSubtitleCat;
@@ -402,7 +447,9 @@ public sealed class AppSettings
         ColorSaturation = ColorGradeParams.Clamp(copy.ColorSaturation);
         ColorGamma = ColorGradeParams.Clamp(copy.ColorGamma);
         ColorHue = ColorGradeParams.Clamp(copy.ColorHue);
+        ColorTemperature = ColorGradeParams.Clamp(copy.ColorTemperature);
         ColorShadows = ColorGradeParams.Clamp(copy.ColorShadows);
+        ColorHighlights = ColorGradeParams.Clamp(copy.ColorHighlights);
         ColorSharpness = ColorGradeParams.Clamp(copy.ColorSharpness);
         SubFont = copy.SubFont;
         SubFontSize = copy.SubFontSize;
@@ -476,6 +523,7 @@ public sealed class AppSettings
             settings.AsrModel = ModelPicker.Normalize(settings.AsrModel);
             settings.AsrBackend = AsrBackends.Normalize(settings.AsrBackend);
             settings.AsrGpuDevice = AsrGpuDevices.Normalize(settings.AsrGpuDevice);
+            settings.AsrTimingPolish = NormalizeAsrTimingPolish(settings.AsrTimingPolish);
             settings.TranslateModelId = TranslateModels.Normalize(settings.TranslateModelId);
             if (!root.TryGetProperty("translateTarget", out _))
                 settings.TranslateTarget = TranslateTargets.FromUiLanguage(settings.UiLanguage);
@@ -492,11 +540,27 @@ public sealed class AppSettings
                         settings.TransubInstallPath = path;
                 }
             }
+
+            // Existing installs without the key: pick once from local hardware.
+            if (!root.TryGetProperty("tenVadEnabled", out _))
+            {
+                settings.TenVadEnabled = TenVadDefaults.RecommendEnabled();
+                try { PlayerLog.WriteEngine(TenVadDefaults.DescribeForLog() + " (migrate)"); }
+                catch { /* ignore */ }
+            }
         }
         catch
         {
             // ignore
         }
+    }
+
+    internal static string NormalizeAsrTimingPolish(string? value)
+    {
+        var s = (value ?? "auto").Trim().ToLowerInvariant();
+        if (s is "false" or "0" or "off" or "no" or "none") return "off";
+        if (s is "true" or "1" or "on" or "always") return "on";
+        return "auto";
     }
 
     private static string SourceLanguageFromPresetId(string? presetId)

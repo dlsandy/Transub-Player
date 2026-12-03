@@ -5,6 +5,7 @@ obj/
 *_wpftmp.csproj
 audiodump.wav
 native/mpv/
+native/ten-vad/
 native/7zr.exe
 native/engine-lite/
 native/ffmpeg/

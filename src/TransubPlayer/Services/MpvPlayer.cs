@@ -19,6 +19,8 @@ internal sealed class MpvPlayer : IDisposable
     private string? _currentSub;
     private string? _activeLutPath;
     private int _shadows;
+    private int _highlights;
+    private int _temperature;
     private int _colorSharpness;
     private double _enhanceSharpenBias;
     private string? _appliedHwDec;
@@ -638,8 +640,8 @@ internal sealed class MpvPlayer : IDisposable
     }
 
     /// <summary>
-    /// mpv equalizer + sharpen; shadows go through vf <c>colorlevels</c> (merged with LUT).
-    /// Equalizer/sharpen are cheap property writes; vf/hwdec only rebuild when shadows change.
+    /// mpv equalizer + sharpen; shadows/highlights/temperature go through vf (merged with LUT).
+    /// Equalizer/sharpen are cheap property writes; vf/hwdec only rebuild when filter knobs change.
     /// </summary>
     public void ApplyColorGrade(ColorGradeParams parameters)
     {
@@ -653,10 +655,15 @@ internal sealed class MpvPlayer : IDisposable
         ApplyCombinedSharpen();
 
         // Rebuilding vf / flipping hwdec every slider tick stutters playback badly.
-        if (!_vfNeedsRebuild && _shadows == parameters.Shadows)
+        if (!_vfNeedsRebuild
+            && _shadows == parameters.Shadows
+            && _highlights == parameters.Highlights
+            && _temperature == parameters.Temperature)
             return;
 
         _shadows = parameters.Shadows;
+        _highlights = parameters.Highlights;
+        _temperature = parameters.Temperature;
         ApplyHwDec();
         RebuildVideoFilters();
     }
@@ -705,7 +712,10 @@ internal sealed class MpvPlayer : IDisposable
     }
 
     private bool NeedsFilterHwDec
-        => !string.IsNullOrWhiteSpace(_activeLutPath) || _shadows != 0;
+        => !string.IsNullOrWhiteSpace(_activeLutPath)
+           || _shadows != 0
+           || _highlights != 0
+           || _temperature != 0;
 
     private void ApplyHwDec()
     {
@@ -733,8 +743,10 @@ internal sealed class MpvPlayer : IDisposable
     private bool RebuildVideoFilters()
     {
         var filters = new List<object>();
-        if (_shadows != 0)
-            filters.Add(BuildShadowsFilter(_shadows));
+        if (_shadows != 0 || _highlights != 0)
+            filters.Add(BuildLevelsFilter(_shadows, _highlights));
+        if (_temperature != 0)
+            filters.Add(BuildTemperatureFilter(_temperature));
         if (!string.IsNullOrWhiteSpace(_activeLutPath))
             filters.Add(BuildLutFilter(_activeLutPath));
         var ok = TryCommand("set_property", "vf", filters.ToArray());
@@ -755,49 +767,92 @@ internal sealed class MpvPlayer : IDisposable
     };
 
     /// <summary>
-    /// Positive = lift dark tones; negative = crush shadows.
+    /// Shadows: positive lifts dark tones; negative crushes.
+    /// Highlights: positive lifts brights; negative recovers/crushes.
     /// Uses FFmpeg <c>colorlevels</c>. Param values must be strings for mpv IPC.
     /// </summary>
-    private static Dictionary<string, object> BuildShadowsFilter(int shadows)
+    private static Dictionary<string, object> BuildLevelsFilter(int shadows, int highlights)
     {
-        var t = Math.Clamp(Math.Abs(shadows), 0, 100) / 100.0;
-        // Culture-invariant so "0.25" never becomes "0,25".
         static string F(double v) => v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+        static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
 
-        Dictionary<string, object> parameters;
+        double rimin = 0, gimin = 0, bimin = 0;
+        double rimax = 1, gimax = 1, bimax = 1;
+        double romin = 0, gomin = 0, bomin = 0;
+        double romax = 1, gomax = 1, bomax = 1;
+
         if (shadows > 0)
         {
-            // Lift: raise output black + slightly pull input white (ffmpeg “make lighter”).
+            var t = shadows / 100.0;
             var lift = t * 0.32;
             var white = 1.0 - t * 0.28;
-            parameters = new Dictionary<string, object>
-            {
-                ["romin"] = F(lift),
-                ["gomin"] = F(lift),
-                ["bomin"] = F(lift),
-                ["rimax"] = F(white),
-                ["gimax"] = F(white),
-                ["bimax"] = F(white),
-                ["preserve"] = "lum",
-            };
+            romin = gomin = bomin = lift;
+            rimax = gimax = bimax = white;
         }
-        else
+        else if (shadows < 0)
         {
-            // Crush: raise input black point.
-            var crush = t * 0.28;
-            parameters = new Dictionary<string, object>
-            {
-                ["rimin"] = F(crush),
-                ["gimin"] = F(crush),
-                ["bimin"] = F(crush),
-                ["preserve"] = "lum",
-            };
+            var crush = Math.Abs(shadows) / 100.0 * 0.28;
+            rimin = gimin = bimin = crush;
+        }
+
+        if (highlights > 0)
+        {
+            // Lift brights: pull input white inward.
+            var t = highlights / 100.0;
+            rimax = gimax = bimax = Clamp01(Math.Min(rimax, 1.0 - t * 0.26));
+        }
+        else if (highlights < 0)
+        {
+            // Crush / recover: lower output white.
+            var t = Math.Abs(highlights) / 100.0;
+            romax = gomax = bomax = Clamp01(1.0 - t * 0.34);
         }
 
         return new Dictionary<string, object>
         {
             ["name"] = "colorlevels",
-            ["params"] = parameters,
+            ["params"] = new Dictionary<string, object>
+            {
+                ["rimin"] = F(rimin),
+                ["gimin"] = F(gimin),
+                ["bimin"] = F(bimin),
+                ["rimax"] = F(rimax),
+                ["gimax"] = F(gimax),
+                ["bimax"] = F(bimax),
+                ["romin"] = F(romin),
+                ["gomin"] = F(gomin),
+                ["bomin"] = F(bomin),
+                ["romax"] = F(romax),
+                ["gomax"] = F(gomax),
+                ["bomax"] = F(bomax),
+                ["preserve"] = "lum",
+            },
+        };
+    }
+
+    /// <summary>Warm (+) / cool (−) via FFmpeg <c>colorbalance</c> on shadows/mids/highs.</summary>
+    private static Dictionary<string, object> BuildTemperatureFilter(int temperature)
+    {
+        static string F(double v) => v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+        var t = Math.Clamp(temperature, -100, 100) / 100.0;
+        var shadow = t * 0.16;
+        var mid = t * 0.22;
+        var high = t * 0.14;
+        return new Dictionary<string, object>
+        {
+            ["name"] = "colorbalance",
+            ["params"] = new Dictionary<string, object>
+            {
+                ["rs"] = F(shadow),
+                ["gs"] = "0",
+                ["bs"] = F(-shadow),
+                ["rm"] = F(mid),
+                ["gm"] = "0",
+                ["bm"] = F(-mid),
+                ["rh"] = F(high),
+                ["gh"] = "0",
+                ["bh"] = F(-high),
+            },
         };
     }
 
@@ -955,7 +1010,7 @@ internal sealed class MpvPlayer : IDisposable
     private static string ResolveStartupHwDec(AppSettings settings)
     {
         var hw = NormalizeHwDec(settings.HwDec);
-        var needsCopy = settings.ColorShadows != 0;
+        var needsCopy = settings.GetColorGrade().NeedsVideoFilter;
         try
         {
             if (!string.IsNullOrWhiteSpace(settings.LutPath) && File.Exists(settings.LutPath))

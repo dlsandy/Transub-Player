@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TransubPlayer.Engine</RootNamespace>
+    <AssemblyName>TransubPlayer.Engine</AssemblyName>
+    <Version>2.0.0-alpha.1</Version>
+    <Description>Headless Player Engine host (CLI/IPC). Mac ships osx-arm64 only.</Description>
+    <RuntimeIdentifiers>win-x64;osx-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TransubPlayer.Core\TransubPlayer.Core.csproj" />
+  </ItemGroup>
+
+</Project>

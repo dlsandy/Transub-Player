@@ -70,6 +70,42 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>Hotkey Q — cycle live stream quality when multiple variants exist.</summary>
+    private async void CycleStreamQualityFromUi()
+    {
+        if (_preview is null || !_preview.HasStreamQualities) return;
+        if (_preview.IsRecording)
+        {
+            SetStatus(Loc.Get("Main.StreamQuality.BusyRecording"));
+            return;
+        }
+
+        var items = _preview.StreamQualities;
+        if (items.Count == 0) return;
+        var cur = _preview.SelectedStreamQualityId;
+        var idx = 0;
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (string.Equals(items[i].Id, cur, StringComparison.OrdinalIgnoreCase))
+            {
+                idx = i;
+                break;
+            }
+        }
+
+        var next = items[(idx + 1) % items.Count];
+        try
+        {
+            await _preview.SetStreamQualityAsync(next.Id).ConfigureAwait(true);
+            RefreshStreamQualityUi();
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.Message);
+            RefreshStreamQualityUi();
+        }
+    }
+
     private async Task ToggleStreamRecordAsync()
     {
         if (_preview is null || !_preview.CanRecordStream) return;

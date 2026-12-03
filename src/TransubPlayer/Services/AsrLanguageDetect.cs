@@ -15,7 +15,8 @@ internal static class AsrLanguageDetect
         IReadOnlyList<double> startOffsetsSec,
         double windowSec,
         Action<string>? log,
-        CancellationToken ct)
+        CancellationToken ct,
+        IReadOnlyDictionary<string, string>? httpHeaders = null)
     {
         var duration = mediaDurationSec > 1 ? mediaDurationSec : 0;
         var starts = BuildStarts(startOffsetsSec, windowSec, duration);
@@ -29,7 +30,7 @@ internal static class AsrLanguageDetect
             string? wav = null;
             try
             {
-                wav = await AsrAudioExtract.ExtractWavAsync(mediaPath, start, windowSec, ct)
+                wav = await AsrAudioExtract.ExtractWavAsync(mediaPath, start, windowSec, ct, httpHeaders)
                     .ConfigureAwait(false);
                 await using var stream = File.OpenRead(wav);
                 var parser = new WaveParser(stream);

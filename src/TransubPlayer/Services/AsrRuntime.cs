@@ -111,12 +111,13 @@ internal static class AsrRuntime
             Kind = disk.Kind,
             EngineRoot = disk.EngineRoot,
             Label = disk.Label,
-            SileroVad = disk.SileroVad,
+            TenVad = disk.TenVad || TenVadNative.IsAvailable,
             DetectLanguage = disk.DetectLanguage,
             LiveProbed = true,
             AsrGpuReady = gpuReady,
             HasCuda = loaded is RuntimeLibrary.Cuda or RuntimeLibrary.Cuda12,
             GpuName = gpuName,
+            VadBackends = (disk.TenVad || TenVadNative.IsAvailable) ? ["ten"] : disk.VadBackends,
             AsrBackends = gpuReady ? ["vulkan", "cpu"] : ["cpu"],
         };
     }

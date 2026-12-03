@@ -139,7 +139,10 @@
     <sys:String x:Key="Str.Main.Menu.OpenUrl">스트림 URL 열기…</sys:String>
     <sys:String x:Key="Str.Main.Menu.ScreenCapture">화면 캡처 재생</sys:String>
     <sys:String x:Key="Str.Main.OpenDialog.Title">미디어 열기</sys:String>
-    <sys:String x:Key="Str.Main.Status.StreamPlaybackOnly">스트리밍 재생 · 실시간 원문 추출 불가</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamPlaybackOnly">라이브 재생 · 원문 추출 불가</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamDetectingDuration">네트워크 VOD · 길이 확인 중…</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamVodReady">네트워크 VOD · 원문 추출 가능</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamVodPreview">네트워크 VOD · 원문 추출 시작 중…</sys:String>
     <sys:String x:Key="Str.Main.Status.ScreenCapture">화면 캡처 · 실시간 원문 추출 불가</sys:String>
     <sys:String x:Key="Str.OpenUrl.Title">스트림 URL 열기</sys:String>
     <sys:String x:Key="Str.OpenUrl.Prompt">URL 또는 라이브 스트리머 ID를 입력하세요</sys:String>
@@ -305,7 +308,7 @@
     <sys:String x:Key="Str.Settings.Models.Status.TranslateReadyShared">번역 모델: 준비됨 (Transub 재사용)</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslateMissing">번역 모델: 미설치</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslateMissingSized">번역 모델: 미설치 ({0})</sys:String>
-    <sys:String x:Key="Str.Settings.Models.Status.TranslateRuntimeMissing">번역 모델: 런타임 없음 (약 32 MB) 및 모델 파일 필요</sys:String>
+    <sys:String x:Key="Str.Settings.Models.Status.TranslateRuntimeMissing">번역 모델: 런타임 없음 (llama-server · 약 32 MB)</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslatePartial">번역 모델: 런타임만 있음 — 선택한 모델이 더 필요합니다</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslatePartialSized">번역 모델: 런타임만 있음 — 선택한 모델이 더 필요합니다 ({0})</sys:String>
     <sys:String x:Key="Str.Settings.Models.QualityNeedInstall">인식 모델이 준비되지 않았습니다. 먼저 없는 구성 요소를 설치하세요 (turbo 약 1.6 GB, GPU 필요).</sys:String>
@@ -439,6 +442,12 @@
     <sys:String x:Key="Str.Settings.PackStatus.AsrPartial">{0} 다운로드 미완료</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.LlamaReady">번역 런타임 준비됨</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.LlamaMissing">번역 런타임 미설치</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaDownloading">번역 런타임 다운로드 중(약 37 MB)…</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaExtracting">llama-server 압축 해제 중…</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaInstalled">번역 런타임 설치됨</sys:String>
+    <sys:String x:Key="Str.Settings.Status.GgufDownloaded">번역 모델 다운로드됨</sys:String>
+    <sys:String x:Key="Str.Main.Status.DepsWaitingConfirm">구성 요소 확인 대기…</sys:String>
+    <sys:String x:Key="Str.Main.Status.DepsDetectedContinue">의존성 확인됨 · 계속</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.GgufReady">번역 모델 준비됨</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.GgufMissing">번역 모델 미설치</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.Title">수동 설치</sys:String>
@@ -485,10 +494,10 @@
     <sys:String x:Key="Str.Settings.AsrBackend.Vulkan">Vulkan (GPU)</sys:String>
     <sys:String x:Key="Str.Settings.AsrBackend.VulkanShort">Vulkan</sys:String>
     <sys:String x:Key="Str.Settings.AsrBackend.NotLoaded">미로드</sys:String>
-    <sys:String x:Key="Str.Settings.AsrBackend.Hint">CPU 사용량을 낮추려면 Vulkan을 선택하세요(듀얼 GPU에서는 Intel Arc를 피하고 NVIDIA/AMD를 우선). 인식 스레드는 제한됩니다. GPU 모드에서도 오디오 전처리에 CPU를 약간 씁니다. 이미 CPU 라이브러리를 로드했다면 재시작이 필요합니다. 다른 앱이 Intel QSV로 인코딩 중이면(예: HandBrake): 외장 GPU가 있으면 자동/Vulkan을 유지하세요. CPU 인식은 인코더와 코어를 争夺해 멈출 수 있으니, 먼저 인코딩을 멈추는 방법도 있습니다.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrBackend.Hint">Vulkan 권장. 전환이 안 되면 플레이어를 다시 시작하세요.</sys:String>
     <sys:String x:Key="Str.Settings.AsrGpuDevice.Label">인식 GPU</sys:String>
     <sys:String x:Key="Str.Settings.AsrGpuDevice.Auto">자동 (NVIDIA/AMD 우선, Intel 회피)</sys:String>
-    <sys:String x:Key="Str.Settings.AsrGpuDevice.Hint">GPU가 여러 개일 때 Whisper가 쓸 장치를 고를 수 있습니다. HandBrake가 Intel Arc QSV를 쓰는 중이면 NVIDIA를 고르고 Arc는 피하세요. 이미 GPU 인식 라이브러리를 로드했다면 변경 후 재시작이 필요합니다.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrGpuDevice.Hint">GPU가 여러 개면 지정 가능. 변경 후 재시작 필요.</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuDeviceNeedsRestart">인식 GPU 변경됨 · 플레이어를 다시 시작하세요</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceNeedsRestart">인식 GPU 저장됨 · 플레이어를 다시 시작하세요</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceRestart">인식 GPU 변경 · 다시 추출 중…</sys:String>
@@ -517,7 +526,7 @@
 모델 {2}</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.ModelsTabHint">인식 / 번역 모델의 다운로드와 삭제는 모델에서 하세요.</sys:String>
     <sys:String x:Key="Str.Settings.Models.TranslateInGeneral">번역 언어는 일반에서 선택하세요.</sys:String>
-    <sys:String x:Key="Str.Settings.General.LiveSourceHint">외부 자막 우선 / SubtitleCat / 자동 인식 / 번역 대기는 제어줄 소스가 실시간일 때만 적용됩니다. 로컬, 온라인, 끄기는 해당 확인란을 무시합니다.</sys:String>
+    <sys:String x:Key="Str.Settings.General.LiveSourceHint">아래 옵션은 자막 소스가 「실시간」일 때만 적용됩니다.</sys:String>
     <sys:String x:Key="Str.Settings.SubtitleCat.Fetch">로컬 자막이 없으면 SubtitleCat에서 검색해 받을 항목을 고릅니다</sys:String>
     <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">제목으로 검색하며 품번·키워드를 자동 추출합니다. SubtitleCat에 닿지 않으면 迅雷로 넘어갑니다. 실패는 표시된 뒤 인식이 이어집니다.</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay.Current">현재 {0}초</sys:String>
@@ -705,16 +714,27 @@
     <sys:String x:Key="Str.Main.Menu.ColorGradeDeletePreset">이 프리셋 삭제</sys:String>
     <sys:String x:Key="Str.ColorGrade.Title">톤 조정</sys:String>
     <sys:String x:Key="Str.ColorGrade.Hint">슬라이더는 실시간 미리보기되며 자동 저장됩니다. 이름 있는 프리셋으로도 저장할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Tab.Grade">색보정</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Tab.Lut">LUT</sys:String>
     <sys:String x:Key="Str.ColorGrade.Brightness">밝기</sys:String>
     <sys:String x:Key="Str.ColorGrade.Contrast">대비</sys:String>
     <sys:String x:Key="Str.ColorGrade.Saturation">채도</sys:String>
     <sys:String x:Key="Str.ColorGrade.Gamma">감마</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Temperature">색온도</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Temperature.Tip">음수: 차가움 · 양수: 따뜻함</sys:String>
     <sys:String x:Key="Str.ColorGrade.Hue">색상</sys:String>
     <sys:String x:Key="Str.ColorGrade.Shadows">그림자</sys:String>
     <sys:String x:Key="Str.ColorGrade.Shadows.Tip">양수: 암부 밝힘 · 음수: 그림자 압착</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Highlights">하이라이트</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Highlights.Tip">양수: 밝은 부분 밝힘 · 음수: 과다 노출 회복</sys:String>
     <sys:String x:Key="Str.ColorGrade.Sharpness">선명도</sys:String>
     <sys:String x:Key="Str.ColorGrade.Sharpness.Tip">양수: 샤픈 · 음수: 소프트</sys:String>
-    <sys:String x:Key="Str.ColorGrade.Reset">초기화</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets">프리셋</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets.Tip">저장한 색보정 적용</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets.Manual">수동</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Reset">모두 초기화</sys:String>
+    <sys:String x:Key="Str.ColorGrade.ResetItem.Tip">이 항목 초기화</sys:String>
+    <sys:String x:Key="Str.ColorGrade.ResetAll.Tip">모든 조정을 기본값으로</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset">프리셋 저장</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.Tip">이름을 저장하면 우클릭 「색보정」 메뉴에서 다시 적용할 수 있습니다</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.NeedName">프리셋 이름을 입력하세요</sys:String>
@@ -782,7 +802,7 @@
     <sys:String x:Key="Str.Main.Status.StreamRecordSavedNote">녹화를 저장했습니다 · {0} ({1})</sys:String>
     <sys:String x:Key="Str.Main.Osd.StreamRecording">● 녹화 중</sys:String>
     <sys:String x:Key="Str.Main.Osd.StreamRecordSaved">녹화를 저장했습니다 · {0}</sys:String>
-    <sys:String x:Key="Str.Main.StreamQuality.Tip">스트림 화질 전환</sys:String>
+    <sys:String x:Key="Str.Main.StreamQuality.Tip">스트림 화질 전환 (Q)</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.Default">기본</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.Mirror">미러</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.MirrorN">미러 {0}</sys:String>
@@ -924,7 +944,7 @@
     <sys:String x:Key="Str.Main.Osd.SourceLangFromPlayhead">원문 언어 변경 · {0}부터 인식</sys:String>
     <sys:String x:Key="Str.Main.Preset.Disabled.Local">로컬 자막 · 원문/번역 언어 변경 불가</sys:String>
     <sys:String x:Key="Str.Main.Preset.Disabled.External">외부 자막 · 원문/번역 언어 변경 불가</sys:String>
-    <sys:String x:Key="Str.Main.Preset.Disabled.Stream">스트림 재생 · 원문/번역 언어 변경 불가</sys:String>
+    <sys:String x:Key="Str.Main.Preset.Disabled.Stream">라이브 재생 · 원문/번역 언어 변경 불가</sys:String>
     <sys:String x:Key="Str.Main.Recording.BlockSubtitleChange.Title">녹화 중</sys:String>
     <sys:String x:Key="Str.Main.Recording.BlockSubtitleChange">원문 언어를 바꾸거나 다시 인식하려면 먼저 녹화를 중지하세요.</sys:String>
     <sys:String x:Key="Str.Main.TranslateTarget.Confirm.Title">번역 언어를 바꿀까요?</sys:String>
@@ -937,6 +957,8 @@
     <sys:String x:Key="Str.Main.Status.Mode.WaitingPause">{0} · 자막이 준비될 때까지 일시정지</sys:String>
     <sys:String x:Key="Str.Main.Status.Mode.External">외부 파일은 레이아웃 전환이 없습니다 · 0으로 표시/숨기기</sys:String>
     <sys:String x:Key="Str.Main.Status.LiveActive">실시간 자막 · 생성 중</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveSwitchStarting">실시간 자막으로 전환 · 백그라운드에서 인식 시작…</sys:String>
+    <sys:String x:Key="Str.Main.Osd.LiveSwitchStarting">실시간 자막 시작 중</sys:String>
     <sys:String x:Key="Str.Main.Status.PresetRestart">새 원문 언어로 원문을 다시 추출하는 중…</sys:String>
     <sys:String x:Key="Str.Main.Status.LangSwitch.WaitingPause">언어 변경 · 자막이 재생 위치에 닿을 때까지 일시정지</sys:String>
     <sys:String x:Key="Str.Main.Status.WaitZhUntil">{0}까지 번역 대기 중… 재생 일시정지</sys:String>
@@ -1038,7 +1060,7 @@
 음량 ↑↓ · 휠 · 미세 탐색 Shift+휠
 번역/원문/이중 1/2/3 · 자막 켜기/끄기 V/0 · 동기 Z/X ±0.5s
 재생 목록 L · 이전/다음 P/N · 음소거 M · 스크린샷 S · 구간 자르기 C
-배속 [ / ] · 전체 화면 F/F11/Enter · 항상 위 T · 도움말 F1</sys:String>
+화질 향상 E · 스트림 화질 Q · 배속 [ / ] · 전체 화면 F/F11/Enter · 항상 위 T · 도움말 F1</sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.Header">권장 첫 설정</sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.UiLang">UI 언어 선택됨</sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.AutoPreview">자동 원문 추출 켬</sys:String>
@@ -1101,19 +1123,37 @@
     <sys:String x:Key="Str.Sanitize.Ready.GlossaryCount">용어집 {0}</sys:String>
     <sys:String x:Key="Str.Sanitize.Ready.GlossaryNone">용어집 없음</sys:String>
     <sys:String x:Key="Str.Settings.WaitFirstZh">더 기다리기: 번역이 목표 시간에 닿을 때까지 재생하지 않음</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy">시청 전략</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.Hint">바로 재생 / 번역 대기 / 지연 재인식을 전략으로 묶습니다. 아래 세부 스위치도 유효합니다.</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.WatchAlong">바로 보기 (기본)</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.WaitTranslation">번역을 기다린 뒤</sys:String>
+    <sys:String x:Key="Str.Settings.LiveAsr">라이브 롤링 인식</sys:String>
+    <sys:String x:Key="Str.Settings.LiveAsr.Hint">진짜 라이브·화면 캡처용 짧은 창 ASR. 약한 GPU에서는 끄세요.</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad">TEN VAD로 무음 창 건너뛰기</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad.Hint">거의 무음인 인식 창을 건너뛰어 Whisper 부하를 줄입니다. 최초에는 CPU/GPU/메모리로 기본 온/오프를 정합니다.</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad.Missing">ten_vad.dll 없음 (tools/fetch-ten-vad.ps1 실행). 토글은 무효이며 인식은 계속됩니다.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish">인식 타임스탬프 보정</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Hint">창 PCM 에너지로 경계를 조이고, 문장부호 근처 골로 긴 줄을 나눕니다. ForcedAligner 없음. 실패 시 자동 롤백.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Auto">자동</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.On">항상 켜기</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Off">끄기</sys:String>
+    <sys:String x:Key="Str.Settings.AutoLoadFinishedSubtitle">Transub 완성 자막 자동 로드</sys:String>
+    <sys:String x:Key="Str.Settings.AutoLoadFinishedSubtitle.Hint">기본 끔(알림만). 켜면 sidecar가 생기는 즉시 로드합니다.</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveAsrRunning">라이브 인식 중</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveAsrWindow">라이브 인식 · {0}</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen">열면 바로 재생 (번역을 기다리지 않음)</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen.Hint">기본 켜짐: 바로 재생하고, 번역/이중은 따라잡을 때까지 원문 표시. 끄면 첫 번역까지 일시정지.</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging">많이 늦으면 재생 위치부터 자동 재인식</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging.Hint">아직 없는 구간으로 이동해 몇 초 머물면, 선형 추격을 기다리지 않고 재생 위치부터 다시 인식합니다.</sys:String>
     <sys:String x:Key="Str.Settings.WaitZhMinutes">번역이 닿아야 하는 시간 (분)</sys:String>
-    <sys:String x:Key="Str.Settings.WaitZh.DepHint">번역, 자동 원문 추출, 열면 자동 재생, 기본 모드 번역/이중이 필요합니다. 「바로 재생」이 꺼져 있으면 열 때 첫 번역 배치를 기다립니다. 아래 옵션을 켜면 더 오래 기다립니다.</sys:String>
+    <sys:String x:Key="Str.Settings.WaitZh.DepHint">번역·자동 추출·자동 재생, 그리고 번역/이중 모드가 필요합니다.</sys:String>
     <sys:String x:Key="Str.Settings.FullscreenQuietOsd">전체 화면에서 지연 안내를 줄임</sys:String>
     <sys:String x:Key="Str.Settings.RememberBounds">창 크기와 위치 기억</sys:String>
     <sys:String x:Key="Str.Settings.LockAspect">크기 조절 시 화면비 고정</sys:String>
     <sys:String x:Key="Str.Settings.LockAspect.Hint">창 가장자리를 끌 때 화면비를 유지합니다. 영상이 있으면 그 비율을 쓰며, 전체 화면이나 최대화에서는 무시됩니다.</sys:String>
     <sys:String x:Key="Str.Settings.AlwaysOnTop">항상 위</sys:String>
     <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist">파일 하나를 열 때 같은 폴더의 다른 미디어를 목록에 추가</sys:String>
-    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">파일 하나만 열거나 고를 때만 적용됩니다. 다중 선택, Shift+추가(재생 유지), 재생 목록 파일은 그대로입니다. 새로 연 미디어는 기존 목록에 추가되며 비우지 않습니다. 파일 이름으로 정렬하며 현재 파일이 먼저입니다.</sys:String>
+    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">파일 하나만 열 때만. 기존 목록에 추가하고 현재 파일을 맨 앞에.</sys:String>
     <sys:String x:Key="Str.Settings.HideChrome">전체 화면에서 컨트롤 자동 숨김 (아래 가장자리로 마우스 이동)</sys:String>
     <sys:String x:Key="Str.Settings.RememberRecent">최근 파일 기억</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay">전체 화면 숨김 지연 (초)</sys:String>
@@ -1125,7 +1165,7 @@
     <sys:String x:Key="Str.Settings.AutoPlay">연 뒤 자동 재생</sys:String>
     <sys:String x:Key="Str.Settings.AutoPlayNext">재생 목록의 다음 항목 자동 재생</sys:String>
     <sys:String x:Key="Str.Settings.PrefetchPlaylist">다음 재생 목록 항목의 자막을 미리 생성</sys:String>
-    <sys:String x:Key="Str.Settings.PrefetchPlaylist.Hint">재생 목록에 파일이 여러 개이면 현재 항목 이후에 미리 생성하며, 다음을 열 때 캐시된 자막을 쓸 수 있습니다. 자동 인식이 꺼져 있거나, 외부 자막 우선이 로컬 자막을 찾으면 건너뜁니다.</sys:String>
+    <sys:String x:Key="Str.Settings.PrefetchPlaylist.Hint">현재 재생 후 다음 자막을 백그라운드 생성. 자동 인식 필요.</sys:String>
     <sys:String x:Key="Str.Settings.RememberPos">재생 위치 기억 (다음에 열 때 이동 여부 확인)</sys:String>
     <sys:String x:Key="Str.Settings.DefaultVolume">기본 음량</sys:String>
     <sys:String x:Key="Str.Settings.DefaultSpeed">기본 배속</sys:String>
@@ -1136,7 +1176,7 @@
     <sys:String x:Key="Str.Settings.VideoFit">영상 배율</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance">화질 향상</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance.Tip">실시간 샤픈·디밴딩·고품질 스케일링. 기본은 끔. 우클릭 또는 E로도 전환. 끊기면 끄기/가볍게로.</sys:String>
-    <sys:String x:Key="Str.Settings.Playback.AdvancedHint">하드웨어 디코드는 mpv에 바로 쓰입니다. 화면이 바뀌지 않으면 파일을 다시 여세요. 「창을 영상에 맞춤」은 열 때 창 크기를 바꿉니다 (1:1 픽셀, 화면에 맞춤. 최대화/전체 화면에서는 건너뜀). 화질 향상은 바로 적용됩니다.</sys:String>
+    <sys:String x:Key="Str.Settings.Playback.AdvancedHint">하드웨어 디코드가 안 바뀌면 파일을 다시 여세요. 화질 향상은 즉시 적용.</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.Hint">자막 모양과 동기입니다. 원문 추출 스위치는 일반에 있습니다.</sys:String>
     <sys:String x:Key="Str.Settings.SubDefaultMode">기본 표시</sys:String>
     <sys:String x:Key="Str.Settings.SubFont">글꼴 (편집 가능)</sys:String>
@@ -1148,7 +1188,7 @@
     <sys:String x:Key="Str.Settings.SubFontSize">글자 크기</sys:String>
     <sys:String x:Key="Str.Settings.SubBorder">외곽선</sys:String>
     <sys:String x:Key="Str.Settings.SubMargin">아래 여백</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.Hint">인식은 항상 포함된 경량 엔진(whisper turbo, 필요 시 다운로드)을 사용합니다. 아래 Transub 설치 폴더는 완성 넘김과 번역 모델 / 용어집 / 어휘 재사용에만 씁니다.</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.Hint">인식은 whisper turbo. Transub 폴더는 넘김/재사용만.</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EngineUrl">엔진 URL</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.HfMirror">모델 미러</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource">앱 업데이트 소스</sys:String>
@@ -1156,7 +1196,7 @@
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitHub">GitHub</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitCode">GitCode</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">시작 시 업데이트 확인(대략 하루 한 번)</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.UpdateHint">메뉴「도움말 → 업데이트 확인」에서도 업데이트 센터를 열 수 있습니다. 빌드는 GitHub / GitCode Releases에 게시됩니다. 포터블은 덮어쓰기 재시작, 설치본은 설치 프로그램으로 업그레이드, 개발 실행 폴더는 릴리스 페이지만 엽니다.</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateHint">「도움말 → 업데이트 확인」에서도 가능. 포터블은 덮어쓰기, 설치본은 설치 프로그램.</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TranslateUrl">번역 URL</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TransubDir">Transub 설치 폴더 (비우면 자동)</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.OpenSite">웹사이트 열기</sys:String>
@@ -1170,13 +1210,13 @@
     <sys:String x:Key="Str.Settings.TransubReuse.Glossary">용어집</sys:String>
     <sys:String x:Key="Str.Settings.TransubReuse.Lexicon">미리보기 어휘</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.Line">엔진 등급: {0}</sys:String>
-    <sys:String x:Key="Str.Settings.EngineCaps.VadOn">Silero VAD 사용 가능</sys:String>
-    <sys:String x:Key="Str.Settings.EngineCaps.VadOffLite">Silero VAD 끔 (내장 인식)</sys:String>
+    <sys:String x:Key="Str.Settings.EngineCaps.VadOn">TEN VAD 사용 가능</sys:String>
+    <sys:String x:Key="Str.Settings.EngineCaps.VadOffLite">TEN VAD 사용 불가 (인식은 가능)</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.GpuReady">GPU 인식 준비됨</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.GpuCpu">CPU 인식으로 실행 중</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.ModelsDir">인식 모델 폴더 (비우면 Player data/models)</sys:String>
     <sys:String x:Key="Str.Settings.Paths.Section">모델 및 런타임 폴더</sys:String>
-    <sys:String x:Key="Str.Settings.Paths.Hint">파일이 큽니다(인식 약 1 GB, 번역 약 2.5 GB). 시스템 드라이브가 아닌 곳을 권장합니다. 비우면 Player 기본 폴더를 쓰며, 폴더에 사용 가능한 파일이 있으면 재설치하지 않습니다.</sys:String>
+    <sys:String x:Key="Str.Settings.Paths.Hint">용량이 크니 시스템 드라이브 외를 권장. 비우면 기본 폴더.</sys:String>
     <sys:String x:Key="Str.Settings.Paths.ModelsDir">인식 모델 폴더 (비우면 data/models)</sys:String>
     <sys:String x:Key="Str.Settings.Paths.RuntimeDir">번역 런타임 폴더 (비우면 data/advanced-llm)</sys:String>
     <sys:String x:Key="Str.Settings.Paths.BrowseModels">인식 모델 폴더 선택</sys:String>
@@ -1257,7 +1297,7 @@
 음량 ↑↓ · 휠 · 미세 탐색 Shift+휠
 EN / 원문 / 이중 1/2/3 (번역 언어=영어일 때) · 자막 V/0 · 동기 Z/X ±0.5s
 재생 목록 L · 이전/다음 P/N · 음소거 M · 스크린샷 S · 구간 자르기 C
-배속 순환/초기화 [ / ] · 전체 화면 F/F11/Enter · 항상 위 T · 도움말 F1</sys:String>
+화질 향상 E · 스트림 화질 Q · 배속 순환/초기화 [ / ] · 전체 화면 F/F11/Enter · 항상 위 T · 도움말 F1</sys:String>
 
 
 </ResourceDictionary>

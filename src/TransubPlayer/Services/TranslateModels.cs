@@ -102,5 +102,6 @@ internal static class TranslateModels
 
     private static bool IsLegacyRemoved(string id)
         => string.Equals(id, "hy-mt2-1.8b-q4", StringComparison.OrdinalIgnoreCase)
+           || string.Equals(id, "hy-mt2-1.8b-heretic-q4", StringComparison.OrdinalIgnoreCase)
            || id.StartsWith("hy-mt", StringComparison.OrdinalIgnoreCase);
 }

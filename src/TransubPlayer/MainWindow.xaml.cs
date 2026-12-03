@@ -44,7 +44,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        WindowChrome.SetWindowChrome(this, WindowChromeUtil.Create(52, canResize: true));
+        // Match CaptionButton Height (32) — keep chrome caption strip flush with min/max/close.
+        WindowChrome.SetWindowChrome(this, WindowChromeUtil.Create(32, canResize: true));
         SourceInitialized += (_, _) =>
         {
             WindowChromeUtil.ApplyHostClipChildren(this);

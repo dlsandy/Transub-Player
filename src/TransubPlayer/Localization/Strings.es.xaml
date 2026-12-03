@@ -140,7 +140,10 @@ Descárguelo en Configuración → Modelos, o se descargará al abrir un video.
     <sys:String x:Key="Str.Main.Menu.OpenUrl">Abrir URL de transmisión…</sys:String>
     <sys:String x:Key="Str.Main.Menu.ScreenCapture">Reproducir captura de pantalla</sys:String>
     <sys:String x:Key="Str.Main.OpenDialog.Title">Abrir contenido</sys:String>
-    <sys:String x:Key="Str.Main.Status.StreamPlaybackOnly">Reproducción en streaming · extracción en vivo del original no disponible</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamPlaybackOnly">Transmisión en vivo · extracción del original no disponible</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamDetectingDuration">VOD en red · leyendo duración…</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamVodReady">VOD en red · listo para extracción del original</sys:String>
+    <sys:String x:Key="Str.Main.Status.StreamVodPreview">VOD en red · iniciando extracción del original…</sys:String>
     <sys:String x:Key="Str.Main.Status.ScreenCapture">Captura de pantalla · extracción en vivo del original no disponible</sys:String>
     <sys:String x:Key="Str.OpenUrl.Title">Abrir URL de transmisión</sys:String>
     <sys:String x:Key="Str.OpenUrl.Prompt">Escriba una URL o un ID de transmisor en vivo</sys:String>
@@ -306,7 +309,7 @@ Descárguelo en Configuración → Modelos, o se descargará al abrir un video.
     <sys:String x:Key="Str.Settings.Models.Status.TranslateReadyShared">Modelo de traducción: listo (reutilizando Transub)</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslateMissing">Modelo de traducción: no instalado</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslateMissingSized">Modelo de traducción: no instalado ({0})</sys:String>
-    <sys:String x:Key="Str.Settings.Models.Status.TranslateRuntimeMissing">Modelo de traducción: falta el runtime (~32 MB) y el archivo del modelo</sys:String>
+    <sys:String x:Key="Str.Settings.Models.Status.TranslateRuntimeMissing">Modelo de traducción: falta el runtime (~32 MB)</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslatePartial">Modelo de traducción: solo runtime — aún falta el modelo seleccionado</sys:String>
     <sys:String x:Key="Str.Settings.Models.Status.TranslatePartialSized">Modelo de traducción: solo runtime — aún falta el modelo seleccionado ({0})</sys:String>
     <sys:String x:Key="Str.Settings.Models.QualityNeedInstall">El modelo de reconocimiento no está listo. Instale primero los componentes faltantes (turbo ~1,6 GB; requiere GPU).</sys:String>
@@ -352,7 +355,7 @@ Descárguelo en Configuración → Modelos, o se descargará al abrir un video.
     <sys:String x:Key="Str.DownloadProgress.Starting">Iniciando descarga…</sys:String>
     <sys:String x:Key="Str.DownloadProgress.Done">Descargar complete</sys:String>
     <sys:String x:Key="Str.DownloadProgress.Cancelled">Cancelarled</sys:String>
-    <sys:String x:Key="Str.DownloadProgress.Cancelling">Cancelarling…</sys:String>
+    <sys:String x:Key="Str.DownloadProgress.Cancelling">Cancelando…</sys:String>
     <sys:String x:Key="Str.DownloadProgress.Failed">Descarga fallida: {0}</sys:String>
     <sys:String x:Key="Str.DownloadProgress.Cancel">Cancelar</sys:String>
     <sys:String x:Key="Str.DownloadProgress.AsrHeading">Descargar modelo de reconocimiento</sys:String>
@@ -434,6 +437,12 @@ Descárguelo en Configuración → Modelos, o se descargará al abrir un video.
     <sys:String x:Key="Str.Settings.PackStatus.AsrPartial">Descarga de {0} incompleta</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.LlamaReady">Runtime de traducción listo</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.LlamaMissing">Runtime de traducción no instalado</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaDownloading">Descargando runtime de traducción (~37 MB)…</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaExtracting">Extrayendo llama-server…</sys:String>
+    <sys:String x:Key="Str.Settings.Status.LlamaInstalled">Runtime de traducción instalado</sys:String>
+    <sys:String x:Key="Str.Settings.Status.GgufDownloaded">Modelo de traducción descargado</sys:String>
+    <sys:String x:Key="Str.Main.Status.DepsWaitingConfirm">Esperando confirmación de componentes…</sys:String>
+    <sys:String x:Key="Str.Main.Status.DepsDetectedContinue">Dependencias detectadas · continuar</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.GgufReady">Modelo de traducción: listo</sys:String>
     <sys:String x:Key="Str.Settings.PackStatus.GgufMissing">Modelo de traducción no instalado</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.Title">Instalación manual</sys:String>
@@ -480,10 +489,10 @@ Descárguelo en Configuración → Modelos, o se descargará al abrir un video.
     <sys:String x:Key="Str.Settings.AsrBackend.Vulkan">Vulkan (GPU)</sys:String>
     <sys:String x:Key="Str.Settings.AsrBackend.VulkanShort">Vulkan</sys:String>
     <sys:String x:Key="Str.Settings.AsrBackend.NotLoaded">No cargado</sys:String>
-    <sys:String x:Key="Str.Settings.AsrBackend.Hint">Prefiera Vulkan para reducir el uso de CPU (con dos GPU se evita Intel Arc y se usa NVIDIA/AMD). Los hilos de reconocimiento están limitados; el modo GPU aún usa algo de CPU para el audio. Si este proceso ya cargó la biblioteca CPU, reinicie para cambiar a GPU. Si otra app usa Intel QSV (p. ej. HandBrake): use Auto/Vulkan si hay NVIDIA/AMD dedicada; el reconocimiento en CPU compite con el codificador y puede congelar el PC — o pause la codificación primero.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrBackend.Hint">Prefiera Vulkan. Si el cambio no aplica, reinicie el reproductor.</sys:String>
     <sys:String x:Key="Str.Settings.AsrGpuDevice.Label">GPU de reconocimiento</sys:String>
     <sys:String x:Key="Str.Settings.AsrGpuDevice.Auto">Auto (preferir NVIDIA/AMD, evitar Intel)</sys:String>
-    <sys:String x:Key="Str.Settings.AsrGpuDevice.Hint">Si hay varias GPU, elija cuál usa Whisper. Si HandBrake usa Intel Arc QSV, elija NVIDIA, no Arc. Si este proceso ya cargó la biblioteca GPU, reinicie el reproductor tras el cambio.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrGpuDevice.Hint">Con varias GPU puede elegir. Reinicie tras cambiar.</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuDeviceNeedsRestart">GPU de reconocimiento cambiada · reinicie el reproductor para aplicar</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceNeedsRestart">GPU de reconocimiento guardada · reinicie el reproductor</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceRestart">GPU de reconocimiento cambiada · reextrayendo…</sys:String>
@@ -513,7 +522,7 @@ Modelos {2}
     </sys:String>
     <sys:String x:Key="Str.Settings.Advanced.ModelsTabHint">Descargar o eliminar modelos ASR/traducción en Modelos.</sys:String>
     <sys:String x:Key="Str.Settings.Models.TranslateInGeneral">Elija el idioma de traducción en General.</sys:String>
-    <sys:String x:Key="Str.Settings.General.LiveSourceHint">Preferir locales / SubtitleCat / ASR automático / esperar traducción solo aplica cuando la fuente de la barra es «En vivo».</sys:String>
+    <sys:String x:Key="Str.Settings.General.LiveSourceHint">Estas opciones solo aplican si la fuente es «En vivo».</sys:String>
     <sys:String x:Key="Str.Settings.SubtitleCat.Fetch">Sin subtítulo local, buscar en SubtitleCat y elegir una descarga</sys:String>
     <sys:String x:Key="Str.Settings.SubtitleCat.Fetch.Hint">Busca por título; extrae códigos de catálogo o palabras clave. Si SubtitleCat no responde, usa Xunlei. Los fallos se muestran y ASR continúa.</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay.Current">Now {0} s</sys:String>
@@ -683,12 +692,12 @@ Modelos {2}
     <sys:String x:Key="Str.Main.Menu.PresetsLoading">(Loading)</sys:String>
     <sys:String x:Key="Str.Main.Menu.Speed">Speed</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance">Mejora de imagen</sys:String>
-    <sys:String x:Key="Str.Main.Menu.VideoEnhanceCurrent">Picture: {0}</sys:String>
+    <sys:String x:Key="Str.Main.Menu.VideoEnhanceCurrent">Imagen: {0}</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Off">Cerrar</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Light">Light</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Enhance">Enhance</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Cycle">Cycle</sys:String>
-    <sys:String x:Key="Str.Main.Menu.VideoEnhance.Tip">Nitidez en tiempo real, deband y escalado de alta calidad — visible incluso a 1:1. Desactivado por defecto. Pulse V para alternar.</sys:String>
+    <sys:String x:Key="Str.Main.Menu.VideoEnhance.Tip">Nitidez/deband. Desactivado por defecto; pulse E. Si va a tirones, use Off o Light.</sys:String>
     <sys:String x:Key="Str.Main.Osd.VideoEnhance.Off">Mejora de imagen · Apagado</sys:String>
     <sys:String x:Key="Str.Main.Osd.VideoEnhance.Light">Mejora de imagen · Light (sharpen+deband)</sys:String>
     <sys:String x:Key="Str.Main.Osd.VideoEnhance.Enhance">Mejora de imagen · Enhance (strong sharpen+deband)</sys:String>
@@ -701,16 +710,27 @@ Modelos {2}
     <sys:String x:Key="Str.Main.Menu.ColorGradeDeletePreset">Eliminar preset</sys:String>
     <sys:String x:Key="Str.ColorGrade.Title">Corrección de color</sys:String>
     <sys:String x:Key="Str.ColorGrade.Hint">Los controles se ven en vivo y se recuerdan. También puede guardar un ajuste con nombre.</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Tab.Grade">Ajuste</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Tab.Lut">LUT</sys:String>
     <sys:String x:Key="Str.ColorGrade.Brightness">Brightness</sys:String>
     <sys:String x:Key="Str.ColorGrade.Contrast">Contrast</sys:String>
     <sys:String x:Key="Str.ColorGrade.Saturation">Saturation</sys:String>
     <sys:String x:Key="Str.ColorGrade.Gamma">Gamma</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Temperature">Temp.</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Temperature.Tip">Negativo enfría; positivo calienta</sys:String>
     <sys:String x:Key="Str.ColorGrade.Hue">Hue</sys:String>
     <sys:String x:Key="Str.ColorGrade.Shadows">Shadows</sys:String>
     <sys:String x:Key="Str.ColorGrade.Shadows.Tip">Positivo aclara tonos oscuros; negativo aplasta sombras</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Highlights">Highlights</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Highlights.Tip">Positivo aclara luces; negativo recupera altas luces</sys:String>
     <sys:String x:Key="Str.ColorGrade.Sharpness">Sharpness</sys:String>
     <sys:String x:Key="Str.ColorGrade.Sharpness.Tip">Positivo afila; negativo suaviza</sys:String>
-    <sys:String x:Key="Str.ColorGrade.Reset">Reset</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets">Presets</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets.Tip">Aplicar un preset guardado</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets.Manual">Manual</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Reset">Restablecer todo</sys:String>
+    <sys:String x:Key="Str.ColorGrade.ResetItem.Tip">Restablecer este control</sys:String>
+    <sys:String x:Key="Str.ColorGrade.ResetAll.Tip">Restablecer todos los controles</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset">Guardar preset</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.Tip">Póngale nombre para reutilizar desde el menú Corrección de color</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.NeedName">Indique primero un nombre de ajuste</sys:String>
@@ -778,12 +798,12 @@ Modelos {2}
     <sys:String x:Key="Str.Main.Status.StreamRecordSavedNote">Grabación guardada · {0} ({1})</sys:String>
     <sys:String x:Key="Str.Main.Osd.StreamRecording">● Recording</sys:String>
     <sys:String x:Key="Str.Main.Osd.StreamRecordSaved">Grabación guardada · {0}</sys:String>
-    <sys:String x:Key="Str.Main.StreamQuality.Tip">Cambiar calidad de transmisión</sys:String>
+    <sys:String x:Key="Str.Main.StreamQuality.Tip">Cambiar calidad de transmisión (Q)</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.Default">Predeterminado</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.Mirror">Mirror</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.MirrorN">Mirror {0}</sys:String>
     <sys:String x:Key="Str.Main.StreamQuality.Auto">Auto</sys:String>
-    <sys:String x:Key="Str.Main.StreamQuality.BusyRecording">Cannot change quality while recording. Detener recording first.</sys:String>
+    <sys:String x:Key="Str.Main.StreamQuality.BusyRecording">No se puede cambiar la calidad durante la grabación. Detenga la grabación primero.</sys:String>
     <sys:String x:Key="Str.Main.Status.StreamQuality">Calidad · {0}</sys:String>
     <sys:String x:Key="Str.Main.Status.StreamBuffering">Almacenando en búfer… {0}%</sys:String>
     <sys:String x:Key="Str.Main.Status.StreamBufferingIndeterminate">Buffering…</sys:String>
@@ -918,7 +938,7 @@ Modelos {2}
     <sys:String x:Key="Str.Main.Osd.SourceLangFromPlayhead">Idioma del original changed · reconociendo desde {0}</sys:String>
     <sys:String x:Key="Str.Main.Preset.Disabled.Local">Subtítulos locales · idioma de original/destino no disponible</sys:String>
     <sys:String x:Key="Str.Main.Preset.Disabled.External">Subtítulos externos · idioma de original/destino no disponible</sys:String>
-    <sys:String x:Key="Str.Main.Preset.Disabled.Stream">Reproducción de transmisión · idioma de original/destino no disponible</sys:String>
+    <sys:String x:Key="Str.Main.Preset.Disabled.Stream">Transmisión en vivo · idioma de original/destino no disponible</sys:String>
     <sys:String x:Key="Str.Main.Recording.BlockSubtitleChange.Title">Recording</sys:String>
     <sys:String x:Key="Str.Main.Recording.BlockSubtitleChange">Detener recording before changing source language or re-recognizing.</sys:String>
     <sys:String x:Key="Str.Main.TranslateTarget.Confirm.Title">¿Cambiar idioma de traducción?</sys:String>
@@ -931,6 +951,8 @@ Modelos {2}
     <sys:String x:Key="Str.Main.Status.Mode.WaitingPause">{0} · en pausa hasta que los subtítulos estén listos</sys:String>
     <sys:String x:Key="Str.Main.Status.Mode.External">Local file has no layout switch · use 0 to show/hide</sys:String>
     <sys:String x:Key="Str.Main.Status.LiveActive">Subtítulos en vivo · generating</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveSwitchStarting">Cambiado a en vivo · iniciando reconocimiento en segundo plano…</sys:String>
+    <sys:String x:Key="Str.Main.Osd.LiveSwitchStarting">Iniciando subtítulos en vivo</sys:String>
     <sys:String x:Key="Str.Main.Status.PresetRestart">Reextrayendo el original con el nuevo idioma de origen…</sys:String>
     <sys:String x:Key="Str.Main.Status.LangSwitch.WaitingPause">Idioma cambiado · en pausa hasta que los subtítulos alcancen la posición de reproducción</sys:String>
     <sys:String x:Key="Str.Main.Status.WaitZhUntil">Esperando traducción hasta {0}… reproducción en pausa</sys:String>
@@ -1030,7 +1052,7 @@ Inicio/Fin Inicio/Fin · Fotograma , .
 Volumen ↑↓ · rueda · avance fino Mayús+rueda
 ZH/Org/Dual 1/2/3 · subtítulos V/0 · sincronía Z/X ±0,5 s
 Lista L · ant/sig P/N · silencio M · captura S · clip C
-velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
+mejora de imagen E · calidad de stream Q · velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
     </sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.Header">Configuración inicial recomendada</sys:String>
     <sys:String x:Key="Str.Settings.FirstRun.UiLang">Idioma de interfaz elegido</sys:String>
@@ -1094,19 +1116,37 @@ velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
     <sys:String x:Key="Str.Sanitize.Ready.GlossaryCount">glosario {0}</sys:String>
     <sys:String x:Key="Str.Sanitize.Ready.GlossaryNone">glosario vacío</sys:String>
     <sys:String x:Key="Str.Settings.WaitFirstZh">Esperar más: no reproducir hasta que la traducción alcance la duración objetivo</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy">Estrategia de visionado</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.Hint">Agrupa reproducir ya / esperar traducción / reinicio por retraso. Los interruptores avanzados siguen valiendo.</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.WatchAlong">Ver al momento (predeterminado)</sys:String>
+    <sys:String x:Key="Str.Settings.WatchStrategy.WaitTranslation">Esperar la traducción</sys:String>
+    <sys:String x:Key="Str.Settings.LiveAsr">ASR en vivo (ventana móvil)</sys:String>
+    <sys:String x:Key="Str.Settings.LiveAsr.Hint">Ventanas cortas para directo real y captura. Desactive en GPU débiles.</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad">TEN VAD: omitir ventanas en silencio</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad.Hint">Omite ventanas casi silenciosas para aliviar Whisper. El valor inicial sigue la CPU/GPU/RAM local.</sys:String>
+    <sys:String x:Key="Str.Settings.TenVad.Missing">Falta ten_vad.dll (ejecute tools/fetch-ten-vad.ps1). El interruptor no aplica; el reconocimiento sigue.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish">Pulido de tiempos ASR</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Hint">Ajusta bordes con energía PCM de la ventana y parte líneas largas en valles cerca de puntuación. Sin ForcedAligner; si falla, se revierte.</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Auto">Auto</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.On">Siempre activo</sys:String>
+    <sys:String x:Key="Str.Settings.AsrTimingPolish.Off">Desactivado</sys:String>
+    <sys:String x:Key="Str.Settings.AutoLoadFinishedSubtitle">Cargar automáticamente subtítulos de Transub</sys:String>
+    <sys:String x:Key="Str.Settings.AutoLoadFinishedSubtitle.Hint">Desactivado por defecto (solo aviso). Si está activo, carga el sidecar al detectarlo.</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveAsrRunning">Reconocimiento en vivo</sys:String>
+    <sys:String x:Key="Str.Main.Status.LiveAsrWindow">Reconocimiento en vivo · {0}</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen">Reproducir de inmediato al abrir (sin esperar traducción)</sys:String>
     <sys:String x:Key="Str.Settings.PlayImmediatelyOnOpen.Hint">Activado por defecto: reproduce al instante; en Traducción/Bilingüe muestra el original mientras la traducción alcanza cerca del cabezal. Desmarque para pausar hasta el primer lote traducido.</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging">Reconocer automáticamente desde el cabezal cuando va muy atrás</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging.Hint">Tras saltar a zona no generada y permanecer unos segundos, reinicia el reconocimiento desde el cabezal en lugar de esperar un alcance lineal.</sys:String>
     <sys:String x:Key="Str.Settings.WaitZhMinutes">La traducción debe llegar a (minutos)</sys:String>
-    <sys:String x:Key="Str.Settings.WaitZh.DepHint">Requiere traducción, extracción automática del original, reproducción automática al abrir y modo predeterminado Traducción/Bilingüe. Salvo que active «Reproducir de inmediato», al abrir espera el primer lote traducido; marque la opción inferior para esperar más.</sys:String>
+    <sys:String x:Key="Str.Settings.WaitZh.DepHint">Requiere traducción, ASR automático, reproducción al abrir y modo Traducción/Bilingüe.</sys:String>
     <sys:String x:Key="Str.Settings.FullscreenQuietOsd">Menos avisos de retraso en pantalla completa</sys:String>
     <sys:String x:Key="Str.Settings.RememberBounds">Recordar tamaño y posición de la ventana</sys:String>
     <sys:String x:Key="Str.Settings.LockAspect">Bloquear relación de aspecto al redimensionar</sys:String>
     <sys:String x:Key="Str.Settings.LockAspect.Hint">Mantiene la relación de aspecto al arrastrar los bordes. Usa la del video si está disponible; ignorado en pantalla completa o maximizado.</sys:String>
     <sys:String x:Key="Str.Settings.AlwaysOnTop">Siempre encima</sys:String>
     <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist">Añadir otros medios de la misma carpeta al abrir un archivo</sys:String>
-    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">Aplica solo al abrir o elegir un archivo; multiselección, Mayús+añadir sin cambiar reproducción y listas no cambian. Lo nuevo se añade a la lista existente sin vaciarla. Ordenado por nombre; el archivo actual primero.</sys:String>
+    <sys:String x:Key="Str.Settings.AddSameFolderToPlaylist.Hint">Solo al abrir un archivo. Se añade a la lista; el actual va primero.</sys:String>
     <sys:String x:Key="Str.Settings.HideChrome">Ocultar controles automáticamente en pantalla completa (mueva el ratón al borde inferior)</sys:String>
     <sys:String x:Key="Str.Settings.RememberRecent">Recordar archivos recientes</sys:String>
     <sys:String x:Key="Str.Settings.HideDelay">Retardo de ocultación en pantalla completa (segundos)</sys:String>
@@ -1118,7 +1158,7 @@ velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
     <sys:String x:Key="Str.Settings.AutoPlay">Reproducir automáticamente tras abrir</sys:String>
     <sys:String x:Key="Str.Settings.AutoPlayNext">Reproducir automáticamente el siguiente de la lista</sys:String>
     <sys:String x:Key="Str.Settings.PrefetchPlaylist">Precargar subtítulos para los próximos elementos de la lista</sys:String>
-    <sys:String x:Key="Str.Settings.PrefetchPlaylist.Hint">Cuando la lista tiene varios archivos, la precarga corre tras el elemento actual; abrir el siguiente puede reutilizar subtítulos precargados.</sys:String>
+    <sys:String x:Key="Str.Settings.PrefetchPlaylist.Hint">Tras el actual, precarga el siguiente en segundo plano. Requiere ASR automático.</sys:String>
     <sys:String x:Key="Str.Settings.RememberPos">Recordar posición de reproducción (preguntar al volver a abrir)</sys:String>
     <sys:String x:Key="Str.Settings.DefaultVolume">Predeterminado volume</sys:String>
     <sys:String x:Key="Str.Settings.DefaultSpeed">Predeterminado speed</sys:String>
@@ -1129,7 +1169,7 @@ velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
     <sys:String x:Key="Str.Settings.VideoFit">Escalado de video</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance">Mejora de imagen</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance.Tip">Nitidez en tiempo real, deband y escalado de alta calidad. Desactivado por defecto; también desde el menú del reproductor o durante la reproducción.</sys:String>
-    <sys:String x:Key="Str.Settings.Playback.AdvancedHint">La decodificación por hardware escribe to mpv immediately; vuelva a abrir el archivo si la imagen no switch. 「Ajustar ventana al video」 resizes on open (1:1 pixels, clamped to screen; skipped when maximized/fullscreen). Mejora de imagen applies immediately.</sys:String>
+    <sys:String x:Key="Str.Settings.Playback.AdvancedHint">Si el decode por hardware no cambia, reabra el archivo. La mejora de imagen aplica al instante.</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.Hint">Apariencia y sincronía de subtítulos. Los interruptores de extracción del original están en General.</sys:String>
     <sys:String x:Key="Str.Settings.SubDefaultMode">Predeterminado display</sys:String>
     <sys:String x:Key="Str.Settings.SubFont">Fuente (editable)</sys:String>
@@ -1141,7 +1181,7 @@ velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
     <sys:String x:Key="Str.Settings.SubFontSize">Font size</sys:String>
     <sys:String x:Key="Str.Settings.SubBorder">Outline</sys:String>
     <sys:String x:Key="Str.Settings.SubMargin">Margen inferior</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.Hint">El reconocimiento usa siempre el motor lite incluido (whisper turbo, bajo demanda). La carpeta de instalación de Transub abajo es solo para entrega de producción y reutilizar modelos de traducción / glosarios / léxicos.</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.Hint">ASR usa whisper turbo. La carpeta Transub es solo para entrega y reutilizar recursos.</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EngineUrl">Engine URL</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.HfMirror">Model mirror</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource">Origen de actualización de la app</sys:String>
@@ -1149,7 +1189,7 @@ velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitHub">GitHub</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitCode">GitCode</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">Buscar actualizaciones al iniciar (aprox. una vez al día)</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.UpdateHint">También puede abrir Ayuda → Buscar actualizaciones. Las compilaciones se publican en GitHub / GitCode Releases. Los paquetes portátiles permiten actualizar sin reinstalar.</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateHint">También desde Ayuda → Buscar actualizaciones. Portable puede sobrescribir; instalado usa el setup.</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TranslateUrl">URL de traducción</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TransubDir">Carpeta de instalación de Transub (vacío = automático)</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.OpenSite">Abrir website</sys:String>
@@ -1163,13 +1203,13 @@ velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
     <sys:String x:Key="Str.Settings.TransubReuse.Glossary">glossary</sys:String>
     <sys:String x:Key="Str.Settings.TransubReuse.Lexicon">vista previa del léxico</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.Line">Nivel del motor: {0}</sys:String>
-    <sys:String x:Key="Str.Settings.EngineCaps.VadOn">Silero VAD disponible</sys:String>
-    <sys:String x:Key="Str.Settings.EngineCaps.VadOffLite">Silero VAD desactivado (ASR integrado)</sys:String>
+    <sys:String x:Key="Str.Settings.EngineCaps.VadOn">TEN VAD disponible</sys:String>
+    <sys:String x:Key="Str.Settings.EngineCaps.VadOffLite">TEN VAD no disponible (ASR sigue)</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.GpuReady">ASR con GPU listo</sys:String>
     <sys:String x:Key="Str.Settings.EngineCaps.GpuCpu">ASR en CPU</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.ModelsDir">Carpeta de modelos ASR (vacío = Player data/models)</sys:String>
     <sys:String x:Key="Str.Settings.Paths.Section">Carpetas de modelos y runtime</sys:String>
-    <sys:String x:Key="Str.Settings.Paths.Hint">Los archivos son grandes (ASR ~1 GB, traducción ~2,5 GB). Prefiera un disco que no sea del sistema. Vacío usa los predeterminados de Player; no se reinstalan archivos válidos existentes.</sys:String>
+    <sys:String x:Key="Str.Settings.Paths.Hint">Archivos grandes: mejor fuera del disco del sistema. Vacío = predeterminado.</sys:String>
     <sys:String x:Key="Str.Settings.Paths.ModelsDir">Carpeta de modelos ASR (vacío = data/models)</sys:String>
     <sys:String x:Key="Str.Settings.Paths.RuntimeDir">Carpeta del runtime de traducción (vacío = data/advanced-llm)</sys:String>
     <sys:String x:Key="Str.Settings.Paths.BrowseModels">Elegir carpeta de modelos ASR</sys:String>
@@ -1237,9 +1277,9 @@ No = solo ASR en inglés</sys:String>
     <sys:String x:Key="Str.Main.Deps.UseFallback">Use fast extracción del original</sys:String>
     <sys:String x:Key="Str.Main.Deps.CancelInstall">Cancelar instalación</sys:String>
     <sys:String x:Key="Str.Main.Deps.InstallStarting">Iniciando instalación…</sys:String>
-    <sys:String x:Key="Str.Main.Deps.InstallDone">Instalar complete</sys:String>
+    <sys:String x:Key="Str.Main.Deps.InstallDone">Instalación completa</sys:String>
     <sys:String x:Key="Str.Main.Deps.InstallCancelled">Instalación cancelada</sys:String>
-    <sys:String x:Key="Str.Main.Deps.InstallCancelling">Cancelarling…</sys:String>
+    <sys:String x:Key="Str.Main.Deps.InstallCancelling">Cancelando…</sys:String>
     <sys:String x:Key="Str.Main.Deps.InstallFailed">Instalación fallida: {0}</sys:String>
     <sys:String x:Key="Str.Main.Deps.InstallingGap">Instalando {0}…</sys:String>
     <sys:String x:Key="Str.Main.Osd.TranslateTargetEnTip">La traducción usa TranslateGemma 4B. Instálelo en Configuración → Modelos.</sys:String>
@@ -1249,7 +1289,7 @@ Inicio/Fin Inicio/Fin · Fotograma , .
 Volumen ↑↓ · rueda · avance fino Mayús+rueda
 EN / original / dual 1/2/3 (si el idioma de traducción es inglés) · subt. V/0 · sincronía Z/X ±0,5 s
 Lista L · ant/sig P/N · silencio M · captura S · clip C
-velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
+mejora de imagen E · calidad de stream Q · velocidad [ / ] · pantalla completa F/F11/Intro · arriba T · ayuda F1
     </sys:String>
 
 </ResourceDictionary>

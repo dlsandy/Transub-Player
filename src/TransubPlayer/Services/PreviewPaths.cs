@@ -7,7 +7,13 @@ internal static class PreviewPaths
         => Path.Combine(AppPaths.PreviewDir, HashName(mediaPath));
 
     public static string Stem(string mediaPath)
-        => Path.GetFileNameWithoutExtension(mediaPath);
+    {
+        // URLs / capture schemes are not filesystem stems — keep SRT names portable.
+        if (MediaSourceHelper.IsNonLocalMedia(mediaPath))
+            return "stream";
+        var stem = Path.GetFileNameWithoutExtension(mediaPath);
+        return string.IsNullOrWhiteSpace(stem) ? "media" : stem;
+    }
 
     public static string SourceSrt(string mediaPath)
         => Path.Combine(OutDir(mediaPath), Stem(mediaPath) + ".srt");

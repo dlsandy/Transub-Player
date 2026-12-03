@@ -13,9 +13,9 @@
     <RootNamespace>TransubPlayer</RootNamespace>
     <Product>Transub Player</Product>
     <AssemblyTitle>Transub Player</AssemblyTitle>
-    <Version>1.8.1</Version>
-    <FileVersion>1.8.1</FileVersion>
-    <InformationalVersion>1.8.1</InformationalVersion>
+    <Version>2.0.0</Version>
+    <FileVersion>2.0.0</FileVersion>
+    <InformationalVersion>2.0.0-alpha.1</InformationalVersion>
     <Authors>Transub</Authors>
     <Description>本地影片边看边出字幕。成片级字幕请用 Transub。</Description>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
@@ -54,14 +54,23 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Link>mpv\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </None>
+    <None Include="..\..\native\ten-vad\**\*" Condition="Exists('..\..\native\ten-vad\ten_vad.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>ten-vad\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="QRCoder" Version="1.6.0" />
     <PackageReference Include="System.Text.Encoding.CodePages" Version="9.0.0" />
-    <PackageReference Include="Whisper.net" Version="1.9.1" />
-    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
-    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+    <PackageReference Include="Whisper.net" Version="1.9.2-preview1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.2-preview1" />
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.2-preview1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TransubPlayer.Core\TransubPlayer.Core.csproj" />
   </ItemGroup>
 
 </Project>
+

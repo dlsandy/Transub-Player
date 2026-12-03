@@ -76,7 +76,6 @@ internal sealed class TranslateClient : IDisposable
             route = MtRoute.Resolve(SourceLanguages.Ja, TranslateTargets.Zh, contentProfile);
         var profile = contentProfile ?? route.ContentProfile;
         var numbered = string.Join("\n", lines.Select((t, i) => $"{i + 1}|{t}"));
-        // Align with Transub hymt-translate-core subtitle knobs (not raw Hy-MT defaults).
         // Alias stays "hymt" so llama-server -a hymt keeps working for any GGUF.
         var body = new
         {

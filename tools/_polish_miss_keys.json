@@ -1,0 +1,1252 @@
+[
+  {
+    "key": "Str.MediaSource.Live.User",
+    "en": "Live / {0}",
+    "zh": "直播 / {0}"
+  },
+  {
+    "key": "Str.Wizard.Done.AutoPlayOff",
+    "en": "Auto-play on open: off",
+    "zh": "打开后自动播放：未开启"
+  },
+  {
+    "key": "Str.Wizard.Done.PlayImmediateOn",
+    "en": "Translation wait: play immediately",
+    "zh": "译文等待：打开后立即播放"
+  },
+  {
+    "key": "Str.Wizard.Done.WaitFirstBatch",
+    "en": "Translation wait: wait for first batch",
+    "zh": "译文等待：等待首批译文"
+  },
+  {
+    "key": "Str.Wizard.Done.WaitZhOn",
+    "en": "Translation wait: wait for target duration",
+    "zh": "译文等待：等待更长时间"
+  },
+  {
+    "key": "Str.Wizard.Done.Hint",
+    "en": "You can open a video now. Use Transub for production-quality subtitles.",
+    "zh": "现在可以打开影片。成片级字幕请用 Transub。"
+  },
+  {
+    "key": "Str.Main.DropHint.Open",
+    "en": "Drop or open a video",
+    "zh": "拖入或打开影片"
+  },
+  {
+    "key": "Str.Main.Lag.Title",
+    "en": "Generating subtitles for this position",
+    "zh": "正在生成当前位置的字幕"
+  },
+  {
+    "key": "Str.Main.Lag.TitleWithReady",
+    "en": "Generating for this position · ready through {0}",
+    "zh": "正在生成当前位置 · 已就绪到 {0}"
+  },
+  {
+    "key": "Str.Main.Lag.Osd.Source",
+    "en": "Source subtitles are catching up to here",
+    "zh": "原文字幕正在追当前位置"
+  },
+  {
+    "key": "Str.Main.Lag.ContinueWait",
+    "en": "Keep watching",
+    "zh": "继续观看"
+  },
+  {
+    "key": "Str.Main.Lag.RestartFromHere",
+    "en": "Recognize from here",
+    "zh": "从这里识别"
+  },
+  {
+    "key": "Str.Main.Osd.AutoRestartFromPlayhead",
+    "en": "Re-recognizing from playhead",
+    "zh": "已从当前位置重新识别"
+  },
+  {
+    "key": "Str.Main.Menu.SubDelayLater",
+    "en": "Delay subtitles 0.5s",
+    "zh": "字幕延后 0.5 秒"
+  },
+  {
+    "key": "Str.Main.Menu.SubDelayEarlier",
+    "en": "Advance subtitles 0.5s",
+    "zh": "字幕提前 0.5 秒"
+  },
+  {
+    "key": "Str.Main.Menu.RestartFromPlayhead",
+    "en": "Re-recognize from playhead",
+    "zh": "从当前位置重新识别"
+  },
+  {
+    "key": "Str.Main.RestartFromPlayhead.Confirm.Title",
+    "en": "Re-recognize from playhead?",
+    "zh": "从当前位置重新识别？"
+  },
+  {
+    "key": "Str.Main.Status.RestartFromPlayhead",
+    "en": "Re-recognizing from {0}…",
+    "zh": "从 {0} 起重新识别…"
+  },
+  {
+    "key": "Str.Main.Osd.RestartFromPlayhead",
+    "en": "Re-recognizing from {0}",
+    "zh": "从 {0} 起重新识别"
+  },
+  {
+    "key": "Str.ColorGrade.Hint",
+    "en": "Sliders preview live and are remembered. You can also save a named preset.",
+    "zh": "拖动滑块实时预览；关闭后参数会自动记住。也可保存为命名方案。"
+  },
+  {
+    "key": "Str.ColorGrade.Shadows.Tip",
+    "en": "Positive lifts dark tones; negative crushes shadows",
+    "zh": "正值提亮暗部，负值压暗阴影"
+  },
+  {
+    "key": "Str.ColorGrade.Sharpness.Tip",
+    "en": "Positive sharpens; negative softens",
+    "zh": "正值锐化，负值柔化"
+  },
+  {
+    "key": "Str.ColorGrade.SavePreset.NeedName",
+    "en": "Enter a preset name first",
+    "zh": "请先输入方案名称"
+  },
+  {
+    "key": "Str.Main.Osd.ColorGradeApplied",
+    "en": "Tone adjusted",
+    "zh": "色调已调整"
+  },
+  {
+    "key": "Str.Main.Osd.ColorGradePreset",
+    "en": "Tone preset · {0}",
+    "zh": "色调方案 · {0}"
+  },
+  {
+    "key": "Str.Main.Menu.LutAutoSidecar",
+    "en": "Auto-apply same-name LUT",
+    "zh": "自动应用同名 LUT"
+  },
+  {
+    "key": "Str.Main.Menu.LutAutoSidecar.Tip",
+    "en": "Apply a same-stem .cube / .3dl / .hald next to the video",
+    "zh": "视频同目录存在同名 .cube / .3dl / .hald 时自动套用"
+  },
+  {
+    "key": "Str.Lut.Preset.ContrastPunch",
+    "en": "Contrast punch",
+    "zh": "高对比"
+  },
+  {
+    "key": "Str.Main.Menu.StreamRecord",
+    "en": "Record stream…",
+    "zh": "录制直播…"
+  },
+  {
+    "key": "Str.Main.Menu.Clip.Tip",
+    "en": "Mark the current frame, then press C at the end to save. Shift+C cancels. Uses ffmpeg stream-copy when installed; otherwise re-encodes and may take a moment.",
+    "zh": "从当前画面记起点，再到终点按 C 保存。Shift+C 取消。本机有 ffmpeg 时原样截取，否则会转码，稍等片刻。"
+  },
+  {
+    "key": "Str.Main.Clip.Failed",
+    "en": "Could not capture this segment",
+    "zh": "无法截取这段视频"
+  },
+  {
+    "key": "Str.Main.Status.ClipSavedNote",
+    "en": "Clip saved · {0} ({1})",
+    "zh": "片段已保存 · {0}（{1}）"
+  },
+  {
+    "key": "Str.Main.Status.ClipNotLocal",
+    "en": "Clips work on local files only. For live streams, use Record stream.",
+    "zh": "只能截取本地影片。直播请用「录制直播」。"
+  },
+  {
+    "key": "Str.Main.Status.ClipStarted",
+    "en": "Start marked at {0} · press C at the end · Shift+C cancels",
+    "zh": "已标记起点 {0} · 再到终点按 C · Shift+C 取消"
+  },
+  {
+    "key": "Str.Main.Osd.ClipStarted",
+    "en": "Clip start {0} · C to stop",
+    "zh": "截取起点 {0} · C 结束"
+  },
+  {
+    "key": "Str.Main.Status.ClipCancelled",
+    "en": "Clip cancelled",
+    "zh": "已取消截取"
+  },
+  {
+    "key": "Str.Main.Osd.ClipCancelled",
+    "en": "Clip cancelled",
+    "zh": "已取消截取"
+  },
+  {
+    "key": "Str.Main.Status.ClipTooShort",
+    "en": "Clip too short — cancelled",
+    "zh": "片段太短，已取消"
+  },
+  {
+    "key": "Str.Main.Osd.ClipTooShort",
+    "en": "Clip too short",
+    "zh": "片段太短"
+  },
+  {
+    "key": "Str.Main.Status.ClipExtracting",
+    "en": "Capturing {0}–{1}…",
+    "zh": "正在截取 {0}–{1}…"
+  },
+  {
+    "key": "Str.Main.Status.ClipSaved",
+    "en": "Clip saved · {0}",
+    "zh": "片段已保存 · {0}"
+  },
+  {
+    "key": "Str.Main.Status.ClipBusy",
+    "en": "Already capturing — please wait",
+    "zh": "正在截取，请稍候"
+  },
+  {
+    "key": "Str.Main.StreamRecord.Title",
+    "en": "Stream recording",
+    "zh": "直播录制"
+  },
+  {
+    "key": "Str.Main.StreamRecord.StartTip",
+    "en": "Record stream · Ctrl+Shift+R",
+    "zh": "录制直播 · Ctrl+Shift+R"
+  },
+  {
+    "key": "Str.Main.StreamRecord.NotStream",
+    "en": "Current media is not a recordable network stream.",
+    "zh": "当前不是可录制的网络流。"
+  },
+  {
+    "key": "Str.Main.Status.StreamRecordStarting",
+    "en": "Starting recording…",
+    "zh": "正在开始录制…"
+  },
+  {
+    "key": "Str.Main.Status.StreamRecording",
+    "en": "Recording · {0}",
+    "zh": "录制中 · {0}"
+  },
+  {
+    "key": "Str.Main.Status.StreamRecordSaved",
+    "en": "Recording saved · {0}",
+    "zh": "录制已保存 · {0}"
+  },
+  {
+    "key": "Str.Main.Status.StreamRecordSavedNote",
+    "en": "Recording saved · {0} ({1})",
+    "zh": "录制已保存 · {0}（{1}）"
+  },
+  {
+    "key": "Str.Main.Osd.StreamRecordSaved",
+    "en": "Recording saved · {0}",
+    "zh": "录制已保存 · {0}"
+  },
+  {
+    "key": "Str.Main.StreamQuality.Tip",
+    "en": "Switch stream quality",
+    "zh": "切换直播清晰度"
+  },
+  {
+    "key": "Str.Main.Status.StreamQuality",
+    "en": "Quality · {0}",
+    "zh": "清晰度 · {0}"
+  },
+  {
+    "key": "Str.Main.Status.StreamBuffering",
+    "en": "Buffering… {0}%",
+    "zh": "缓冲中… {0}%"
+  },
+  {
+    "key": "Str.Main.Status.StreamReconnecting",
+    "en": "Live stream stalled — reconnecting…",
+    "zh": "直播卡住，正在重连…"
+  },
+  {
+    "key": "Str.Main.Status.MpvLoadFailed",
+    "en": "Player unresponsive · retry or restart the app",
+    "zh": "播放组件无响应 · 请重试或重启播放器"
+  },
+  {
+    "key": "Str.Main.Osd.StreamQuality",
+    "en": "Quality · {0}",
+    "zh": "清晰度 · {0}"
+  },
+  {
+    "key": "Str.Main.Playlist.ShowTip",
+    "en": "Hide list · L",
+    "zh": "隐藏列表 · L"
+  },
+  {
+    "key": "Str.Main.Status.DepsDowngrade",
+    "en": "「{0}」· missing {1} · showing source first",
+    "zh": "「{0}」· 缺 {1} · 先出原文字幕"
+  },
+  {
+    "key": "Str.Main.Osd.DepsDowngrade",
+    "en": "「{0}」 missing translation · showing source first",
+    "zh": "「{0}」缺翻译组件 · 先出原文字幕"
+  },
+  {
+    "key": "Str.Main.Status.DepsMissingAsr",
+    "en": "「{0}」· missing {1} · cannot start recognition",
+    "zh": "「{0}」· 缺 {1} · 无法开始识别"
+  },
+  {
+    "key": "Str.Main.Osd.DepsMissingAsr",
+    "en": "「{0}」 missing recognition · install turbo / GPU first",
+    "zh": "「{0}」缺识别组件 · 请先安装 turbo / GPU"
+  },
+  {
+    "key": "Str.Main.Status.DepsMtMissingContinue",
+    "en": "Translation incomplete · showing source first",
+    "zh": "翻译组件未齐 · 先出原文字幕"
+  },
+  {
+    "key": "Str.Main.Osd.Resumed",
+    "en": "Resumed from {0}",
+    "zh": "已从 {0} 续播"
+  },
+  {
+    "key": "Str.Main.Status.SeekGenerating",
+    "en": "Generating for this position · ready through {0}",
+    "zh": "正在生成当前位置 · 已就绪到 {0}"
+  },
+  {
+    "key": "Str.Main.Status.FirstCueEtaSuffix",
+    "en": "first cue in about {0}s",
+    "zh": "约 {0} 秒出第一句"
+  },
+  {
+    "key": "Str.Main.Status.SessionDelay",
+    "en": "delay {0}{1:0.0}s",
+    "zh": "偏移 {0}{1:0.0}s"
+  },
+  {
+    "key": "Str.Main.Status.SwitchToSource",
+    "en": "Showing source · translation continues in background",
+    "zh": "已切原文继续 · 译文仍在后台生成"
+  },
+  {
+    "key": "Str.Main.Status.WaitFirstZhEnabled",
+    "en": "Enabled: wait ~1 minute of translation before play next time",
+    "zh": "已开启：下次打开先攒约 1 分钟译文再播"
+  },
+  {
+    "key": "Str.Main.Status.SubDelayHint",
+    "en": "Out of sync? Use Z / X to nudge ±0.5s",
+    "zh": "字幕不同步时可用 Z / X 微调 ±0.5 秒"
+  },
+  {
+    "key": "Str.Main.Osd.SourceLangSensed",
+    "en": "Heard as: {0}",
+    "zh": "音频感知：{0}"
+  },
+  {
+    "key": "Str.Main.Osd.SourceLangSensedOverride",
+    "en": "Heard as: {1} (filename looked like {0})",
+    "zh": "音频感知：{1}（文件名像{0}，已改用音频）"
+  },
+  {
+    "key": "Str.Main.Osd.SourceLangRemembered",
+    "en": "Using saved sense: {0}",
+    "zh": "沿用感知：{0}"
+  },
+  {
+    "key": "Str.Main.Deps.DialogFallback",
+    "en": "Recognition needs whisper turbo and a GPU; without them, subtitles cannot be extracted. Translation can be installed later.",
+    "zh": "识别需要 whisper turbo 与 GPU；未安装将无法提取字幕。翻译组件可稍后补齐。"
+  },
+  {
+    "key": "Str.Main.Osd.AsrFallback.NotInstalled",
+    "en": "「{0}」 not ready · using {1}",
+    "zh": "「{0}」未就绪 · 已用 {1} 极速原文提取"
+  },
+  {
+    "key": "Str.Main.Osd.PrefetchLoaded",
+    "en": "Loaded prefetched subtitles",
+    "zh": "已加载预生成字幕"
+  },
+  {
+    "key": "Str.Main.Osd.SubSync",
+    "en": "Subtitle sync {0}{1:0.0}s",
+    "zh": "字幕同步 {0}{1:0.0} 秒"
+  },
+  {
+    "key": "Str.Main.Osd.Screenshot",
+    "en": "Screenshot · {0}",
+    "zh": "已截图 · {0}"
+  },
+  {
+    "key": "Str.Main.Status.ScreenshotSaved",
+    "en": "Screenshot saved · {0}",
+    "zh": "截图已保存 · {0}"
+  },
+  {
+    "key": "Str.Main.Osd.PlaylistAdded",
+    "en": "Added {0} item(s)",
+    "zh": "已加入 {0} 个"
+  },
+  {
+    "key": "Str.Main.Status.PlaylistAdded",
+    "en": "Added {0} to playlist · {1} total",
+    "zh": "已加入列表 {0} 个 · 共 {1} 个"
+  },
+  {
+    "key": "Str.Main.Status.NoMedia",
+    "en": "No playable video found",
+    "zh": "没有可播放的影片"
+  },
+  {
+    "key": "Str.Main.Osd.PlaylistEnd",
+    "en": "End of playlist",
+    "zh": "列表结束"
+  },
+  {
+    "key": "Str.Main.Status.PrefetchAfterEnd",
+    "en": "Finished · prefetching next {0} item(s)",
+    "zh": "播放结束 · 开始预生成后续 {0} 个"
+  },
+  {
+    "key": "Str.Main.Osd.PlaylistFirst",
+    "en": "Already at the first item",
+    "zh": "已经是第一个"
+  },
+  {
+    "key": "Str.Main.Osd.PlaylistLast",
+    "en": "Already at the last item",
+    "zh": "已经是最后一个"
+  },
+  {
+    "key": "Str.Main.Status.PlaylistCleared",
+    "en": "List cleared (current video kept)",
+    "zh": "已清空列表（保留当前影片）"
+  },
+  {
+    "key": "Str.Main.Osd.ShiftAppend",
+    "en": "Shift+drop to append to playlist",
+    "zh": "Shift+拖入可追加到列表"
+  },
+  {
+    "key": "Str.Main.Osd.FrontierLegend",
+    "en": "Gray = recognized source · Blue = translation",
+    "zh": "灰条=已识别原文 · 蓝条=已译译文"
+  },
+  {
+    "key": "Str.Main.Seek.SourceOnly",
+    "en": "Source through {0}&#10;Translation not ready",
+    "zh": "原文已到 {0}&#10;译文尚未生成"
+  },
+  {
+    "key": "Str.Main.Seek.Both",
+    "en": "Source through {0}&#10;Translation through {1}",
+    "zh": "原文已到 {0}&#10;译文已到 {1}"
+  },
+  {
+    "key": "Str.Main.Seek.PastReadyHint",
+    "en": "Past the gray/blue bars, subtitles will catch up to here",
+    "zh": "拖到灰/蓝条之后，字幕会追当前位置"
+  },
+  {
+    "key": "Str.Main.Health.Ready",
+    "en": "Components ready",
+    "zh": "组件就绪"
+  },
+  {
+    "key": "Str.Main.Health.Warning",
+    "en": "Some components missing",
+    "zh": "部分组件未就绪"
+  },
+  {
+    "key": "Str.Main.Health.Missing",
+    "en": "Required components missing",
+    "zh": "缺少必要组件"
+  },
+  {
+    "key": "Str.Main.Health.Missing.Mpv",
+    "en": "mpv playback component missing",
+    "zh": "缺少 mpv 播放组件"
+  },
+  {
+    "key": "Str.Main.Mode.Zh.Pending.MtStarting",
+    "en": "Starting translation model · showing source · 1",
+    "zh": "翻译模型启动中 · 暂显原文 · 1"
+  },
+  {
+    "key": "Str.Main.Mode.Zh.Pending.Queue",
+    "en": "Translation queued · showing source · 1",
+    "zh": "译文排队中 · 暂显原文 · 1"
+  },
+  {
+    "key": "Str.Main.Mode.Zh.TranslateOff",
+    "en": "Translation off · showing source · 1",
+    "zh": "翻译已关 · 暂显原文 · 1"
+  },
+  {
+    "key": "Str.Main.Mode.Dual.Pending.MtStarting",
+    "en": "Starting translation model · showing source · 3",
+    "zh": "翻译模型启动中 · 暂显原文 · 3"
+  },
+  {
+    "key": "Str.Main.Mode.Dual.Pending.Queue",
+    "en": "Translation queued · showing source · 3",
+    "zh": "译文排队中 · 暂显原文 · 3"
+  },
+  {
+    "key": "Str.Main.Mode.Dual.TranslateOff",
+    "en": "Translation off · showing source · 3",
+    "zh": "翻译已关 · 暂显原文 · 3"
+  },
+  {
+    "key": "Str.Main.Transport.SeekBack",
+    "en": "Seek back {0}s · ←",
+    "zh": "快退 {0} 秒 · ←"
+  },
+  {
+    "key": "Str.Main.Transport.SeekFwd",
+    "en": "Seek forward {0}s · →",
+    "zh": "快进 {0} 秒 · →"
+  },
+  {
+    "key": "Str.Main.Transport.PlayPause",
+    "en": "Play/Pause · Space",
+    "zh": "播放/暂停 · Space"
+  },
+  {
+    "key": "Str.Main.Transport.Speed",
+    "en": "Cycle speed · [  reset · ]",
+    "zh": "循环倍速 · [  重置 · ]"
+  },
+  {
+    "key": "Str.Main.Preset.Tip",
+    "en": "Source and translation languages; Auto uses filename or short audio sense",
+    "zh": "片源语言与译文语言；自动时按文件名或音频感知片源语"
+  },
+  {
+    "key": "Str.Main.Preset.Tip.Matched",
+    "en": "Matched by filename · {0}",
+    "zh": "文件名匹配 · {0}"
+  },
+  {
+    "key": "Str.Main.Preset.Tip.Sensed",
+    "en": "Heard · {0} (saved; change anytime)",
+    "zh": "音频感知 · {0}（已记住，可改）"
+  },
+  {
+    "key": "Str.Main.Preset.Tip.NeedsInstall",
+    "en": "Switching will prompt to install dependencies (size/time in dialog)",
+    "zh": "切换后将提示安装依赖（大小与耗时见弹窗）"
+  },
+  {
+    "key": "Str.Main.SourceLang.Confirm.Title",
+    "en": "Re-extract the whole file?",
+    "zh": "重新识别整片？"
+  },
+  {
+    "key": "Str.Main.Preset.Disabled.Local",
+    "en": "Local subtitles · source/target language unavailable",
+    "zh": "本地字幕模式 · 不可切换片源/译文语"
+  },
+  {
+    "key": "Str.Main.Preset.Disabled.External",
+    "en": "External subtitles · source/target language unavailable",
+    "zh": "成片外挂字幕 · 不可切换片源/译文语"
+  },
+  {
+    "key": "Str.Main.Preset.Disabled.Stream",
+    "en": "Stream playback · source/target language unavailable",
+    "zh": "流媒体播放 · 不可切换片源/译文语"
+  },
+  {
+    "key": "Str.Main.TranslateTarget.Confirm.Title",
+    "en": "Change translation language?",
+    "zh": "切换译文语言？"
+  },
+  {
+    "key": "Str.Main.Status.Mode.Switched",
+    "en": "Switched to {0}",
+    "zh": "已切{0}"
+  },
+  {
+    "key": "Str.Main.Status.Mode.Pending",
+    "en": "{0} · showing source until translation is ready",
+    "zh": "已切{0} · 暂显原文（译文仍在生成）"
+  },
+  {
+    "key": "Str.Main.Status.Mode.Waiting",
+    "en": "{0} selected · subtitles appear as they generate",
+    "zh": "已切{0} · 字幕生成中，出现后将按此显示"
+  },
+  {
+    "key": "Str.Main.Status.Mode.WaitingPause",
+    "en": "{0} · paused until subtitles are ready",
+    "zh": "已切{0} · 字幕未就绪，已暂停等待"
+  },
+  {
+    "key": "Str.Main.Status.PresetRestart",
+    "en": "Re-extracting source with the new source language…",
+    "zh": "正在按新片源语言重新提取原文…"
+  },
+  {
+    "key": "Str.Main.Status.LangSwitch.WaitingPause",
+    "en": "Language changed · paused until subtitles reach the playhead",
+    "zh": "语言已切换 · 字幕未覆盖当前位置，已暂停等待"
+  },
+  {
+    "key": "Str.Main.Status.WaitZhUntil",
+    "en": "Waiting for translation to {0}… playback paused",
+    "zh": "等待译文至 {0}… 影片已暂停"
+  },
+  {
+    "key": "Str.Main.Osd.WaitZhUntil",
+    "en": "Waiting for translation to {0}",
+    "zh": "等待译文至 {0}"
+  },
+  {
+    "key": "Str.Main.Osd.WaitZhSkipped",
+    "en": "Skipped wait · playing",
+    "zh": "已跳过等待，开始播放"
+  },
+  {
+    "key": "Str.Main.Osd.FirstSourceCue",
+    "en": "Source subtitles appeared · 1 translation / 2 source / 3 dual",
+    "zh": "原文字幕已出现 · 1译文 / 2原文 / 3双语"
+  },
+  {
+    "key": "Str.Main.Osd.FirstZhCue",
+    "en": "Translation caught up · try bilingual",
+    "zh": "译文已跟上 · 可切双语对照"
+  },
+  {
+    "key": "Str.Main.Osd.SeekGenerating",
+    "en": "Generating subtitles for this position",
+    "zh": "正在生成当前位置的字幕"
+  },
+  {
+    "key": "Str.Main.Osd.FallbackSource",
+    "en": "Switched to source · translation unavailable",
+    "zh": "已改用原文 · 翻译暂不可用"
+  },
+  {
+    "key": "Str.Main.Osd.FallbackSourcePlay",
+    "en": "Translation not ready · playing with source",
+    "zh": "翻译未就绪 · 已开始播放原文"
+  },
+  {
+    "key": "Str.Main.Osd.Mode.Waiting.Fullscreen",
+    "en": "{0} · generating · 1/2/3",
+    "zh": "{0} · 生成中 · 1/2/3"
+  },
+  {
+    "key": "Str.Main.Osd.Mode.Pending",
+    "en": "{0} (source for now)",
+    "zh": "{0}（暂显原文）"
+  },
+  {
+    "key": "Str.Main.Osd.Mode.Waiting",
+    "en": "{0} · generating…",
+    "zh": "{0} · 字幕生成中"
+  },
+  {
+    "key": "Str.Main.Osd.PresetRestart",
+    "en": "Will re-extract source with the new source language",
+    "zh": "将按新片源语言重新提取原文"
+  },
+  {
+    "key": "Str.Main.Osd.LangSwitch.WaitingPause",
+    "en": "Language changed · waiting for subtitles at playhead",
+    "zh": "语言已切换 · 等待字幕覆盖当前位置"
+  },
+  {
+    "key": "Str.Main.Osd.SubDelayHint",
+    "en": "Z / X nudge subtitles ±0.5s",
+    "zh": "Z / X 可微调字幕 ±0.5 秒"
+  },
+  {
+    "key": "Str.Main.Status.Build.FirstCueEta",
+    "en": "Generating · {0} · first cue in about {1}s",
+    "zh": "生成中 · {0} · 约 {1} 秒出现第一句"
+  },
+  {
+    "key": "Str.Main.Status.Build.PreviewJa",
+    "en": "Generating · {0} · Chinese source",
+    "zh": "生成中 · {0} · 中文片源"
+  },
+  {
+    "key": "Str.Main.Status.Build.MtNotReady",
+    "en": "Showing source · translation not ready · {0}",
+    "zh": "暂显原文 · 翻译模型未就绪 · {0}"
+  },
+  {
+    "key": "Str.Main.Status.Build.Generating",
+    "en": "Recognizing · {0} · showing source (lags behind) · gray/blue bars",
+    "zh": "识别中 · {0} · 暂显原文（会落后画面）· 灰条原文 · 蓝条译文"
+  },
+  {
+    "key": "Str.Main.Status.Build.SourceThenMt",
+    "en": "Recognizing · {0} · source through {1} · translation filling in",
+    "zh": "识别中 · {0} · 原文已到 {1} · 译文补齐中"
+  },
+  {
+    "key": "Str.Main.Status.Build.MtCatchingUp",
+    "en": "Translating · {0} · translation through {1} · source through {2}",
+    "zh": "翻译中 · {0} · 译文到 {1} · 原文到 {2}"
+  },
+  {
+    "key": "Str.Main.Status.Build.PreviewMt",
+    "en": "Generating · {0} · translated {1}/{2}",
+    "zh": "生成中 · {0} · 译文 {1}/{2}"
+  },
+  {
+    "key": "Str.Main.Status.Build.StartingMt",
+    "en": "Generating subtitles (lags behind) · starting translation model",
+    "zh": "字幕生成中（会落后画面）· 正在启动翻译模型"
+  },
+  {
+    "key": "Str.Main.Status.Build.SourceOnly",
+    "en": "Recognizing · {0} · source only",
+    "zh": "识别中 · {0} · 仅原文"
+  },
+  {
+    "key": "Str.Main.Status.Build.SourceOnlyFrontier",
+    "en": "Recognizing · {0} · source only · through {1}",
+    "zh": "识别中 · {0} · 仅原文 · 已到 {1}"
+  },
+  {
+    "key": "Str.Main.Status.Build.TranslateOff",
+    "en": "Generating · {0} · translation off · showing source",
+    "zh": "生成中 · {0} · 翻译已关 · 暂显原文"
+  },
+  {
+    "key": "Str.Main.Status.PreparingMt",
+    "en": "Preparing local translation model…",
+    "zh": "正在准备本机翻译模型…"
+  },
+  {
+    "key": "Str.Main.Status.StartingMt.GpuBusy",
+    "en": "Starting translation model (ASR holds GPU — may be slow)…",
+    "zh": "正在启动翻译模型（识别占用 GPU，可能较慢）…"
+  },
+  {
+    "key": "Str.Main.Status.StartingAsrMt",
+    "en": "Extracting source · then translation…",
+    "zh": "正在提取原文 · 随后准备翻译…"
+  },
+  {
+    "key": "Str.Main.Status.SensingSourceLang",
+    "en": "Sensing source language…",
+    "zh": "正在感知片源语言…"
+  },
+  {
+    "key": "Str.Main.Status.AsrJobCreated",
+    "en": "Job created · {0}",
+    "zh": "任务已创建 · {0}"
+  },
+  {
+    "key": "Str.Main.Status.AsrPrefetchJobCreated",
+    "en": "Prefetch job created · {0}",
+    "zh": "预生成任务已创建 · {0}"
+  },
+  {
+    "key": "Str.Main.Status.MtFrontier",
+    "en": "MT · source {0} · translated {1} · {2}/{3}",
+    "zh": "翻译 · 原文 {0} · 译文 {1} · {2}/{3}"
+  },
+  {
+    "key": "Str.Main.Status.PrefetchApplied",
+    "en": " · using prefetched list item",
+    "zh": " · 已用列表预生成"
+  },
+  {
+    "key": "Str.Main.Close.WhileDownloading.Title",
+    "en": "Model download in progress",
+    "zh": "正在下载模型"
+  },
+  {
+    "key": "Str.Errors.NoMedia",
+    "en": "No video opened",
+    "zh": "尚未打开影片"
+  },
+  {
+    "key": "Str.Errors.OpenFolder",
+    "en": "Cannot open folder: {0}",
+    "zh": "无法打开文件夹：{0}"
+  },
+  {
+    "key": "Str.Settings.FirstRun.Header",
+    "en": "Recommended first setup",
+    "zh": "推荐首次配置"
+  },
+  {
+    "key": "Str.Settings.FirstRun.UiLang",
+    "en": "UI language chosen",
+    "zh": "界面语言已选"
+  },
+  {
+    "key": "Str.Settings.FirstRun.Translate",
+    "en": "Translation on",
+    "zh": "翻译已开"
+  },
+  {
+    "key": "Str.Settings.FirstRun.Engine",
+    "en": "Engine / mpv ready",
+    "zh": "引擎 / mpv 就绪"
+  },
+  {
+    "key": "Str.Settings.WaitZh.HintLong",
+    "en": "For viewers who prefer not to start with source only; long files may wait longer. Use 「Play now」 or Space during wait. English shows usually play immediately without waiting for Chinese.",
+    "zh": "适合不想先看原文的用户；长片可能多等几分钟。等待中可按「不等了，先播」或空格立即开始。欧美片（英文识别）通常可直接播放，不必等待中文译文。"
+  },
+  {
+    "key": "Str.Settings.Subtitle.PreviewLabel",
+    "en": "Display sample",
+    "zh": "显示效果"
+  },
+  {
+    "key": "Str.Settings.Subtitle.PreviewHint",
+    "en": "Approximate look while adjusting size, outline, and margin (mpv renders the real output).",
+    "zh": "调整字号、描边与边距时的示意（实际以 mpv 渲染为准）。"
+  },
+  {
+    "key": "Str.Settings.Translate",
+    "en": "Translation: use local model when available; otherwise source first",
+    "zh": "翻译：自动使用本机翻译模型；没有则先显示原文"
+  },
+  {
+    "key": "Str.AsrQuality.Better",
+    "en": "Quality first",
+    "zh": "品质优先"
+  },
+  {
+    "key": "Str.TranslateModel.TranslateGemma",
+    "en": "TranslateGemma 4B",
+    "zh": "TranslateGemma 4B"
+  },
+  {
+    "key": "Str.TranslateModel.Murasaki",
+    "en": "Murasaki 4B (JA→ZH)",
+    "zh": "Murasaki 4B（日译中）"
+  },
+  {
+    "key": "Str.TranslateModel.Murasaki.Hint",
+    "en": "ACGN JA→Chinese (~2.5 GB); JA→ZH/ZH-Hant only; CoT off for live subtitles.",
+    "zh": "ACGN 日译中增强，约 2.5 GB；仅日→中/繁，默认关思维链以保实时字幕。"
+  },
+  {
+    "key": "Str.Main.Osd.MtRouteUnsupported",
+    "en": "Current MT model does not support this language pair · showing source (switch back to TranslateGemma)",
+    "zh": "当前翻译模型不支持此语向 · 已显示原文（可改回 TranslateGemma）"
+  },
+  {
+    "key": "Str.Main.Status.Build.MtRouteUnsupported",
+    "en": "Generating · {0} · model unsupported for this pair · source only",
+    "zh": "生成中 · {0} · 模型不支持此语向 · 仅原文"
+  },
+  {
+    "key": "Str.Settings.TextSanitize",
+    "en": "Light JA fix-ups and post-MT cleanup (recommended)",
+    "zh": "改善日语错词与译后杂质（推荐开）"
+  },
+  {
+    "key": "Str.Settings.TextSanitize.Hint",
+    "en": "Player-side light cleanup; production pipeline stays in Transub.",
+    "zh": "播放器侧轻量清洗；成片级清洗请用 Transub。"
+  },
+  {
+    "key": "Str.Settings.WaitFirstZh",
+    "en": "Wait longer: don't play until translation reaches target duration",
+    "zh": "等待更长时间：译文覆盖到指定时长后再播放"
+  },
+  {
+    "key": "Str.Settings.PlayImmediatelyOnOpen",
+    "en": "Play immediately on open (don't wait for translation)",
+    "zh": "打开后立即播放（不等译文）"
+  },
+  {
+    "key": "Str.Settings.PlayImmediatelyOnOpen.Hint",
+    "en": "On by default: play immediately; Translation/Bilingual shows source while translation catches up near the playhead. Uncheck to pause until the first translated batch.",
+    "zh": "默认开启：立即播放，译文/双语模式下暂显原文，译文在播放头附近补齐。取消勾选则会先暂停等首批译文。"
+  },
+  {
+    "key": "Str.Settings.AutoRestartAsrWhenLagging",
+    "en": "Auto re-recognize from playhead when far behind",
+    "zh": "字幕落后较多时自动从当前位置识别"
+  },
+  {
+    "key": "Str.Settings.AutoRestartAsrWhenLagging.Hint",
+    "en": "After seeking into ungenerated territory and staying a few seconds, restart recognition from the playhead instead of waiting for a linear catch-up.",
+    "zh": "快进到尚未生成的位置并停留数秒后，自动从播放头重新识别，而不用干等到线性追赶。"
+  },
+  {
+    "key": "Str.Settings.WaitZhMinutes",
+    "en": "Translation must reach (minutes)",
+    "zh": "译文至少覆盖到（分钟）"
+  },
+  {
+    "key": "Str.Settings.FullscreenQuietOsd",
+    "en": "Fewer lag prompts in fullscreen",
+    "zh": "全屏时减少字幕追赶提示（少打扰）"
+  },
+  {
+    "key": "Str.Settings.RememberBounds",
+    "en": "Remember window size and position",
+    "zh": "记住窗口大小和位置"
+  },
+  {
+    "key": "Str.Settings.LockAspect",
+    "en": "Lock aspect ratio when resizing",
+    "zh": "锁定长宽比调整窗口"
+  },
+  {
+    "key": "Str.Settings.LockAspect.Hint",
+    "en": "Keep picture aspect while dragging window edges. Uses the video aspect when available; ignored in fullscreen or maximized.",
+    "zh": "拖拽边角缩放时保持画面比例；有影片时按片源比例，全屏/最大化时不生效。"
+  },
+  {
+    "key": "Str.Settings.AddSameFolderToPlaylist",
+    "en": "Add other media in the same folder when opening one file",
+    "zh": "打开单个文件时，同文件夹其它音视频加入列表"
+  },
+  {
+    "key": "Str.Settings.AddSameFolderToPlaylist.Hint",
+    "en": "Applies when you open or pick a single file only; multi-select, Shift+append, and playlist files are unchanged. Sorted by file name; current file first.",
+    "zh": "仅在选择/打开一个文件时生效；多选、Shift 追加或播放列表文件不受影响。按文件名排序，当前文件在首位。"
+  },
+  {
+    "key": "Str.Settings.HideChrome",
+    "en": "Auto-hide controls in fullscreen (move mouse to bottom edge)",
+    "zh": "全屏时自动隐藏控制栏（鼠标移到画面底部显示）"
+  },
+  {
+    "key": "Str.Settings.RememberRecent",
+    "en": "Remember recent files",
+    "zh": "记录最近打开的文件"
+  },
+  {
+    "key": "Str.Settings.HideDelay",
+    "en": "Fullscreen hide delay (seconds)",
+    "zh": "全屏隐藏延迟（秒）"
+  },
+  {
+    "key": "Str.Settings.ScreenshotDir",
+    "en": "Screenshot folder (empty = default)",
+    "zh": "截图保存目录（留空使用默认）"
+  },
+  {
+    "key": "Str.Settings.Browse.ScreenshotDir",
+    "en": "Choose screenshot folder",
+    "zh": "选择截图保存目录"
+  },
+  {
+    "key": "Str.Settings.AutoPlay",
+    "en": "Auto-play after opening",
+    "zh": "打开影片后自动播放"
+  },
+  {
+    "key": "Str.Settings.AutoPlayNext",
+    "en": "Auto-play next playlist item",
+    "zh": "播完后自动播放列表中的下一个"
+  },
+  {
+    "key": "Str.Settings.PrefetchPlaylist",
+    "en": "Prefetch subtitles for upcoming playlist items",
+    "zh": "当前播完后，预生成播放列表后续条目的字幕"
+  },
+  {
+    "key": "Str.Settings.RememberPos",
+    "en": "Remember playback position (ask to jump on next open)",
+    "zh": "记住播放进度（下次打开提示是否跳转）"
+  },
+  {
+    "key": "Str.Settings.SeekStep",
+    "en": "Seek step (← →)",
+    "zh": "快进 / 快退步长（← →）"
+  },
+  {
+    "key": "Str.Settings.SeekFine",
+    "en": "Fine step (Shift + ← →)",
+    "zh": "精细步长（Shift + ← →）"
+  },
+  {
+    "key": "Str.Settings.SeekLarge",
+    "en": "Large step (Ctrl + ← →)",
+    "zh": "大步长（Ctrl + ← →）"
+  },
+  {
+    "key": "Str.Settings.VideoFit",
+    "en": "Video scaling",
+    "zh": "画面缩放"
+  },
+  {
+    "key": "Str.Settings.SubFont",
+    "en": "Font (editable)",
+    "zh": "字体（可输入）"
+  },
+  {
+    "key": "Str.Settings.SubDelay",
+    "en": "Subtitle delay (seconds)",
+    "zh": "字幕同步（秒）"
+  },
+  {
+    "key": "Str.Settings.SubDelayHint",
+    "en": "Positive = later. Nudge during playback with Z / X ±0.5s.",
+    "zh": "正数 = 字幕延后显示。对白与字幕不同步时可微调；播放中也可用 Z / X ±0.5 秒。"
+  },
+  {
+    "key": "Str.Settings.Glossary",
+    "en": "Glossary path (empty = data/glossary.json or local Transub)",
+    "zh": "术语表路径（留空自动：data/glossary.json 或本机 Transub）"
+  },
+  {
+    "key": "Str.Settings.SubMargin",
+    "en": "Bottom margin",
+    "zh": "底部边距"
+  },
+  {
+    "key": "Str.Settings.Advanced.Hint",
+    "en": "Recognition always uses the bundled lite engine (whisper turbo, on-demand). The Transub install folder below is only for production handoff and reusing translation models / glossaries / lexicons.",
+    "zh": "识别固定使用随包精简引擎（whisper turbo，可按需下载）。下方 Transub 安装目录仅用于成片交接与复用翻译模型 / 术语表 / 词库。"
+  },
+  {
+    "key": "Str.Settings.Advanced.UpdateSource",
+    "en": "App update source",
+    "zh": "软件更新源"
+  },
+  {
+    "key": "Str.Settings.Advanced.TranslateUrl",
+    "en": "Translation URL",
+    "zh": "翻译模型地址"
+  },
+  {
+    "key": "Str.Settings.Advanced.TransubDir",
+    "en": "Transub install folder (empty = auto)",
+    "zh": "Transub 安装目录（留空则自动查找）"
+  },
+  {
+    "key": "Str.Settings.Advanced.TransubDirHint",
+    "en": "Pick the folder containing Transub.exe; used for handoff and asset reuse — not as the recognition engine.",
+    "zh": "选择含 Transub.exe 的安装文件夹；用于成片交接与资源复用，不是识别引擎来源。"
+  },
+  {
+    "key": "Str.Settings.Advanced.TransubDirAccepted",
+    "en": "Recorded Transub install folder: {0}",
+    "zh": "已记录 Transub 安装目录：{0}"
+  },
+  {
+    "key": "Str.Settings.Advanced.TransubDirInvalid",
+    "en": "Not a Transub install folder. Choose a folder with Transub.exe (or shared / advanced-llm).",
+    "zh": "无法识别为 Transub 安装目录。请选择含 Transub.exe（或 shared / advanced-llm）的文件夹。"
+  },
+  {
+    "key": "Str.Settings.TransubReuse.None",
+    "en": "No local Transub found; Player can install lexicons and translation models on demand.",
+    "zh": "未检测到本机 Transub；词库与翻译模型可按需安装到 Player。"
+  },
+  {
+    "key": "Str.Settings.TransubReuse.FoundIdle",
+    "en": "Found Transub ({0}); not currently reusing its assets.",
+    "zh": "已找到 Transub（{0}），暂未复用其资源。"
+  },
+  {
+    "key": "Str.Settings.TransubReuse.Active",
+    "en": "Reusing Transub: {0}",
+    "zh": "正在复用 Transub：{0}"
+  },
+  {
+    "key": "Str.Settings.TransubReuse.Lexicon",
+    "en": "preview lexicon",
+    "zh": "预览词库"
+  },
+  {
+    "key": "Str.Settings.EngineCaps.Line",
+    "en": "Engine tier: {0}",
+    "zh": "引擎档位：{0}"
+  },
+  {
+    "key": "Str.Settings.EngineCaps.VadOn",
+    "en": "Silero VAD available",
+    "zh": "Silero VAD 可用"
+  },
+  {
+    "key": "Str.Settings.EngineCaps.VadOffLite",
+    "en": "Silero VAD off (embedded ASR)",
+    "zh": "Silero VAD 关闭（内嵌识别）"
+  },
+  {
+    "key": "Str.Settings.EngineCaps.GpuReady",
+    "en": "GPU ASR ready",
+    "zh": "GPU 识别可用"
+  },
+  {
+    "key": "Str.Settings.EngineCaps.GpuCpu",
+    "en": "Running on CPU ASR",
+    "zh": "当前为 CPU 识别"
+  },
+  {
+    "key": "Str.Settings.Advanced.ModelsDir",
+    "en": "ASR models folder (empty = Player data/models)",
+    "zh": "识别模型目录（留空则用 Player 的 data/models）"
+  },
+  {
+    "key": "Str.Settings.Paths.Section",
+    "en": "Model &amp; runtime folders",
+    "zh": "模型与运行库目录"
+  },
+  {
+    "key": "Str.Settings.Paths.Hint",
+    "en": "Files are large (ASR ~1 GB, translation ~2.5 GB). Prefer a non-system drive. Leave empty for Player defaults; existing usable files in the folder are not reinstalled.",
+    "zh": "文件较大（识别约 1 GB，翻译约 2.5 GB），建议放到非系统盘。留空使用 Player 默认目录；目录内已有可用文件时不会重复安装。"
+  },
+  {
+    "key": "Str.Settings.Paths.ModelsDir",
+    "en": "ASR models folder (empty = data/models)",
+    "zh": "识别模型目录（留空 = data/models）"
+  },
+  {
+    "key": "Str.Settings.Paths.RuntimeDir",
+    "en": "Translation runtime folder (empty = data/advanced-llm)",
+    "zh": "翻译运行库目录（留空 = data/advanced-llm）"
+  },
+  {
+    "key": "Str.Settings.Paths.BrowseModels",
+    "en": "Choose ASR models folder",
+    "zh": "选择识别模型目录"
+  },
+  {
+    "key": "Str.Settings.Paths.BrowseRuntime",
+    "en": "Choose translation runtime folder",
+    "zh": "选择翻译运行库目录"
+  },
+  {
+    "key": "Str.Settings.Advanced.OnDemand",
+    "en": "On-demand packs (not in default install)",
+    "zh": "按需包（不进安装包）"
+  },
+  {
+    "key": "Str.Settings.Advanced.MtModels",
+    "en": "Local translation models",
+    "zh": "本机翻译模型"
+  },
+  {
+    "key": "Str.Settings.Presets.EnMtHint",
+    "en": "English series/film: EN→ZH uses TranslateGemma 4B (~2.5 GB), same model as other directions.",
+    "zh": "英译中/其它语向共用 TranslateGemma 4B（约 2.5 GB）。"
+  },
+  {
+    "key": "Str.Settings.Presets.EnOutHint",
+    "en": "EN translation (JA/KO/ZH…): uses the same TranslateGemma 4B model (~2.5 GB).",
+    "zh": "译英（日/韩/华语等）：使用同一 TranslateGemma 4B 模型（约 2.5 GB）。"
+  },
+  {
+    "key": "Str.Settings.Advanced.PackHint",
+    "en": "Missing ASR/translation models prompt install. GPU and translation packs need not ship in the default install.",
+    "zh": "缺识别/翻译模型时会提示安装。GPU 与翻译大包可不进默认安装。"
+  },
+  {
+    "key": "Str.Main.SubProgressLegend.En",
+    "en": "Gray = English · Blue = Chinese",
+    "zh": "灰条英文 · 蓝条中文"
+  },
+  {
+    "key": "Str.Main.Mode.Src.Tip.En",
+    "en": "English ASR · 2",
+    "zh": "英文识别 · 2"
+  },
+  {
+    "key": "Str.Main.Mode.Dual.Tip.En",
+    "en": "Chinese + English · 3",
+    "zh": "中文+英文 · 3"
+  },
+  {
+    "key": "Str.Main.Mode.Dual.Tip.EnTarget",
+    "en": "English + source · 3",
+    "zh": "英语+原文 · 3"
+  },
+  {
+    "key": "Str.Main.Mode.Translation.Tip",
+    "en": "{0} translation · 1",
+    "zh": "{0}翻译 · 1"
+  },
+  {
+    "key": "Str.Main.Mode.Dual.Translation.Tip",
+    "en": "{0} + source · 3",
+    "zh": "{0}+原文 · 3"
+  },
+  {
+    "key": "Str.Main.SubProgressLegend.ToEn",
+    "en": "Gray = source · Blue = English",
+    "zh": "灰条原文 · 蓝条英文"
+  },
+  {
+    "key": "Str.Main.Status.Retranslating",
+    "en": "Re-translating with the new target language…",
+    "zh": "正在按新译文语言重新翻译…"
+  },
+  {
+    "key": "Str.Main.Status.RetranslatingProgress",
+    "en": "Re-translating · {0} · {1}/{2} translated · source to {3}",
+    "zh": "重译中 · {0} · 译文 {1}/{2} · 原文至 {3}"
+  },
+  {
+    "key": "Str.Main.Osd.RetranslateContinueSource",
+    "en": "Re-translating · showing source while playback continues",
+    "zh": "正在重新翻译 · 暂显原文继续播放"
+  },
+  {
+    "key": "Str.Main.Status.AsrBackendRestart",
+    "en": "ASR backend changed · re-extracting source…",
+    "zh": "识别后端已切换 · 正在重新提取原文…"
+  },
+  {
+    "key": "Str.Main.Osd.AsrBackendRestart",
+    "en": "ASR backend changed · re-extracting…",
+    "zh": "识别后端已切换 · 正在重新识别…"
+  },
+  {
+    "key": "Str.Main.Osd.AsrBackendSaved",
+    "en": "ASR backend saved · reopen this file to apply",
+    "zh": "识别后端已保存 · 重开本片后生效"
+  },
+  {
+    "key": "Str.Main.Osd.AdvancedLlmPathSaved",
+    "en": "Runtime folder changed · applies on next translation",
+    "zh": "运行库目录已更改 · 下次翻译时生效"
+  },
+  {
+    "key": "Str.Main.Status.AsrModelRestart",
+    "en": "Re-extracting source with the new ASR model…",
+    "zh": "正在按新识别模型重新提取原文…"
+  },
+  {
+    "key": "Str.Main.Osd.AsrModelRestart",
+    "en": "Will re-extract source with the new ASR model",
+    "zh": "将按新识别模型重新提取原文"
+  },
+  {
+    "key": "Str.Main.Status.TranslateModelRetranslating",
+    "en": "Re-translating with the new translation model…",
+    "zh": "正在按新翻译模型重新翻译…"
+  },
+  {
+    "key": "Str.Main.Osd.PresetRetranslating",
+    "en": "Translation target changed · re-translating…",
+    "zh": "译文语言已切换 · 正在重新翻译…"
+  },
+  {
+    "key": "Str.Main.Osd.PresetMtOff",
+    "en": "Source matches target · no translation needed",
+    "zh": "片源与译文相同 · 无需翻译"
+  },
+  {
+    "key": "Str.Main.Deps.InstallStarting",
+    "en": "Starting install…",
+    "zh": "正在开始安装…"
+  }
+]

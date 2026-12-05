@@ -91,8 +91,9 @@ public sealed class OpenAiNumberedMtClient : IAsyncDisposable
         var body = new
         {
             model = _model,
-            temperature = 0.3,
-            top_p = 0.6,
+            // Lower temp than 0.3 — subtitle batches invent names / essay tails less often.
+            temperature = 0.15,
+            top_p = 0.55,
             max_tokens = Math.Clamp(lines.Count * 96, 256, 2048),
             messages = new object[]
             {

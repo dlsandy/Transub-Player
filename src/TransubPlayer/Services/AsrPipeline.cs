@@ -604,9 +604,24 @@ internal sealed class AsrPipeline : IDisposable
                         {
                             var text = (seg.Text ?? "").Trim();
                             if (string.IsNullOrWhiteSpace(text)) continue;
-                            var cueStart = start + seg.Start.TotalSeconds;
+                            if (ShouldDropLowConfidenceSegment(seg))
+                                continue;
+                            if (AsrHallucinationCleanup.IsEndCardHallucination(text))
+                                continue;
+
+                            var segStart = seg.Start.TotalSeconds;
+                            var segEnd = seg.End.TotalSeconds;
+                            List<TransubPlayer.Core.Timing.WordStamp>? words = null;
+                            if (TryTokenBounds(seg, start, out var tokStart, out var tokEnd, out words))
+                            {
+                                // Tighten segment bounds from token stamps (still within the segment).
+                                segStart = Math.Clamp(tokStart - start, seg.Start.TotalSeconds, seg.End.TotalSeconds);
+                                segEnd = Math.Clamp(tokEnd - start, segStart + 0.05, seg.End.TotalSeconds);
+                            }
+
+                            var cueStart = start + segStart;
                             if (cueStart < overlapFloor - 0.05) continue;
-                            var cueEnd = start + seg.End.TotalSeconds;
+                            var cueEnd = start + segEnd;
                             if (cueEnd <= cueStart + 0.04) cueEnd = cueStart + 0.2;
                             cues.Add(new Cue
                             {
@@ -614,6 +629,7 @@ internal sealed class AsrPipeline : IDisposable
                                 Start = cueStart,
                                 End = cueEnd,
                                 Text = text,
+                                Words = words,
                             });
 
                             var now = DateTime.UtcNow;
@@ -803,10 +819,97 @@ internal sealed class AsrPipeline : IDisposable
         // Soft / music / silence often triggers stuck phrases; no-context is the standard fix.
         builder = builder.WithNoContext();
 
+        // Probabilities + token stamps: drop soft-silence hallucinations and tighten long sparse cues.
+        builder = builder.WithProbabilities();
+        builder = builder.WithTokenTimestamps();
+
         // Cap CPU workers — unset defaults to every logical core and starves the UI/player.
         var useGpu = _factoryGpu && AsrRuntime.IsGpuLibraryLoaded();
         builder = builder.WithThreads(AsrRuntime.ResolveThreadCount(useGpu));
         return builder.Build();
+    }
+
+    /// <summary>
+    /// Soft / silent windows often emit end-cards and looped moans with high no-speech prob.
+    /// </summary>
+    private static bool ShouldDropLowConfidenceSegment(SegmentData seg)
+    {
+        var noSpeech = seg.NoSpeechProbability;
+        if (float.IsNaN(noSpeech)) return false;
+        if (noSpeech >= 0.85f) return true;
+        var p = seg.Probability;
+        if (!float.IsNaN(p) && p > 0f && noSpeech >= 0.72f && p < 0.45f)
+            return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Map Whisper token centiseconds to media-clock word stamps and a tightened [start,end].
+    /// </summary>
+    private static bool TryTokenBounds(
+        SegmentData seg,
+        double windowStartSec,
+        out double mediaStartSec,
+        out double mediaEndSec,
+        out List<TransubPlayer.Core.Timing.WordStamp>? words)
+    {
+        mediaStartSec = windowStartSec + seg.Start.TotalSeconds;
+        mediaEndSec = windowStartSec + seg.End.TotalSeconds;
+        words = null;
+        var tokens = seg.Tokens;
+        if (tokens is null || tokens.Length == 0) return false;
+
+        double? t0 = null;
+        double? t1 = null;
+        List<TransubPlayer.Core.Timing.WordStamp>? list = null;
+        foreach (var tok in tokens)
+        {
+            var text = tok.Text ?? "";
+            if (IsSkippableWhisperToken(text)) continue;
+            // whisper.cpp token times are centiseconds (same as segment t0/t1 before TimeSpan).
+            var s = tok.Start * 0.01;
+            var e = tok.End * 0.01;
+            if (!(e > s) || e <= 0) continue;
+            // Keep within the segment island.
+            var segLo = seg.Start.TotalSeconds;
+            var segHi = Math.Max(segLo + 0.05, seg.End.TotalSeconds);
+            s = Math.Clamp(s, segLo, segHi);
+            e = Math.Clamp(e, s + 0.01, segHi);
+            t0 ??= s;
+            t1 = e;
+            list ??= new List<TransubPlayer.Core.Timing.WordStamp>(Math.Min(tokens.Length, 48));
+            if (list.Count < 48)
+                list.Add(new TransubPlayer.Core.Timing.WordStamp(windowStartSec + s, windowStartSec + e, text.Trim()));
+        }
+
+        if (t0 is null || t1 is null || list is null || list.Count == 0)
+            return false;
+
+        var segDur = Math.Max(0.05, seg.End.TotalSeconds - seg.Start.TotalSeconds);
+        if (TransubPlayer.Core.Timing.WordStampCollapse.LooksCollapsed(list, segDur, seg.Text))
+            return false;
+
+        var tightened = Math.Max(t0.Value + 0.05, t1.Value) - t0.Value;
+        // Only accept token bounds when they actually tighten a padded segment.
+        if (tightened < 0.18 || tightened > segDur - 0.12)
+            return false;
+
+        mediaStartSec = windowStartSec + t0.Value;
+        mediaEndSec = windowStartSec + Math.Max(t0.Value + 0.05, t1.Value);
+        words = list;
+        return mediaEndSec > mediaStartSec;
+    }
+
+    private static bool IsSkippableWhisperToken(string text)
+    {
+        var t = text.Trim();
+        if (t.Length == 0) return true;
+        if (t.StartsWith("<|", StringComparison.Ordinal)) return true;
+        if (t.StartsWith("[", StringComparison.Ordinal) && t.EndsWith("]", StringComparison.Ordinal))
+            return true;
+        // Timestamp-only / special markers.
+        if (t is "_" or "▁") return true;
+        return false;
     }
 
     private void ReleaseModel()

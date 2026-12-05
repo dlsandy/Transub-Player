@@ -205,7 +205,7 @@ internal static class PresetReadiness
                     PresetGapKind.LlamaRuntime,
                     "llama-server",
                     "翻译运行时 llama-server",
-                    "可自动下载 Vulkan 版（约 32 MB），或使用已安装的 Transub advanced-llm。",
+                    "可自动下载 Vulkan 版（约 32 MB），或「从 zip 导入」已下载的 win-vulkan-x64 包；亦可复用已安装的 Transub advanced-llm。",
                     "约 32 MB",
                     CanAutoInstall: true));
             }

@@ -452,7 +452,13 @@ Descárguelo en Configuración → Modelos, o se descargará al abrir un video.
     <sys:String x:Key="Str.Settings.ManualInstall.AsrCopyHint">Coloque ggml-large-v3-turbo.bin en la carpeta ASR o use Descargar para obtenerlo automáticamente.</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.GgufPath">Archivo del modelo de traducción: {0}</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.LlamaPath">Carpeta del runtime de traducción: {0}</sys:String>
-    <sys:String x:Key="Str.Settings.ManualInstall.LlamaHint">Use Instalar runtime de traducción aquí o extraiga llama-server.exe de una versión de llama.cpp.</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaHint">Prefiera Instalar runtime de traducción. Si ya descargó el zip: use Importar desde zip, o copie todos los archivos junto a llama-server.exe (incluidas las DLL) en la carpeta runtime de arriba, sin carpetas anidadas. llama-cpp.tag lo escribe esta app; las versiones oficiales no lo incluyen y no es necesario para la detección.</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.ImportLlamaZip">Importar runtime de traducción desde zip</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.PickLlamaZip">Elija un zip Vulkan de llama.cpp para Windows (p. ej. llama-b*-bin-win-vulkan-x64.zip)</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipMissing">El zip seleccionado no existe.</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipNoExe">No se encontró llama-server.exe en el archivo. Use el paquete win-vulkan-x64.</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipInstallFailed">No se pudo instalar el runtime de traducción.</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipImported">Runtime de traducción importado desde zip</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.AfterPlace">Después de colocar los archivos, cierre esta nota y vuelva a comprobar el estado en Configuración.</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.StillMissing">Aún falta: {0}</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.PickFolder">Elija una carpeta con un modelo ASR completo</sys:String>

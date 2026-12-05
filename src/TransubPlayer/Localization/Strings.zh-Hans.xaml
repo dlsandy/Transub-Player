@@ -457,7 +457,13 @@
     <sys:String x:Key="Str.Settings.ManualInstall.AsrCopyHint">将 ggml-large-v3-turbo.bin 放到识别模型目录，或使用「下载」自动拉取。</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.GgufPath">翻译模型文件：{0}</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.LlamaPath">翻译运行时目录：{0}</sys:String>
-    <sys:String x:Key="Str.Settings.ManualInstall.LlamaHint">可点「安装翻译运行时」自动下载，或从 llama.cpp 发行包解压 llama-server.exe。</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaHint">推荐点「安装翻译运行时」自动下载。若已手动下好 zip：用「从 zip 导入」，或把包内与 llama-server.exe 同目录的全部文件（含 DLL）平铺到上述 runtime 目录，不要多套一层文件夹。llama-cpp.tag 由本软件写入，官方发行包没有这个文件，不影响识别。</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.ImportLlamaZip">从 zip 导入翻译运行时</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.PickLlamaZip">选择 llama.cpp Windows Vulkan zip（如 llama-b*-bin-win-vulkan-x64.zip）</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipMissing">所选 zip 不存在。</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipNoExe">压缩包内未找到 llama-server.exe。请确认下载的是 win-vulkan-x64 包。</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipInstallFailed">翻译运行时安装失败。</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipImported">已从 zip 导入翻译运行时</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.AfterPlace">放好后请关闭此说明并重新检测；设置页会刷新状态。</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.StillMissing">仍缺少：{0}</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.PickFolder">选择已下载完整的识别模型文件夹</sys:String>

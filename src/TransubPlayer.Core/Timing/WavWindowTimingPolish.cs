@@ -21,7 +21,7 @@ public static class WavWindowTimingPolish
             return null;
         if (!WavPcm.TryReadFile(wavPath, out var pcm, out var sampleRate))
         {
-            log?.Invoke("timing polish: wav read failed");
+            log?.Invoke("timing polish: wav read failed · " + WavPcm.DescribeReadFailure(wavPath));
             return null;
         }
 

@@ -41,6 +41,38 @@ public static class AsrEdgeSnap
             MaxShiftSec = soft ? 2.800 : 1.400,
             SilenceThrFactor = soft ? 0.38 : 0.42,
         };
+
+        /// <summary>
+        /// Extremely sparse long cues (e.g. 30s for「おやすみなさい」) need a larger tighten
+        /// budget than the default 1.4–2.8s, otherwise PCM polish barely moves the edges.
+        /// </summary>
+        public static SnapClampOptions ForCue(TimingCue cue, bool soft, bool startOnly = false)
+        {
+            var baseline = ForProfile(soft);
+            return new SnapClampOptions
+            {
+                SoftProfile = baseline.SoftProfile,
+                HeadPadSec = baseline.HeadPadSec,
+                TailPadSec = baseline.TailPadSec,
+                MinDurSec = baseline.MinDurSec,
+                MinShiftSec = baseline.MinShiftSec,
+                MaxShiftSec = ResolveMaxShiftSec(cue, soft),
+                SilenceThrFactor = baseline.SilenceThrFactor,
+                StartOnly = startOnly,
+            };
+        }
+    }
+
+    public static double ResolveMaxShiftSec(TimingCue cue, bool soft)
+    {
+        var baseline = soft ? 2.800 : 1.400;
+        var dur = Math.Max(0, cue.End - cue.Start);
+        if (dur < 8.0) return baseline;
+        var cps = CueCps(cue);
+        if (cps > VeryLowCps) return baseline;
+        // Allow tightening most of the padded silence, but keep a hard ceiling.
+        var expanded = Math.Max(baseline, dur * 0.75);
+        return Math.Min(expanded, soft ? 16.0 : 12.0);
     }
 
     public static int TextCharLen(string? text)

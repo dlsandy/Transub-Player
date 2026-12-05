@@ -31,6 +31,7 @@ internal static class CueTimingPolishBridge
                 Start = c.Start,
                 End = c.End,
                 Text = c.Text ?? "",
+                Words = c.Words is null ? null : new List<WordStamp>(c.Words),
             });
         }
 

@@ -56,7 +56,6 @@ public static class CueTimingPolish
             out var splitCount);
 
         var beforeSnap = CloneAll(afterSplit);
-        var clamp = AsrEdgeSnap.SnapClampOptions.ForProfile(options.SoftProfile);
         var candidateIdx = AsrEdgeSnap.SelectCandidateIndexes(
             afterSplit, options.SoftProfile, options.MaxStartSnaps);
 
@@ -67,17 +66,7 @@ public static class CueTimingPolish
             double? prev = idx > 0 ? afterSplit[idx - 1].End : options.WindowStartSec;
             double? next = idx < afterSplit.Count - 1 ? afterSplit[idx + 1].Start : options.WindowEndSec;
             var startOnly = AsrEdgeSnap.IsPunctOrMoanHeavy(cue.Text);
-            var opts = new AsrEdgeSnap.SnapClampOptions
-            {
-                SoftProfile = clamp.SoftProfile,
-                HeadPadSec = clamp.HeadPadSec,
-                TailPadSec = clamp.TailPadSec,
-                MinDurSec = clamp.MinDurSec,
-                MinShiftSec = clamp.MinShiftSec,
-                MaxShiftSec = clamp.MaxShiftSec,
-                SilenceThrFactor = clamp.SilenceThrFactor,
-                StartOnly = startOnly,
-            };
+            var opts = AsrEdgeSnap.SnapClampOptions.ForCue(cue, options.SoftProfile, startOnly);
             snaps.Add(AsrEdgeSnap.ProposeTighten(
                 cue,
                 idx,

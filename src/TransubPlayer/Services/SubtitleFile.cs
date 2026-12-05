@@ -11,6 +11,8 @@ internal sealed class Cue
     public double End { get; set; }
     public string Text { get; set; } = "";
     public string? Zh { get; set; }
+    /// <summary>Optional Whisper token stamps (media-clock seconds) for timing polish.</summary>
+    public List<TransubPlayer.Core.Timing.WordStamp>? Words { get; set; }
 }
 
 internal static class SubtitleFile

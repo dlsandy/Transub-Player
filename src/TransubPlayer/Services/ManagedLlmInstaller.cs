@@ -130,12 +130,7 @@ internal static class ManagedLlmInstaller
     }
 
     public static void WriteLlamaRuntimeTag(string runtimeDir)
-    {
-        Directory.CreateDirectory(runtimeDir);
-        File.WriteAllText(
-            Path.Combine(runtimeDir, ManagedLlmCatalog.LlamaRuntimeTagFileName),
-            ManagedLlmCatalog.LlamaCppTag + Environment.NewLine);
-    }
+        => WriteLlamaRuntimeTag(runtimeDir, ManagedLlmCatalog.LlamaCppTag);
 
     public static bool HasPreferredGguf(AppSettings settings)
         => HasSelectedGguf(settings);
@@ -284,8 +279,7 @@ internal static class ManagedLlmInstaller
         await ModelDownloadActivity.RunAsync(async token =>
         {
             var root = installRoot;
-            var runtimeDir = AppPaths.ResolveAdvancedLlmRuntimeDir(settings);
-            Directory.CreateDirectory(runtimeDir);
+            Directory.CreateDirectory(root);
             var zipPath = Path.Combine(root, "llama-server-vulkan.zip");
             status(Localization.Loc.Get("Settings.Status.LlamaDownloading"));
             log("下载 " + ManagedLlmCatalog.LlamaServerZipUrl);
@@ -293,31 +287,98 @@ internal static class ManagedLlmInstaller
                 .ConfigureAwait(false);
 
             status(Localization.Loc.Get("Settings.Status.LlamaExtracting"));
-            var extractTemp = Path.Combine(root, "runtime-extract");
-            if (Directory.Exists(extractTemp))
-                Directory.Delete(extractTemp, recursive: true);
-            Directory.CreateDirectory(extractTemp);
+            var runtimeDir = InstallLlamaRuntimeFromZip(
+                zipPath,
+                settings,
+                tagOverride: ManagedLlmCatalog.LlamaCppTag,
+                deleteZip: true);
+            status(Localization.Loc.Get("Settings.Status.LlamaInstalled"));
+            log($"llama-server {ManagedLlmCatalog.LlamaCppTag} → " + runtimeDir);
+        }, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Install from a local llama.cpp Windows zip (same flatten as auto-download).
+    /// Official releases do not ship <c>llama-cpp.tag</c> — Player writes that marker after install.
+    /// </summary>
+    public static string InstallLlamaRuntimeFromZip(
+        string zipPath,
+        AppSettings? settings = null,
+        string? tagOverride = null,
+        bool deleteZip = false)
+    {
+        if (string.IsNullOrWhiteSpace(zipPath) || !File.Exists(zipPath))
+            throw new InvalidOperationException(Localization.Loc.Get("Settings.ManualInstall.LlamaZipMissing"));
+
+        var root = AppPaths.ResolveAdvancedLlmInstallRoot(settings);
+        var runtimeDir = AppPaths.ResolveAdvancedLlmRuntimeDir(settings);
+        Directory.CreateDirectory(runtimeDir);
+
+        var extractTemp = Path.Combine(root, "runtime-extract");
+        if (Directory.Exists(extractTemp))
+            Directory.Delete(extractTemp, recursive: true);
+        Directory.CreateDirectory(extractTemp);
+
+        try
+        {
             ZipFile.ExtractToDirectory(zipPath, extractTemp, overwriteFiles: true);
 
             var exe = Directory.EnumerateFiles(extractTemp, "llama-server.exe", SearchOption.AllDirectories).FirstOrDefault()
-                ?? throw new InvalidOperationException("压缩包内未找到 llama-server.exe。");
+                ?? throw new InvalidOperationException(Localization.Loc.Get("Settings.ManualInstall.LlamaZipNoExe"));
             var exeDir = Path.GetDirectoryName(exe)
-                ?? throw new InvalidOperationException("无法解析 llama-server.exe 所在目录。");
+                ?? throw new InvalidOperationException(Localization.Loc.Get("Settings.ManualInstall.LlamaZipNoExe"));
+
+            // Vulkan package needs sibling DLLs next to llama-server.exe — not the exe alone.
             foreach (var file in Directory.EnumerateFiles(exeDir, "*", SearchOption.TopDirectoryOnly))
             {
                 var dest = Path.Combine(runtimeDir, Path.GetFileName(file));
                 File.Copy(file, dest, overwrite: true);
             }
 
-            try { File.Delete(zipPath); } catch { /* ignore */ }
-            try { Directory.Delete(extractTemp, recursive: true); } catch { /* ignore */ }
-
             if (!File.Exists(Path.Combine(runtimeDir, "llama-server.exe")))
-                throw new InvalidOperationException("llama-server 安装失败。");
-            WriteLlamaRuntimeTag(runtimeDir);
-            status(Localization.Loc.Get("Settings.Status.LlamaInstalled"));
-            log($"llama-server {ManagedLlmCatalog.LlamaCppTag} → " + runtimeDir);
-        }, ct).ConfigureAwait(false);
+                throw new InvalidOperationException(Localization.Loc.Get("Settings.ManualInstall.LlamaZipInstallFailed"));
+
+            var tag = tagOverride
+                ?? TryParseLlamaCppTagFromName(Path.GetFileName(zipPath))
+                ?? TryParseLlamaCppTagFromName(Path.GetFileName(exeDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)));
+            if (!string.IsNullOrWhiteSpace(tag))
+                WriteLlamaRuntimeTag(runtimeDir, tag);
+            else
+                WriteLlamaRuntimeTag(runtimeDir);
+
+            return runtimeDir;
+        }
+        finally
+        {
+            try { Directory.Delete(extractTemp, recursive: true); } catch { /* ignore */ }
+            if (deleteZip)
+            {
+                try { File.Delete(zipPath); } catch { /* ignore */ }
+            }
+        }
+    }
+
+    /// <summary>Parse <c>b12921</c> from names like <c>llama-b12921-bin-win-vulkan-x64.zip</c>.</summary>
+    public static string? TryParseLlamaCppTagFromName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        // llama-b12921-… or bare b12921
+        var m = System.Text.RegularExpressions.Regex.Match(
+            name.Trim(),
+            @"(?:^|[^\w])(?:llama-)?(b\d+)\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (m.Success) return m.Groups[1].Value;
+        if (System.Text.RegularExpressions.Regex.IsMatch(name.Trim(), @"^b\d+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            return name.Trim();
+        return null;
+    }
+
+    public static void WriteLlamaRuntimeTag(string runtimeDir, string tag)
+    {
+        Directory.CreateDirectory(runtimeDir);
+        File.WriteAllText(
+            Path.Combine(runtimeDir, ManagedLlmCatalog.LlamaRuntimeTagFileName),
+            tag.Trim() + Environment.NewLine);
     }
 
     public static Task EnsureGgufAsync(

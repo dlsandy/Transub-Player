@@ -457,7 +457,13 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.AsrCopyHint">Place ggml-large-v3-turbo.bin in the ASR folder, or use Download for automatic fetch.</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.GgufPath">Translation model file: {0}</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.LlamaPath">Translation runtime folder: {0}</sys:String>
-    <sys:String x:Key="Str.Settings.ManualInstall.LlamaHint">Use Install translation runtime here, or extract llama-server.exe from a llama.cpp release.</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaHint">Prefer Install translation runtime. If you already downloaded the zip: use Import from zip, or copy every file next to llama-server.exe (including DLLs) flat into the runtime folder above — no nested folders. llama-cpp.tag is written by this app; official releases do not include it and it is not required for detection.</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.ImportLlamaZip">Import translation runtime from zip</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.PickLlamaZip">Choose a llama.cpp Windows Vulkan zip (e.g. llama-b*-bin-win-vulkan-x64.zip)</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipMissing">The selected zip does not exist.</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipNoExe">llama-server.exe not found in the archive. Use the win-vulkan-x64 package.</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipInstallFailed">Failed to install the translation runtime.</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipImported">Translation runtime imported from zip</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.AfterPlace">After placing files, close this note and check status again in Settings.</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.StillMissing">Still missing: {0}</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.PickFolder">Choose a folder containing a complete ASR model</sys:String>

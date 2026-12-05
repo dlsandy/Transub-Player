@@ -866,6 +866,30 @@ public partial class SettingsWindow : Window
     private void ManualInstallLlama_Click(object sender, RoutedEventArgs e)
         => RunManualInstallForKinds(SetPackStatus, PresetGapKind.LlamaRuntime);
 
+    private void ImportLlamaZip_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        SnapshotEngineFields();
+        SnapshotModelsFields();
+        var dlg = new OpenFileDialog
+        {
+            Title = Loc.Get("Settings.ManualInstall.PickLlamaZip"),
+            Filter = "llama.cpp zip|*.zip|All files|*.*",
+        };
+        if (dlg.ShowDialog(this) != true) return;
+
+        try
+        {
+            ManagedLlmInstaller.InstallLlamaRuntimeFromZip(dlg.FileName, _settings);
+            FinishManualInstallCheck(
+                text => SetPackStatus(Loc.Get("Settings.ManualInstall.LlamaZipImported")));
+        }
+        catch (Exception ex)
+        {
+            SetPackStatus(ex.Message);
+        }
+    }
+
     /// <summary>
     /// Pack / download progress lives on Advanced (<see cref="PackStatusLabel"/>) and Models
     /// (<see cref="PresetStatusLabel"/>). Models-tab actions must update both or the UI looks dead.

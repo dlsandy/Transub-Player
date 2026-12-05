@@ -180,6 +180,34 @@ public class CueTimingPolishTests
         Assert.Equal(samples[10], parsed[10]);
     }
 
+    [Fact]
+    public void WavPcm_AcceptsOversizedDataChunkHeader()
+    {
+        // mpv often writes a data-chunk size larger than the flushed payload.
+        const int sr = 16000;
+        var samples = new short[sr / 2]; // 0.5s
+        for (var i = 0; i < samples.Length; i++)
+            samples[i] = (short)(i % 500);
+
+        var wav = BuildWav(samples, sr);
+        // Inflate the data-chunk size field (offset after RIFF/WAVE/fmt).
+        // Layout: 12 header + 8 fmt hdr + 16 fmt + 8 data hdr = 44; size at byte 40.
+        var lied = (byte[])wav.Clone();
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(lied.AsSpan(40), 50_000_000);
+        Assert.True(WavPcm.TryParse(lied, out var parsed, out var rate));
+        Assert.Equal(sr, rate);
+        Assert.Equal(samples.Length, parsed.Length);
+    }
+
+    [Fact]
+    public void ResolveMaxShiftSec_ExpandsForSparseLongCue()
+    {
+        var sparse = new TimingCue { Start = 0, End = 30, Text = "おやすみなさい" };
+        var normal = new TimingCue { Start = 0, End = 2.5, Text = "普通の長さの対白です" };
+        Assert.True(AsrEdgeSnap.ResolveMaxShiftSec(sparse, soft: false) > 2.0);
+        Assert.Equal(1.4, AsrEdgeSnap.ResolveMaxShiftSec(normal, soft: false), 3);
+    }
+
     private static byte[] BuildWav(short[] samples, int sampleRate)
     {
         var dataBytes = samples.Length * 2;

@@ -60,6 +60,9 @@ internal static class PreviewTextSanitize
         cur = PreviewSanitizeNames.StripNameLoops(cur);
         if (cur.Length == 0) return "";
 
+        cur = AsrHallucinationCleanup.Clean(cur);
+        if (cur.Length == 0) return "";
+
         cur = StripHallucinationLoops(cur);
         if (cur.Length == 0) return "";
 
@@ -135,6 +138,9 @@ internal static class PreviewTextSanitize
         if (cur.Length == 0) return "";
 
         cur = StripPromptLeak(cur);
+        if (cur.Length == 0 || IsPlaceholderText(cur)) return "";
+
+        cur = StripGluedBatchIndex(cur);
         if (cur.Length == 0 || IsPlaceholderText(cur)) return "";
 
         if (LooksLikeSourceEcho(cur, src))
@@ -385,6 +391,21 @@ internal static class PreviewTextSanitize
         // Soft VAD segments are short; a 100+ char low-entropy line is almost never real dialogue.
         if (bare.Length >= 100 && uniq <= 10) return true;
         return false;
+    }
+
+    /// <summary>
+    /// Hy-MT / batch models sometimes glue the next line index into the translation
+    /// («希望能再涨一点1.可能会说错»). Strip mid/end glued <c>1.</c> markers.
+    /// </summary>
+    private static string StripGluedBatchIndex(string text)
+    {
+        var cur = text ?? "";
+        if (cur.Length < 4) return cur;
+        // Mid-line: 汉字/假名 immediately before 1. / 1． then more text.
+        cur = Regex.Replace(cur, @"(?<=[\u4e00-\u9fff\u3040-\u30ffa-zA-Z])\s*1\s*[.．、]\s*(?=[\u4e00-\u9fff\u3040-\u30ff])", " ");
+        // Trailing stuck index with little/no payload.
+        cur = Regex.Replace(cur, @"\s*1\s*[.．、]\s*\S{0,6}$", "");
+        return MultiWs.Replace(cur, " ").Trim();
     }
 
     private static string StripPromptLeak(string text)

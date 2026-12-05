@@ -457,7 +457,13 @@
     <sys:String x:Key="Str.Settings.ManualInstall.AsrCopyHint">ggml-large-v3-turbo.bin を ASR フォルダに置くか、「ダウンロード」で自動取得してください。</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.GgufPath">翻訳モデルファイル：{0}</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.LlamaPath">翻訳ランタイムフォルダ：{0}</sys:String>
-    <sys:String x:Key="Str.Settings.ManualInstall.LlamaHint">ここで「翻訳ランタイムをインストール」するか、llama.cpp リリースから llama-server.exe を展開してください。</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaHint">「翻訳ランタイムをインストール」がおすすめです。すでに zip がある場合は「zip からインポート」を使うか、llama-server.exe と同じフォルダ内の全ファイル（DLL 含む）を上記 runtime にフラットに置いてください（入れ子フォルダ不可）。llama-cpp.tag は本ソフトが書き込むもので、公式配布には無く、検出にも不要です。</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.ImportLlamaZip">zip から翻訳ランタイムをインポート</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.PickLlamaZip">llama.cpp Windows Vulkan zip を選択（例：llama-b*-bin-win-vulkan-x64.zip）</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipMissing">選択した zip が存在しません。</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipNoExe">アーカイブ内に llama-server.exe が見つかりません。win-vulkan-x64 パッケージを使ってください。</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipInstallFailed">翻訳ランタイムのインストールに失敗しました。</sys:String>
+    <sys:String x:Key="Str.Settings.ManualInstall.LlamaZipImported">zip から翻訳ランタイムをインポートしました</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.AfterPlace">ファイル配置後、この説明を閉じて設定で状態を再確認してください。</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.StillMissing">まだ不足：{0}</sys:String>
     <sys:String x:Key="Str.Settings.ManualInstall.PickFolder">完全な ASR モデルが入ったフォルダを選択</sys:String>

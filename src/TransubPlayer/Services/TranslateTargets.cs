@@ -1,38 +1,25 @@
+using TransubPlayer.Core;
 using TransubPlayer.Localization;
 
 namespace TransubPlayer.Services;
 
-/// <summary>Preview MT output language. Distinct from UI language and ASR source language.</summary>
+/// <summary>
+/// Preview MT output language (UI helpers). Codes / filename suffixes live in
+/// <see cref="TranslateTargetCodes"/> — keep those as the single source of truth.
+/// </summary>
 internal static class TranslateTargets
 {
-    public const string Zh = "zh";
+    public const string Zh = TranslateTargetCodes.Zh;
     /// <summary>Traditional Chinese (written form). Distinct from <see cref="Zh"/> (Simplified).</summary>
-    public const string ZhHant = "zh-Hant";
-    public const string En = "en";
-    public const string Es = "es";
-    public const string Ja = "ja";
-    public const string Ko = "ko";
+    public const string ZhHant = TranslateTargetCodes.ZhHant;
+    public const string En = TranslateTargetCodes.En;
+    public const string Es = TranslateTargetCodes.Es;
+    public const string Ja = TranslateTargetCodes.Ja;
+    public const string Ko = TranslateTargetCodes.Ko;
 
-    public static readonly string[] All = [Zh, ZhHant, En, Es, Ja, Ko];
+    public static readonly string[] All = TranslateTargetCodes.All;
 
-    public static string Normalize(string? raw)
-    {
-        var t = raw?.Trim() ?? "";
-        if (t.Length == 0) return Zh;
-        var lower = t.ToLowerInvariant();
-        return lower switch
-        {
-            En or "eng" or "english" => En,
-            Es or "spa" or "esp" or "spanish" or "español" or "espanol" => Es,
-            Ja or "jp" or "japanese" => Ja,
-            Ko or "kr" or "korean" => Ko,
-            "zh-hant" or "zh-tw" or "zh-hk" or "zh-mo" or "zht" or "hant"
-                or "traditional" or "traditional-chinese" or "zh_hant" or "zh_tw" => ZhHant,
-            Zh or "cn" or "zh-cn" or "zh-hans" or "zh_hans" or "zh_cn"
-                or "chinese" or "simplified" or "simplified-chinese" => Zh,
-            _ => Zh,
-        };
-    }
+    public static string Normalize(string? raw) => TranslateTargetCodes.Normalize(raw);
 
     public static bool IsEnglish(string? target) => Normalize(target) == En;
     public static bool IsSpanish(string? target) => Normalize(target) == Es;
@@ -55,16 +42,8 @@ internal static class TranslateTargets
     public static bool IsJapanese(AppSettings settings) => IsJapanese(settings.TranslateTarget);
     public static bool IsKorean(AppSettings settings) => IsKorean(settings.TranslateTarget);
 
-    /// <summary>Sidecar / cache filename segment (safe on Windows).</summary>
-    public static string FileSuffix(string? target) => Normalize(target) switch
-    {
-        ZhHant => "zh-Hant",
-        En => En,
-        Es => Es,
-        Ja => Ja,
-        Ko => Ko,
-        _ => Zh,
-    };
+    /// <summary>Sidecar / cache filename segment — delegates to Core.</summary>
+    public static string FileSuffix(string? target) => TranslateTargetCodes.FileSuffix(target);
 
     public static string EnglishLabel(string? target) => Normalize(target) switch
     {

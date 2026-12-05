@@ -21,13 +21,6 @@ internal static class CueTimingPolishBridge
             return;
         if (fromIndex < 0 || fromIndex >= cues.Count)
             return;
-        if (string.IsNullOrWhiteSpace(wavPath) || !File.Exists(wavPath))
-            return;
-        if (!WavPcm.TryReadFile(wavPath, out var pcm, out var sampleRate))
-        {
-            log?.Invoke("timing polish: wav read failed");
-            return;
-        }
 
         var slice = new List<TimingCue>(cues.Count - fromIndex);
         for (var i = fromIndex; i < cues.Count; i++)
@@ -47,27 +40,32 @@ internal static class CueTimingPolishBridge
             SoftProfile = TimingPolishOptions.IsSoftContentProfile(contentProfile),
             WindowStartSec = windowStartSec,
             WindowEndSec = windowStartSec + Math.Max(0.35, windowLenSec),
-            SampleRate = sampleRate > 0 ? sampleRate : PcmEnergyAnalyzer.DefaultSampleRate,
         };
 
-        var result = CueTimingPolish.PolishWindow(slice, pcm, options);
-        if (!result.Applied && !result.RolledBack)
+        var result = WavWindowTimingPolish.TryPolishFile(slice, wavPath, options, log);
+        if (result is null || (!result.Applied && !result.RolledBack))
             return;
+
+        // Preserve Zh on cues that survive polish by start-time match when possible.
+        var zhByStart = new Dictionary<double, string?>();
+        for (var i = fromIndex; i < cues.Count; i++)
+            zhByStart[cues[i].Start] = cues[i].Zh;
 
         cues.RemoveRange(fromIndex, cues.Count - fromIndex);
         var idx = fromIndex;
         foreach (var t in result.Cues)
         {
+            zhByStart.TryGetValue(t.Start, out var zh);
             cues.Add(new Cue
             {
                 Index = ++idx,
                 Start = t.Start,
                 End = Math.Max(t.End, t.Start + 0.05),
                 Text = t.Text,
+                Zh = zh,
             });
         }
 
-        // Reindex full list so SRT indices stay contiguous.
         for (var i = 0; i < cues.Count; i++)
             cues[i].Index = i + 1;
 

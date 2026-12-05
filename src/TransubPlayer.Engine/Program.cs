@@ -1,20 +1,24 @@
 using System.Text;
 using TransubPlayer.Core;
+using TransubPlayer.Engine.Runtime;
 
 namespace TransubPlayer.Engine;
 
 /// <summary>
 /// Headless NDJSON engine host for Mac SwiftUI sidecar (osx-arm64) and local protocol tests.
-/// Whisper/llama adapters attach via future EngineRuntime; session semantics are frozen here.
 /// </summary>
 internal static class Program
 {
     private static int Main(string[] args)
+        => MainAsync(args).GetAwaiter().GetResult();
+
+    private static async Task<int> MainAsync(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
         Console.InputEncoding = Encoding.UTF8;
 
         var session = new EngineHostSession();
+        await using var runtime = new EngineRuntime(session, Emit);
 
         Emit(new EngineMessage
         {
@@ -28,6 +32,7 @@ internal static class Program
         {
             Console.Error.WriteLine("TransubPlayer.Engine — NDJSON on stdin/stdout. See docs/player-engine-protocol.md");
             Console.Error.WriteLine("RIDs: win-x64; osx-arm64 (Mac ships Apple Silicon only).");
+            Console.Error.WriteLine("Ops: ping open seek cancel shutdown download_model configure");
             return 0;
         }
 
@@ -44,15 +49,19 @@ internal static class Program
                 continue;
             }
 
-            foreach (var ev in session.Handle(msg))
+            foreach (var ev in runtime.Handle(msg))
             {
                 Emit(ev);
                 if (string.Equals(ev.Op, "status", StringComparison.OrdinalIgnoreCase)
                     && string.Equals(ev.Text, "shutdown", StringComparison.OrdinalIgnoreCase))
+                {
+                    await runtime.DisposeAsync().ConfigureAwait(false);
                     return 0;
+                }
             }
         }
 
+        await runtime.DisposeAsync().ConfigureAwait(false);
         return 0;
     }
 

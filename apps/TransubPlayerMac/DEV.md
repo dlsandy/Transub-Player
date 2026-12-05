@@ -2,7 +2,7 @@
 
 面向：**日常在 Windows 改 Core/协议；最终在 Apple Silicon 上验壳 + Engine sidecar。**
 
-Intel Mac / Rosetta **不支持**。Mac 壳目前只有 Ping / Shutdown，尚无完整播片与 ASR UI。
+Intel Mac / Rosetta **不支持**。Mac 壳为 SwiftUI + 进程内 libmpv + Engine sidecar（ASR/MT），功能面持续向 Windows 追平。
 
 ---
 
@@ -295,14 +295,15 @@ cd "$ROOT/dist/mac/engine"
 
 ---
 
-## 12. 当前不要预期的能力
+## 12. 当前能力 / 尚未具备
 
-- 打开本地视频 / libmpv 画面  
-- 设置里下载 Whisper / 翻译模型  
-- 快捷键 1 / 2 / 3  
-- 公证 `.app` / `.dmg` 分发（见 `tools/pack-release-mac.sh`，CI 未齐）
+**已具备：** mpv 嵌入播放、Engine Whisper CoreML ASR、可选 llama-server MT、设置/模型下载、播放列表/收藏/URL、1/2/3、LUT/增强、LAN/托盘/录制、退出清理。
 
-Mac 上机目标暂时就是：**协议通、sidecar 能拉起与干净退出**。
+**明确不做（本阶段）：** Transub 成片交接。
+
+**相对 Windows 仍偏瘦：** TenVad 静音窗、完整 PreviewController 时序抛光、高质量 seek 缩略图条、LAN Web UI 精修。
+
+公证 `.dmg` CI 仍待（`tools/pack-release-mac.sh` 可组 `.app`）。
 
 ---
 
@@ -311,8 +312,10 @@ Mac 上机目标暂时就是：**协议通、sidecar 能拉起与干净退出**�
 - [ ] `uname -m` → `arm64`  
 - [ ] Xcode + `swift --version` OK  
 - [ ] `dotnet --version` → 10.x  
+- [ ] `bash tools/fetch-mpv-mac.sh` → `native/mpv/mpv`  
 - [ ] `dotnet test` Core.Tests 通过  
 - [ ] `dotnet run … -- --self-test` → `Engine self-test OK`  
 - [ ] `bash apps/TransubPlayerMac/dev-run.sh --self-test` 弹出窗口  
-- [ ] Ping → `Engine ready`  
-- [ ] Shutdown → `pgrep` 无 Engine  
+- [ ] Open 本地片 → 有画面与声音  
+- [ ] 1 / 2 / 3 切换字幕模式（有旁路 SRT 时可见）  
+- [ ] 关窗 → 无残留 `TransubPlayer.Engine` / `mpv`  

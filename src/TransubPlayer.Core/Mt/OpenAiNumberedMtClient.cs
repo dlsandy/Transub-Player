@@ -1,0 +1,140 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+
+namespace TransubPlayer.Core.Mt;
+
+/// <summary>
+/// Shared OpenAI-compatible numbered-line MT client (llama-server).
+/// Hosts own process lifecycle and rich prompts; this type only speaks HTTP.
+/// </summary>
+public sealed class OpenAiNumberedMtClient : IAsyncDisposable
+{
+    private readonly HttpClient _http;
+    private readonly bool _ownsHttp;
+    private readonly string _v1Base;
+    private readonly string _serverRoot;
+    private readonly string _model;
+
+    public OpenAiNumberedMtClient(string? llmBaseUrl, string model = "hymt", HttpClient? http = null)
+    {
+        _model = string.IsNullOrWhiteSpace(model) ? "hymt" : model.Trim();
+        _v1Base = NormalizeV1BaseUrl(llmBaseUrl);
+        _serverRoot = ServerRootFromV1(_v1Base);
+        if (http is null)
+        {
+            _http = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
+            _ownsHttp = true;
+        }
+        else
+        {
+            _http = http;
+            _ownsHttp = false;
+        }
+    }
+
+    /// <summary>OpenAI-compatible base ending with <c>/v1</c>.</summary>
+    public string BaseUrl => _v1Base;
+
+    /// <summary>llama-server root (no <c>/v1</c>) — used for <c>/health</c>.</summary>
+    public string ServerRoot => _serverRoot;
+
+    public static string NormalizeV1BaseUrl(string? llmBaseUrl)
+    {
+        var raw = string.IsNullOrWhiteSpace(llmBaseUrl)
+            ? "http://127.0.0.1:8080/v1"
+            : llmBaseUrl.Trim().TrimEnd('/');
+        return raw.EndsWith("/v1", StringComparison.OrdinalIgnoreCase) ? raw : raw + "/v1";
+    }
+
+    /// <summary>Accepts either server root or <c>/v1</c> URL.</summary>
+    public static string NormalizeBaseUrl(string? llmBaseUrl) => NormalizeV1BaseUrl(llmBaseUrl);
+
+    public static string ServerRootFromV1(string v1Base)
+    {
+        var t = v1Base.TrimEnd('/');
+        return t.EndsWith("/v1", StringComparison.OrdinalIgnoreCase)
+            ? t[..^3].TrimEnd('/')
+            : t;
+    }
+
+    public async Task<bool> IsReadyAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var res = await _http.GetAsync($"{_v1Base}/models", ct).ConfigureAwait(false);
+            if (res.IsSuccessStatusCode) return true;
+        }
+        catch
+        {
+            // try health
+        }
+
+        try
+        {
+            using var res = await _http.GetAsync($"{_serverRoot}/health", ct).ConfigureAwait(false);
+            return res.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>POST chat completions with a host-supplied system prompt; returns stripped model text.</summary>
+    public async Task<string> CompleteNumberedAsync(
+        IReadOnlyList<string> lines,
+        string systemPrompt,
+        CancellationToken ct)
+    {
+        if (lines.Count == 0) return "";
+        var numbered = string.Join("\n", lines.Select((t, i) => $"{i + 1}|{t}"));
+        var body = new
+        {
+            model = _model,
+            temperature = 0.3,
+            top_p = 0.6,
+            max_tokens = Math.Clamp(lines.Count * 96, 256, 2048),
+            messages = new object[]
+            {
+                new { role = "system", content = systemPrompt },
+                new { role = "user", content = numbered },
+            },
+        };
+
+        using var res = await _http.PostAsJsonAsync($"{_v1Base}/chat/completions", body, ct).ConfigureAwait(false);
+        var json = await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+        if (!res.IsSuccessStatusCode)
+            throw new InvalidOperationException(
+                $"MT HTTP {(int)res.StatusCode}: {json[..Math.Min(240, json.Length)]}");
+
+        using var doc = JsonDocument.Parse(json);
+        var content = doc.RootElement
+            .GetProperty("choices")[0]
+            .GetProperty("message")
+            .GetProperty("content")
+            .GetString() ?? "";
+        return MtReasoningStripper.Strip(content);
+    }
+
+    public async Task<IReadOnlyList<string>> TranslateLinesAsync(
+        IReadOnlyList<string> lines,
+        string sourceLang,
+        string targetLang,
+        CancellationToken ct,
+        string? systemPrompt = null)
+    {
+        if (lines.Count == 0) return [];
+        var prompt = string.IsNullOrWhiteSpace(systemPrompt)
+            ? $"Translate {sourceLang} to {targetLang}. Keep the same numbered lines (N|text). Output only translations."
+            : systemPrompt;
+        var raw = await CompleteNumberedAsync(lines, prompt, ct).ConfigureAwait(false);
+        return NumberedMtResponseParser.ParseToList(raw, lines.Count);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (_ownsHttp)
+            _http.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

@@ -1,5 +1,7 @@
 using System.Text.Json;
 using TransubPlayer.Core;
+using TransubPlayer.Core.Asr;
+using TransubPlayer.Core.Subtitles;
 using TransubPlayer.Localization;
 using Whisper.net;
 using Whisper.net.Ggml;
@@ -483,7 +485,7 @@ internal sealed class AsrPipeline : IDisposable
                 incrementalSanitizeFrom = cues.Count;
             }
 
-            SubtitleFile.WriteSrt(sourceSrt, cues, chinese: false);
+            WriteSourceSrt(sourceSrt, cues);
             if (onSourceFlushed is not null)
             {
                 try { await onSourceFlushed().ConfigureAwait(false); }
@@ -508,22 +510,17 @@ internal sealed class AsrPipeline : IDisposable
             // Prefer playing mpv duration — skips a second mpv spawn and avoids the 3600s probe sentinel
             // overrunning short files. Live GetLiveDurationSec can extend if mpv revises length later.
             var duration = await ResolveJobDurationAsync(job, ct).ConfigureAwait(false);
-            var whisperLang = MapWhisperLanguage(job.Language);
-            var chunkStep = ChunkStepSec;
-            // Align mid-file restarts to the steady-state grid; open-from-zero uses a short first window.
-            var cursor = job.StartFromSeconds > 0.5
-                ? Math.Floor(job.StartFromSeconds / chunkStep) * chunkStep
-                : 0;
-            cursor = Math.Clamp(cursor, 0, Math.Max(0, duration - 0.35));
-            if (cursor > 0.5)
+            var whisperLang = WhisperLanguageCodes.MapToWhisper(job.Language);
+            // Shared Core planner (AlignRestartStart) — same grid as Engine WhisperAsrRunner.
+            var session = new VodAsrSessionCursor(job.StartFromSeconds, duration);
+            if (session.Cursor > 0.5)
             {
-                _log(Loc.Format("Main.Status.AsrFromPlayhead", MediaTimeFormat.Format(cursor)));
-                SubtitleFile.WriteSrt(sourceSrt, cues, chinese: false);
+                _log(Loc.Format("Main.Status.AsrFromPlayhead", MediaTimeFormat.Format(session.Cursor)));
+                WriteSourceSrt(sourceSrt, cues);
             }
 
             var lastExtractRetryStart = double.NaN;
-            var isFirstWindow = true;
-            for (;;)
+            while (true)
             {
                 ct.ThrowIfCancellationRequested();
                 if (shouldAbort?.Invoke() == true)
@@ -532,13 +529,11 @@ internal sealed class AsrPipeline : IDisposable
                 // mpv often reports a short demux estimate at open, then grows — keep covering the tail.
                 TryExtendDuration(job, ref duration);
 
-                var remaining = duration - cursor;
-                if (remaining <= 0.05)
+                if (!session.TryPeek(duration, out var chunk))
                     break;
 
-                var window = isFirstWindow ? FirstChunkSec : ChunkSec;
-                var len = Math.Min(window, Math.Max(0.35, remaining));
-                var start = cursor;
+                var start = chunk.Start;
+                var len = chunk.Length;
                 var pct = duration > 1
                     ? Math.Clamp((int)Math.Round(100.0 * (start + len) / duration), 1, 99)
                     : 1;
@@ -567,7 +562,7 @@ internal sealed class AsrPipeline : IDisposable
                     {
                         throw;
                     }
-                    catch (Exception ex) when (!isFirstWindow || cues.Count > 0)
+                    catch (Exception ex) when (!session.IsFirstWindow || cues.Count > 0)
                     {
                         // Overestimated duration / EOF: keep cues already written instead of failing the job.
                         // If the player later reports a longer length, extend once and retry this start.
@@ -592,11 +587,9 @@ internal sealed class AsrPipeline : IDisposable
                         AsrAudioExtract.TryDeleteTemp(wav);
                         wav = null;
                         await FlushSourceAsync(incremental: false).ConfigureAwait(false);
-                        var skipNext = start + len - ChunkOverlapSec;
-                        if (skipNext <= cursor + 0.05)
+                        if (session.WouldStall(chunk))
                             break;
-                        cursor = skipNext;
-                        isFirstWindow = false;
+                        session.Commit(chunk);
                         continue;
                     }
 
@@ -606,7 +599,7 @@ internal sealed class AsrPipeline : IDisposable
                         await using var stream = File.OpenRead(wav);
                         await using var processor = BuildProcessor(whisperLang);
                         // Later windows re-decode the overlap tail of the previous window — drop those cues.
-                        var overlapFloor = isFirstWindow ? double.NegativeInfinity : start + ChunkOverlapSec;
+                        var overlapFloor = chunk.OverlapFloor;
                         await foreach (var seg in processor.ProcessAsync(stream, ct).ConfigureAwait(false))
                         {
                             var text = (seg.Text ?? "").Trim();
@@ -654,11 +647,9 @@ internal sealed class AsrPipeline : IDisposable
 
                 await FlushSourceAsync(incremental: false).ConfigureAwait(false);
 
-                var next = start + len - ChunkOverlapSec;
-                if (next <= cursor + 0.05)
+                if (session.WouldStall(chunk))
                     break;
-                cursor = next;
-                isFirstWindow = false;
+                session.Commit(chunk);
 
                 if ((DateTime.UtcNow - lastFlush).TotalMilliseconds > 800)
                 {
@@ -940,19 +931,21 @@ internal sealed class AsrPipeline : IDisposable
         return true;
     }
 
-    private static string MapWhisperLanguage(string? language)
+    /// <summary>ASR source flush via Core <see cref="SrtWriter"/> (atomic) — shared with Engine.</summary>
+    private static void WriteSourceSrt(string path, List<Cue> cues)
     {
-        var norm = SourceLanguages.Normalize(language);
-        if (SourceLanguages.IsAuto(norm))
-            return "auto";
-        return norm switch
+        var core = new List<SubtitleCue>(cues.Count);
+        foreach (var c in cues)
         {
-            SourceLanguages.Ja => "ja",
-            SourceLanguages.Ko => "ko",
-            SourceLanguages.Zh => "zh",
-            SourceLanguages.En => "en",
-            SourceLanguages.Es => "es",
-            _ => "auto",
-        };
+            core.Add(new SubtitleCue
+            {
+                Index = c.Index,
+                Start = c.Start,
+                End = c.End,
+                Text = c.Text ?? "",
+                Zh = c.Zh ?? "",
+            });
+        }
+        SrtWriter.WriteSource(path, core, atomicReplace: true);
     }
 }

@@ -1,68 +1,30 @@
-using System.Net.Http;
-using System.Net.Http.Json;
-using System.Text.Json;
-using System.Text.RegularExpressions;
+using TransubPlayer.Core.Mt;
 
 namespace TransubPlayer.Services;
 
+/// <summary>
+/// Windows MT facade: rich prompts stay here; HTTP + numbered parse live in Core
+/// <see cref="OpenAiNumberedMtClient"/> / <see cref="NumberedMtResponseParser"/>.
+/// </summary>
 internal sealed class TranslateClient : IDisposable
 {
-    private static readonly Regex NumberedLine = new(
-        @"^\s*(?:#?\s*)?(\d+)\s*[|．.、:：\-)]\s*(.+?)\s*$",
-        RegexOptions.Compiled);
-
-    private static readonly Regex ThinkBlock = new(
-        @"<think>[\s\S]*?</think>",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-    private static readonly Regex ThinkTag = new(
-        @"</?think>",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-    /// <summary>Long-lived client shared across MT batches (HttpClient is designed for reuse).</summary>
     private static readonly HttpClient SharedHttp = new() { Timeout = TimeSpan.FromSeconds(90) };
 
-    private readonly HttpClient _http;
-    private readonly bool _ownsHttp;
-    public string BaseUrl { get; }
+    private readonly OpenAiNumberedMtClient _mt;
+
+    /// <summary>llama-server root (no <c>/v1</c>) for settings display / spawn helpers.</summary>
+    public string BaseUrl => _mt.ServerRoot;
 
     public TranslateClient(string baseUrl, HttpClient? http = null)
     {
-        BaseUrl = baseUrl.TrimEnd('/');
-        if (http is null)
-        {
-            _http = SharedHttp;
-            _ownsHttp = false;
-        }
-        else
-        {
-            _http = http;
-            _ownsHttp = true;
-        }
+        // Always inject HttpClient so Core client does not own/dispose the shared handler.
+        _mt = new OpenAiNumberedMtClient(baseUrl, http: http ?? SharedHttp);
     }
 
-    /// <summary>Preferred factory — reuses the shared handler; Dispose is a no-op for the HTTP layer.</summary>
+    /// <summary>Preferred factory — reuses the shared handler; Dispose is a no-op for HTTP.</summary>
     public static TranslateClient ForUrl(string baseUrl) => new(baseUrl);
 
-    public async Task<bool> IsReadyAsync(CancellationToken ct)
-    {
-        try
-        {
-            using var res = await _http.GetAsync($"{BaseUrl}/v1/models", ct).ConfigureAwait(false);
-            if (res.IsSuccessStatusCode) return true;
-        }
-        catch { /* try health */ }
-
-        try
-        {
-            using var res = await _http.GetAsync($"{BaseUrl}/health", ct).ConfigureAwait(false);
-            return res.IsSuccessStatusCode;
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    public Task<bool> IsReadyAsync(CancellationToken ct) => _mt.IsReadyAsync(ct);
 
     public async Task<string> TranslateBatchAsync(
         IReadOnlyList<string> lines,
@@ -75,84 +37,14 @@ internal sealed class TranslateClient : IDisposable
         if (route.IsOff)
             route = MtRoute.Resolve(SourceLanguages.Ja, TranslateTargets.Zh, contentProfile);
         var profile = contentProfile ?? route.ContentProfile;
-        var numbered = string.Join("\n", lines.Select((t, i) => $"{i + 1}|{t}"));
-        // Alias stays "hymt" so llama-server -a hymt keeps working for any GGUF.
-        var body = new
-        {
-            model = "hymt",
-            temperature = 0.3,
-            top_p = 0.6,
-            max_tokens = Math.Clamp(lines.Count * 96, 256, 2048),
-            messages = new object[]
-            {
-                new
-                {
-                    role = "system",
-                    content = SystemPrompt(route, profile, translateModelId),
-                },
-                new
-                {
-                    role = "user",
-                    content = numbered,
-                },
-            },
-        };
-
-        using var res = await _http.PostAsJsonAsync($"{BaseUrl}/v1/chat/completions", body, ct).ConfigureAwait(false);
-        var json = await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-        if (!res.IsSuccessStatusCode)
-            throw new InvalidOperationException($"翻译模型 HTTP {(int)res.StatusCode}: {json[..Math.Min(240, json.Length)]}");
-
-        using var doc = JsonDocument.Parse(json);
-        var content = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
-        return StripReasoning(content);
+        var prompt = SystemPrompt(route, profile, translateModelId);
+        return await _mt.CompleteNumberedAsync(lines, prompt, ct).ConfigureAwait(false);
     }
 
     public static Dictionary<int, string> ParseNumbered(string raw, int expected)
-    {
-        var map = new Dictionary<int, string>();
-        raw = StripReasoning(raw);
-        if (string.IsNullOrWhiteSpace(raw)) return map;
-        var lines = raw.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        foreach (var line in lines)
-        {
-            var m = NumberedLine.Match(line);
-            if (!m.Success) continue;
-            if (!int.TryParse(m.Groups[1].Value, out var n)) continue;
-            if (n < 1 || n > expected) continue;
-            var text = m.Groups[2].Value.Trim();
-            if (text.Length == 0) continue;
-            map[n] = text;
-        }
+        => NumberedMtResponseParser.ParseToMap(MtReasoningStripper.Strip(raw), expected);
 
-        // Fallback: model returned plain lines without indices.
-        if (map.Count == 0 && lines.Length > 0)
-        {
-            var take = Math.Min(expected, lines.Length);
-            for (var i = 0; i < take; i++)
-            {
-                var t = lines[i].Trim();
-                if (t.Length == 0) continue;
-                map[i + 1] = t;
-            }
-        }
-
-        return map;
-    }
-
-    /// <summary>Drop Murasaki / Qwen CoT blocks so numbered parsing stays reliable.</summary>
-    public static string StripReasoning(string? raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw))
-            return raw ?? "";
-        var s = ThinkBlock.Replace(raw, "");
-        // Unclosed <think>… — drop from the opening tag through end (keep any text before it).
-        var open = s.IndexOf("<think>", StringComparison.OrdinalIgnoreCase);
-        if (open >= 0)
-            s = s[..open];
-        s = ThinkTag.Replace(s, "");
-        return s.Trim();
-    }
+    public static string StripReasoning(string? raw) => MtReasoningStripper.Strip(raw);
 
     private static string SystemPrompt(MtRoute route, string? contentProfile, string? translateModelId)
     {
@@ -161,9 +53,6 @@ internal sealed class TranslateClient : IDisposable
         return TranslateGemmaPrompt(route, contentProfile);
     }
 
-    /// <summary>
-    /// TranslateGemma prefers regional lang codes; keep Player numbered-batch contract for parsing.
-    /// </summary>
     private static string TranslateGemmaPrompt(MtRoute route, string? contentProfile)
     {
         var src = SourceLanguages.Normalize(route.Source);
@@ -192,9 +81,6 @@ internal sealed class TranslateClient : IDisposable
                " Strict format per line: index|translation. Do not merge lines. Do not invent names.";
     }
 
-    /// <summary>
-    /// Murasaki ACGN JA→ZH prompt with CoT disabled for live subtitle latency.
-    /// </summary>
     private static string MurasakiPrompt(MtRoute route, string? contentProfile)
     {
         var tgt = TranslateTargets.Normalize(route.Target);
@@ -210,10 +96,8 @@ internal sealed class TranslateClient : IDisposable
                "严格按行输出：序号|译文。不要合并行，不要编造人名。";
     }
 
-    /// <summary>BCP-47-ish codes TranslateGemma accepts (prefer regionalized Chinese / Korean).</summary>
     private static string IsoLangCode(string lang, bool isSource)
     {
-        // Targets may be zh-Hant; sources only use SourceLanguages ids.
         var t = isSource ? SourceLanguages.Normalize(lang) : TranslateTargets.Normalize(lang);
         if (!isSource)
         {
@@ -242,7 +126,6 @@ internal sealed class TranslateClient : IDisposable
 
     public void Dispose()
     {
-        if (_ownsHttp)
-            _http.Dispose();
+        // Shared HttpClient is owned by this type statically; Core client does not dispose it.
     }
 }

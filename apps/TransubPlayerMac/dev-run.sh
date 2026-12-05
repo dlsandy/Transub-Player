@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dev loop: publish Engine (osx-arm64) → swift build → stage Engine beside shell → run.
+# Dev loop: fetch mpv → publish Engine (osx-arm64) → swift build → stage → run.
 # Apple Silicon only. Usage: bash apps/TransubPlayerMac/dev-run.sh [--skip-engine] [--self-test] [--release]
 set -euo pipefail
 
@@ -44,6 +44,9 @@ if ! command -v swift >/dev/null 2>&1; then
   exit 1
 fi
 
+echo "==> Ensure mpv (Apple Silicon)"
+bash "${ROOT}/tools/fetch-mpv-mac.sh"
+
 if [[ "$SKIP_ENGINE" -eq 0 ]]; then
   echo "==> Publish TransubPlayer.Engine (${RID})"
   dotnet publish "${ENGINE_CSPROJ}" \
@@ -77,13 +80,43 @@ if [[ ! -x "${SHELL_BIN}" ]]; then
   exit 1
 fi
 
-echo "==> Stage Engine next to shell (${BIN_DIR})"
-# Self-contained publish needs DLLs beside the executable. Do not --delete:
-# that would wipe TransubPlayerMac and other SwiftPM outputs in BIN_DIR.
+echo "==> Stage Engine + mpv next to shell (${BIN_DIR})"
 rsync -a "${ENGINE_OUT}/" "${BIN_DIR}/"
 chmod +x "${BIN_DIR}/TransubPlayer.Engine" 2>/dev/null || true
+if [[ -x "${ROOT}/native/mpv/mpv" ]]; then
+  cp -f "${ROOT}/native/mpv/mpv" "${BIN_DIR}/mpv"
+  chmod +x "${BIN_DIR}/mpv"
+fi
 
-echo "==> Run (cwd=${BIN_DIR}; Ping Engine in UI)"
-echo "    EngineClient resolves ./TransubPlayer.Engine from cwd."
-cd "${BIN_DIR}"
-exec ./TransubPlayerMac
+# Thin .app so Dock / Cmd-Tab show the Transub Player icon during dev.
+APP_DIR="${MAC_APP}/.build/TransubPlayer.app"
+APP_CONTENTS="${APP_DIR}/Contents"
+echo "==> Stage ${APP_DIR} (icon + binaries)"
+rm -rf "${APP_DIR}"
+mkdir -p "${APP_CONTENTS}/MacOS" "${APP_CONTENTS}/Resources"
+cp -f "${SHELL_BIN}" "${APP_CONTENTS}/MacOS/TransubPlayerMac"
+chmod +x "${APP_CONTENTS}/MacOS/TransubPlayerMac"
+# Sidecars next to the executable
+rsync -a "${BIN_DIR}/" "${APP_CONTENTS}/MacOS/" \
+  --exclude 'TransubPlayerMac' \
+  --exclude 'TransubPlayerMac_TransubPlayerMac.bundle' \
+  --exclude '*.app'
+# Bundle.module resolves under Contents/Resources for .app launches
+if [[ -d "${BIN_DIR}/TransubPlayerMac_TransubPlayerMac.bundle" ]]; then
+  rsync -a "${BIN_DIR}/TransubPlayerMac_TransubPlayerMac.bundle" "${APP_CONTENTS}/Resources/"
+fi
+if [[ ! -f "${ROOT}/tools/mac/AppIcon.icns" ]]; then
+  bash "${ROOT}/tools/mac/make-app-icon.sh"
+fi
+cp -f "${ROOT}/tools/mac/AppIcon.icns" "${APP_CONTENTS}/Resources/AppIcon.icns"
+cp -f "${ROOT}/tools/mac/Info.plist" "${APP_CONTENTS}/Info.plist"
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "${APP_DIR}" >/dev/null 2>&1 || true
+codesign -s - --force --deep "${APP_DIR}" >/dev/null 2>&1 || true
+
+echo "==> Run ${APP_DIR}"
+echo "    Playback: in-process libmpv (OpenGL). Requires: brew install mpv"
+open "${APP_DIR}"
+APP_BIN="${APP_CONTENTS}/MacOS/TransubPlayerMac"
+while pgrep -f "${APP_BIN}" >/dev/null 2>&1; do
+  sleep 1
+done

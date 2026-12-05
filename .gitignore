@@ -1,3 +1,6 @@
+.DS_Store
+**/.DS_Store
+
 bin/
 obj/
 .vs/
@@ -15,7 +18,9 @@ native/ffmpeg/
 data/
 
 artifacts/
+dist/
 tools/_gh/
+.build/
 .build-check/
 .build-check2/
 .build-check-*/

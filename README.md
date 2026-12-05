@@ -160,9 +160,23 @@ First recognition: Settings → Models → download whisper turbo.
 
 ---
 
+## macOS (2.x · Apple Silicon only)
+
+SwiftUI shell + `TransubPlayer.Engine` sidecar (`osx-arm64`). Intel Mac / Rosetta are not supported.
+
+```bash
+bash apps/TransubPlayerMac/dev-run.sh
+# or pack: bash tools/pack-release-mac.sh
+```
+
+Details: [apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [DEV.md](apps/TransubPlayerMac/DEV.md).
+
+---
+
 ## System requirements
 
 - Windows 10 / 11 (64-bit)
+- macOS 14+ on Apple Silicon (2.x Mac shell)
 - Internet required the first time to download recognition / translation models (offline playback afterward for prepared content)
 - Optional GPU acceleration (auto or manual; with multiple GPUs, pick the recognition GPU under Settings → Advanced); works without a discrete GPU
 

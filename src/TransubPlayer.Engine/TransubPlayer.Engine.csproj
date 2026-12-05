@@ -16,4 +16,10 @@
     <ProjectReference Include="..\TransubPlayer.Core\TransubPlayer.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Whisper.net" Version="1.9.2-preview1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.2-preview1" />
+    <PackageReference Include="Whisper.net.Runtime.CoreML" Version="1.9.2-preview1" Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
+  </ItemGroup>
+
 </Project>

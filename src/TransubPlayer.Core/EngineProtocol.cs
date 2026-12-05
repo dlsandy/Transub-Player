@@ -53,4 +53,10 @@ public sealed class EngineMessage
     public string? Text { get; set; }
     public string? Message { get; set; }
     public string? Version { get; set; }
+    /// <summary>Optional path payload (e.g. source.srt / display.srt).</summary>
+    public string? Path { get; set; }
+    /// <summary>llama-server base URL for MT (default http://127.0.0.1:8080/v1).</summary>
+    public string? LlmBaseUrl { get; set; }
+    public string? DataRoot { get; set; }
+    public double? Duration { get; set; }
 }

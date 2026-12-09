@@ -34,7 +34,7 @@ internal static class FirstRunHelp
     public static async Task RunFetchMpvAsync(Action<string> log, CancellationToken ct)
     {
         var script = FindFetchMpvScript()
-            ?? throw new InvalidOperationException("未找到 tools\\fetch-mpv.ps1，且安装包内没有 mpv。");
+            ?? throw new InvalidOperationException("未找到 tools\\fetch-mpv.ps1，且安装包内没有 libmpv。");
 
         log("正在下载 mpv…");
         var start = new ProcessStartInfo
@@ -112,7 +112,7 @@ internal static class FirstRunHelp
 internal sealed class MpvMissingException : InvalidOperationException
 {
     public MpvMissingException()
-        : base("未找到播放组件 mpv。安装包应自带 mpv；开发环境可运行 tools\\fetch-mpv.ps1。")
+        : base("未找到播放组件 libmpv。安装包应自带 libmpv-2.dll；开发环境可运行 tools\\fetch-mpv.ps1。")
     {
     }
 }

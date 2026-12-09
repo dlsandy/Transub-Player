@@ -1,10 +1,8 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shell;
-using Microsoft.Win32;
 using TransubPlayer.Localization;
 using TransubPlayer.Services;
 
@@ -20,7 +18,6 @@ public partial class SetupWizardWindow : Window
     private readonly AppSettings _settings;
     private SetupDetectResult _detect;
     private int _step;
-    private bool _completed;
     private bool _busy;
     private bool _allowClose;
     private bool _assocChoiceInitialized;
@@ -58,8 +55,6 @@ public partial class SetupWizardWindow : Window
                      ?? (string.IsNullOrWhiteSpace(_settings.UiLanguage) ? UiLanguages.Auto : _settings.UiLanguage.Trim());
         var translateTarget = TranslateTargetBox.SelectedValue as string
                               ?? TranslateTargets.Normalize(_settings.TranslateTarget);
-        var waitZh = WaitZhMinutesBox.SelectedValue as string
-                     ?? NormalizeWaitZhMinutes(_settings.WaitForZhMinutes);
 
         _uiLangBoxSync = true;
         try
@@ -88,20 +83,6 @@ public partial class SetupWizardWindow : Window
             TranslateTargetBox,
             TranslateTargets.Normalize(translateTarget),
             TranslateTargets.FromUiLanguage(uiLang));
-
-        WaitZhMinutesBox.ItemsSource = new[]
-        {
-            new LabeledOption(Loc.Get("Settings.WaitZh.FirstBatch"), "0"),
-            new LabeledOption(Loc.Format("Settings.WaitZh.Minutes", "0.5"), "0.5"),
-            new LabeledOption(Loc.Format("Settings.WaitZh.Minutes", "1"), "1"),
-            new LabeledOption(Loc.Format("Settings.WaitZh.Minutes", "2"), "2"),
-            new LabeledOption(Loc.Format("Settings.WaitZh.Minutes", "3"), "3"),
-            new LabeledOption(Loc.Format("Settings.WaitZh.Minutes", "5"), "5"),
-            new LabeledOption(Loc.Format("Settings.WaitZh.Minutes", "10"), "10"),
-        };
-        WaitZhMinutesBox.DisplayMemberPath = nameof(LabeledOption.Label);
-        WaitZhMinutesBox.SelectedValuePath = nameof(LabeledOption.Value);
-        SelectComboValue(WaitZhMinutesBox, waitZh, "1");
     }
 
     private static LabeledOption[] BuildUiLanguageOptions()
@@ -131,54 +112,22 @@ public partial class SetupWizardWindow : Window
         }
         _uiLangSyncAnchor = uiLang;
 
-        AutoPlayBox.IsChecked = _settings.AutoPlayOnOpen;
-        AutoPreviewBox.IsChecked = _settings.AutoStartPreview;
-        PreferExternalBox.IsChecked = _settings.PreferExternalSubtitle;
-        SubtitleCatBox.IsChecked = _settings.FetchSubtitleFromSubtitleCat;
         TranslateBox.IsChecked = _settings.TranslateEnabled;
         SelectComboValue(
             TranslateTargetBox,
             TranslateTargets.Normalize(_settings.TranslateTarget),
             TranslateTargets.FromUiLanguage(_settings.UiLanguage));
-        PlayImmediatelyBox.IsChecked = _settings.PlayImmediatelyOnOpen;
-        WaitFirstZhBox.IsChecked = _settings.WaitForFirstZhBeforePlay;
-        SelectComboValue(WaitZhMinutesBox, NormalizeWaitZhMinutes(_settings.WaitForZhMinutes), "1");
-        ModelsPathBox.Text = _settings.ModelsPath;
-        AdvancedLlmPathBox.Text = _settings.AdvancedLlmPath;
     }
 
     private void ApplyPreferencesToSettings()
     {
         _settings.UiLanguage = UiLanguageBox.SelectedValue as string ?? UiLanguages.Auto;
-        _settings.AutoPlayOnOpen = AutoPlayBox.IsChecked != false;
-        _settings.AutoStartPreview = AutoPreviewBox.IsChecked != false;
-        _settings.PreferExternalSubtitle = PreferExternalBox.IsChecked != false;
-        _settings.FetchSubtitleFromSubtitleCat = SubtitleCatBox.IsChecked == true;
         _settings.TranslateEnabled = TranslateBox.IsChecked == true;
         _settings.TranslateTarget = TranslateTargetBox.SelectedValue as string
             ?? TranslateTargets.FromUiLanguage(_settings.UiLanguage);
-        _settings.PlayImmediatelyOnOpen = PlayImmediatelyBox.IsChecked == true;
-        _settings.WaitForFirstZhBeforePlay = WaitFirstZhBox.IsChecked == true;
-        _settings.WaitForZhMinutes = ParseWaitZhMinutes(WaitZhMinutesBox.SelectedValue as string);
-        _settings.ModelsPath = ModelsPathBox.Text.Trim();
-        _settings.AdvancedLlmPath = AdvancedLlmPathBox.Text.Trim();
         _settings.HfEndpoint = HfEndpoints.NormalizeOrDefault(_settings.HfEndpoint);
         PresetReadiness.InvalidateDiskProbe();
         _settings.Save();
-    }
-
-    private void BrowseModelsPath_Click(object sender, RoutedEventArgs e)
-    {
-        var dlg = new OpenFolderDialog { Title = Loc.Get("Settings.Paths.BrowseModels") };
-        if (dlg.ShowDialog(this) == true)
-            ModelsPathBox.Text = dlg.FolderName;
-    }
-
-    private void BrowseAdvancedLlmPath_Click(object sender, RoutedEventArgs e)
-    {
-        var dlg = new OpenFolderDialog { Title = Loc.Get("Settings.Paths.BrowseRuntime") };
-        if (dlg.ShowDialog(this) == true)
-            AdvancedLlmPathBox.Text = dlg.FolderName;
     }
 
     private void UiLanguageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -203,6 +152,7 @@ public partial class SetupWizardWindow : Window
         PopulateCombos();
         RefreshNextButton();
         BackButton.Content = Loc.Get("Wizard.Back");
+        SkipButton.Content = Loc.Get("Wizard.Skip");
         if (_step == 1)
             RefreshInstallUi();
         else if (_step == 2)
@@ -223,6 +173,7 @@ public partial class SetupWizardWindow : Window
         StyleStep(StepDonePill, StepDoneLabel, 2);
 
         BackButton.Visibility = step > 0 && !_busy ? Visibility.Visible : Visibility.Collapsed;
+        SkipButton.Visibility = !_busy ? Visibility.Visible : Visibility.Collapsed;
         RefreshNextButton();
 
         if (step == 1)
@@ -248,31 +199,9 @@ public partial class SetupWizardWindow : Window
             return;
         }
 
-        NextButton.Content = Loc.Get(_step switch
-        {
-            2 => "Wizard.Finish",
-            1 when SetupWizard.NeedsInstall(_settings) => "Wizard.Install.DownloadAndNext",
-            _ => "Wizard.Next",
-        });
-        NextButton.IsEnabled = _step switch
-        {
-            0 => true,
-            1 => CanProceedInstallStep(),
-            2 => true,
-            _ => false,
-        };
-    }
-
-    private bool CanProceedInstallStep()
-    {
-        if (!SetupWizard.IsCoreReady(_settings))
-        {
-            if (MpvLocator.Find() is null && FirstRunHelp.FindFetchMpvScript() is null)
-                return false;
-            return false;
-        }
-
-        return SetupWizard.CanProceedFromInstall(_settings);
+        // Install step stays 「下一步」— download is only via DownloadAllButton (never blocks continue).
+        NextButton.Content = Loc.Get(_step == 2 ? "Wizard.Finish" : "Wizard.Next");
+        NextButton.IsEnabled = true;
     }
 
     private void StyleStep(Border pill, TextBlock label, int index)
@@ -289,7 +218,20 @@ public partial class SetupWizardWindow : Window
         => WindowChromeUtil.DragOrToggle(this, e, allowMaximize: false);
 
     private void Close_Click(object sender, RoutedEventArgs e)
-        => Close();
+        => SkipAndClose();
+
+    private void Skip_Click(object sender, RoutedEventArgs e)
+        => SkipAndClose();
+
+    private void SkipAndClose()
+    {
+        if (_busy) return;
+        ApplyPreferencesToSettings();
+        SetupWizard.MarkComplete(_settings);
+        DialogResult = false;
+        _allowClose = true;
+        Close();
+    }
 
     private void RefreshInstallUi()
     {
@@ -302,21 +244,23 @@ public partial class SetupWizardWindow : Window
                 : "Wizard.Install.MtMissing")
             : Loc.Get("Wizard.Install.MtSkipped");
 
-        var need = SetupWizard.NeedsInstall(_settings);
+        var needCore = SetupWizard.NeedsInstall(_settings);
+        var needMt = SetupWizard.NeedsOptionalMtInstall(_settings);
+        var need = needCore || needMt;
         DownloadAllButton.Visibility = need && !_busy ? Visibility.Visible : Visibility.Collapsed;
         DownloadAllButton.IsEnabled = need && !_busy && CanStartInstall();
 
         InstallBlockHint.Visibility = Visibility.Collapsed;
-        if (!SetupWizard.IsCoreReady(_settings)
-            && MpvLocator.Find() is null
-            && FirstRunHelp.FindFetchMpvScript() is null)
+        if (!_detect.HasMpv && FirstRunHelp.FindFetchMpvScript() is null)
         {
             InstallBlockHint.Text = Loc.Get("Wizard.Mpv.NoScript");
             InstallBlockHint.Visibility = Visibility.Visible;
         }
         else if (need && !_busy)
         {
-            InstallBlockHint.Text = Loc.Get("Wizard.Install.BlockHint");
+            InstallBlockHint.Text = Loc.Get(needCore
+                ? "Wizard.Install.BlockHintOptional"
+                : "Wizard.Install.MtOptionalHint");
             InstallBlockHint.Visibility = Visibility.Visible;
         }
 
@@ -337,8 +281,6 @@ public partial class SetupWizardWindow : Window
         {
             Loc.Get(_detect.HasMpv ? "Wizard.Done.MpvOk" : "Wizard.Done.MpvMissing"),
             Loc.Get(_detect.HasAsrModel ? "Wizard.Done.AsrOk" : "Wizard.Done.AsrMissing"),
-            Loc.Format("Wizard.Done.Models", _detect.ModelsRoot),
-            Loc.Format("Wizard.Done.Runtime", _detect.AdvancedLlmRoot),
         };
 
         if (_settings.TranslateEnabled)
@@ -351,32 +293,14 @@ public partial class SetupWizardWindow : Window
             lines.Add(Loc.Get("Wizard.Done.MtDisabled"));
         }
 
-        lines.Add(Loc.Get(AutoPlayBox.IsChecked != false ? "Wizard.Done.AutoPlayOn" : "Wizard.Done.AutoPlayOff"));
-        lines.Add(Loc.Get(SubtitleCatBox.IsChecked == true ? "Wizard.Done.OnlineOn" : "Wizard.Done.OnlineOff"));
-        lines.Add(Loc.Get(PlayImmediatelyBox.IsChecked == true
-            ? "Wizard.Done.PlayImmediateOn"
-            : WaitFirstZhBox.IsChecked == true
-                ? "Wizard.Done.WaitZhOn"
-                : "Wizard.Done.WaitFirstBatch"));
         lines.Add(Loc.Get(AssociatePlaybackBox.IsChecked == true ? "Wizard.Done.AssocOn" : "Wizard.Done.AssocOff"));
         DoneSummary.Text = string.Join(Environment.NewLine, lines);
     }
 
     private void RefreshPreferenceGates()
     {
-        var translateOn = TranslateBox.IsChecked == true;
-        var autoPreview = AutoPreviewBox.IsChecked != false;
-        var autoPlay = AutoPlayBox.IsChecked != false;
-
-        TranslateTargetPanel.IsEnabled = translateOn;
+        TranslateTargetPanel.IsEnabled = TranslateBox.IsChecked == true;
         MtStatusLine.Visibility = Visibility.Visible;
-
-        var waitDepsOk = translateOn && autoPreview && autoPlay;
-        PlayImmediatelyBox.IsEnabled = waitDepsOk;
-        WaitFirstZhBox.IsEnabled = waitDepsOk && PlayImmediatelyBox.IsChecked != true;
-        WaitZhMinutesPanel.IsEnabled = waitDepsOk
-                                       && PlayImmediatelyBox.IsChecked != true
-                                       && WaitFirstZhBox.IsChecked == true;
     }
 
     private void Pref_Changed(object sender, RoutedEventArgs e)
@@ -429,7 +353,7 @@ public partial class SetupWizardWindow : Window
     {
         if (_busy) return;
 
-        if (!SetupWizard.NeedsInstall(_settings))
+        if (!SetupWizard.NeedsInstall(_settings) && !SetupWizard.NeedsOptionalMtInstall(_settings))
         {
             if (advanceOnSuccess)
                 ShowStep(2);
@@ -442,6 +366,8 @@ public partial class SetupWizardWindow : Window
         {
             InstallBlockHint.Text = Loc.Get("Wizard.Mpv.NoScript");
             InstallBlockHint.Visibility = Visibility.Visible;
+            if (advanceOnSuccess)
+                ShowStep(2);
             return;
         }
 
@@ -467,7 +393,7 @@ public partial class SetupWizardWindow : Window
                 _workCts.Token);
             _detect = SetupWizard.Detect(_settings);
             InstallProgress.Text = Loc.Get("Wizard.Install.Ready");
-            if (advanceOnSuccess && SetupWizard.CanProceedFromInstall(_settings))
+            if (advanceOnSuccess)
                 ShowStep(2);
             else
                 RefreshInstallUi();
@@ -494,6 +420,8 @@ public partial class SetupWizardWindow : Window
     {
         _busy = busy;
         BackButton.IsEnabled = !busy;
+        SkipButton.IsEnabled = !busy;
+        SkipButton.Visibility = busy ? Visibility.Collapsed : Visibility.Visible;
         UiLanguageBox.IsEnabled = !busy;
         DownloadAllButton.IsEnabled = !busy && CanStartInstall();
         RefreshNextButton();
@@ -528,18 +456,6 @@ public partial class SetupWizardWindow : Window
 
         if (_step == 1)
         {
-            if (SetupWizard.NeedsInstall(_settings))
-            {
-                await RunInstallAsync(advanceOnSuccess: true);
-                return;
-            }
-
-            if (!SetupWizard.CanProceedFromInstall(_settings))
-            {
-                RefreshInstallUi();
-                return;
-            }
-
             ShowStep(2);
             return;
         }
@@ -553,9 +469,8 @@ public partial class SetupWizardWindow : Window
         if (_step == 2 && !TryApplyPlaybackAssociationChoice())
             return;
 
-        if (success)
-            SetupWizard.MarkComplete(_settings);
-        _completed = success;
+        ApplyPreferencesToSettings();
+        SetupWizard.MarkComplete(_settings);
         DialogResult = success;
         _allowClose = true;
         Close();
@@ -571,10 +486,17 @@ public partial class SetupWizardWindow : Window
             _workCts?.Cancel();
             for (var i = 0; i < 80 && _busy; i++)
                 await Task.Delay(50).ConfigureAwait(true);
+            ApplyPreferencesToSettings();
+            SetupWizard.MarkComplete(_settings);
             _allowClose = true;
-            _completed = false;
             await Dispatcher.InvokeAsync(Close, System.Windows.Threading.DispatcherPriority.Background);
+            return;
         }
+
+        // X close = skip: dismiss tips so the wizard does not loop.
+        ApplyPreferencesToSettings();
+        SetupWizard.MarkComplete(_settings);
+        _allowClose = true;
     }
 
     private static void SelectComboValue(ComboBox box, string value, string fallback)
@@ -582,31 +504,5 @@ public partial class SetupWizardWindow : Window
         box.SelectedValue = value;
         if (box.SelectedItem is null)
             box.SelectedValue = fallback;
-    }
-
-    private static string NormalizeWaitZhMinutes(double minutes)
-    {
-        var options = new[] { 0, 0.5, 1, 2, 3, 5, 10 };
-        var best = options[0];
-        var bestDist = double.MaxValue;
-        foreach (var o in options)
-        {
-            var d = Math.Abs(o - minutes);
-            if (d < bestDist)
-            {
-                bestDist = d;
-                best = o;
-            }
-        }
-
-        return best.ToString(CultureInfo.InvariantCulture);
-    }
-
-    private static double ParseWaitZhMinutes(string? raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw)) return 1;
-        return double.TryParse(raw.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v)
-            ? Math.Clamp(v, 0, 30)
-            : 1;
     }
 }

@@ -42,9 +42,14 @@ public partial class MainWindow
         }
 
         if (SetupWizard.ShouldShow(_settings))
+        {
             SetupWizardWindow.Show(this, _settings);
-        else
-            OpenSettings(SettingsWindow.TabAdvanced);
+            RefreshHealthIndicator();
+            return;
+        }
+
+        // Missing ASR / translation → Models tab (not Advanced).
+        OpenSettings(SettingsWindow.TabModels);
     }
 
     private async Task<bool?> OfferEnglishSourceChoiceAsync()
@@ -63,6 +68,17 @@ public partial class MainWindow
         };
     }
 
+    private async Task<bool> ConfirmAsrModelDownloadAsync()
+    {
+        var result = await Dispatcher.InvokeAsync(() => MessageBox.Show(
+            this,
+            Loc.Get("Main.AsrDownload.Confirm"),
+            "Transub Player",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question));
+        return result == MessageBoxResult.Yes;
+    }
+
     private void ShortcutsHelp_Click(object sender, RoutedEventArgs e)
         => HelpWindow.Show(this, HelpWindow.HelpKind.Shortcuts, _settings);
 
@@ -76,17 +92,7 @@ public partial class MainWindow
         => await RetryPreviewCoreAsync();
 
     private async void InstallPresetAction_Click(object sender, RoutedEventArgs e)
-    {
-        if (_preview?.PendingGapReport is not { HasGaps: true } report) return;
-        var choice = await OfferPresetSetupAsync(report);
-        if (choice == PresetSetupChoice.Cancel) return;
-        if (_preview is null) return;
-        RefreshPresetUi();
-        RefreshPlaybackEnabled();
-        if (_preview.PresetInstallAvailable) return;
-        if (HasMedia && _preview.ShowPreviewChrome)
-            await RetryPreviewCoreAsync();
-    }
+        => await InstallPresetAction_ClickAsync();
 
     private void WaitZhSkip_Click(object sender, RoutedEventArgs e)
         => _preview?.SkipWaitForFirstZh();

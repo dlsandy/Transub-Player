@@ -143,6 +143,8 @@ public sealed class AppSettings
     public string VideoEnhance { get; set; } = VideoEnhanceModes.Off;
     /// <summary>Absolute path to active LUT (.cube/.3dl/.hald). Empty = off (unless sidecar auto-applies).</summary>
     public string LutPath { get; set; } = "";
+    /// <summary>LUT mix strength 0–100 (100 = full LUT). Default 100.</summary>
+    public int LutStrength { get; set; } = 100;
     /// <summary>When true, same-stem .cube/.3dl/.hald next to the video overrides the global LUT.</summary>
     public bool LutAutoSidecar { get; set; } = true;
     /// <summary>mpv brightness (−100…100).</summary>
@@ -163,6 +165,19 @@ public sealed class AppSettings
     public int ColorHighlights { get; set; }
     /// <summary>Sharpen / soft (−100…100).</summary>
     public int ColorSharpness { get; set; }
+    /// <summary>Scene tone master switch. Default off.</summary>
+    public bool SceneToneEnabled { get; set; }
+    /// <summary>
+    /// When true, enable scene tone on each player launch / media open.
+    /// When false (default), launch resets tone-related picture settings.
+    /// </summary>
+    public bool SceneToneAutoOnOpen { get; set; }
+    /// <summary>When true, re-grade on seek / lighting changes during playback.</summary>
+    public bool SceneToneFollow { get; set; } = true;
+    /// <summary>natural | vivid | cinematic | film | atmosphere | era_refresh</summary>
+    public string SceneTonePreference { get; set; } = SceneToneModes.Natural;
+    /// <summary>weak | medium | strong</summary>
+    public string SceneToneIntensity { get; set; } = SceneToneIntensities.Medium;
 
     public ColorGradeParams GetColorGrade()
     {
@@ -208,6 +223,86 @@ public sealed class AppSettings
             SaveSoon();
     }
 
+    public SceneTonePreference GetSceneTonePreference()
+        => SceneToneModes.Parse(SceneTonePreference);
+
+    public SceneToneIntensity GetSceneToneIntensity()
+        => SceneToneIntensities.Parse(SceneToneIntensity);
+
+    public void SetSceneToneEnabled(bool enabled, bool saveSoon = true)
+    {
+        SceneToneEnabled = enabled;
+        if (saveSoon)
+            SaveSoon();
+    }
+
+    public void SetSceneToneAutoOnOpen(bool autoOnOpen, bool saveSoon = true)
+    {
+        SceneToneAutoOnOpen = autoOnOpen;
+        if (saveSoon)
+            SaveSoon();
+    }
+
+    public void SetSceneToneFollow(bool follow, bool saveSoon = true)
+    {
+        SceneToneFollow = follow;
+        if (saveSoon)
+            SaveSoon();
+    }
+
+    /// <summary>
+    /// Apply launch policy for scene tone / color grade / LUT.
+    /// Auto-on → ensure enabled; otherwise wipe picture tone back to defaults.
+    /// </summary>
+    public void ApplySceneToneStartupPolicy()
+    {
+        if (SceneToneAutoOnOpen)
+        {
+            if (SceneToneEnabled)
+                return;
+            SceneToneEnabled = true;
+            SaveSoon();
+            return;
+        }
+
+        var gradeDefault = GetColorGrade().IsDefault;
+        var alreadyClean = !SceneToneEnabled
+            && gradeDefault
+            && string.IsNullOrWhiteSpace(LutPath)
+            && LutStrength == 100;
+        if (alreadyClean)
+            return;
+
+        SceneToneEnabled = false;
+        LutPath = "";
+        LutStrength = 100;
+        SetColorGrade(new ColorGradeParams(), saveSoon: false);
+        SaveSoon();
+    }
+
+    public int GetLutStrength() => Math.Clamp(LutStrength, 0, 100);
+
+    public void SetLutStrength(int strength, bool saveSoon = true)
+    {
+        LutStrength = Math.Clamp(strength, 0, 100);
+        if (saveSoon)
+            SaveSoon();
+    }
+
+    public void SetSceneTonePreference(SceneTonePreference preference, bool saveSoon = true)
+    {
+        SceneTonePreference = SceneToneModes.ToSetting(preference);
+        if (saveSoon)
+            SaveSoon();
+    }
+
+    public void SetSceneToneIntensity(SceneToneIntensity intensity, bool saveSoon = true)
+    {
+        SceneToneIntensity = SceneToneIntensities.ToSetting(intensity);
+        if (saveSoon)
+            SaveSoon();
+    }
+
     // —— 字幕渲染（mpv）——
     public string SubFont { get; set; } = "Microsoft YaHei";
     public int SubFontSize { get; set; } = 42;
@@ -223,8 +318,10 @@ public sealed class AppSettings
 
     /// <summary>Update mirror: auto (region) | github | gitcode.</summary>
     public string UpdateSource { get; set; } = AppUpdateEndpoints.Auto;
-    /// <summary>When true, quietly check for a newer portable build about once per day. Default on.</summary>
+    /// <summary>When true, quietly check for a newer build on startup (throttled by <see cref="UpdateCheckFrequency"/>). Default on.</summary>
     public bool CheckUpdatesOnStartup { get; set; } = true;
+    /// <summary>Startup check cadence: daily | weekly | monthly. Default weekly.</summary>
+    public string UpdateCheckFrequency { get; set; } = UpdateCheckFrequencies.Weekly;
     /// <summary>ISO-8601 UTC of last successful or attempted update check.</summary>
     public string LastUpdateCheckUtc { get; set; } = "";
 
@@ -314,6 +411,7 @@ public sealed class AppSettings
             return _session;
 
         _session = LoadFromDisk();
+        _session.ApplySceneToneStartupPolicy();
         return _session;
     }
 
@@ -441,6 +539,7 @@ public sealed class AppSettings
         VideoFit = copy.VideoFit;
         VideoEnhance = VideoEnhanceModes.ToSetting(VideoEnhanceModes.Parse(copy.VideoEnhance));
         LutPath = copy.LutPath ?? "";
+        LutStrength = Math.Clamp(copy.LutStrength, 0, 100);
         LutAutoSidecar = copy.LutAutoSidecar;
         ColorBrightness = ColorGradeParams.Clamp(copy.ColorBrightness);
         ColorContrast = ColorGradeParams.Clamp(copy.ColorContrast);
@@ -451,6 +550,11 @@ public sealed class AppSettings
         ColorShadows = ColorGradeParams.Clamp(copy.ColorShadows);
         ColorHighlights = ColorGradeParams.Clamp(copy.ColorHighlights);
         ColorSharpness = ColorGradeParams.Clamp(copy.ColorSharpness);
+        SceneToneEnabled = copy.SceneToneEnabled;
+        SceneToneAutoOnOpen = copy.SceneToneAutoOnOpen;
+        SceneToneFollow = copy.SceneToneFollow;
+        SceneTonePreference = SceneToneModes.ToSetting(SceneToneModes.Parse(copy.SceneTonePreference));
+        SceneToneIntensity = SceneToneIntensities.ToSetting(SceneToneIntensities.Parse(copy.SceneToneIntensity));
         SubFont = copy.SubFont;
         SubFontSize = copy.SubFontSize;
         SubBold = copy.SubBold;
@@ -461,6 +565,7 @@ public sealed class AppSettings
         SubtitleSource = copy.SubtitleSource;
         UpdateSource = AppUpdateEndpoints.Normalize(copy.UpdateSource);
         CheckUpdatesOnStartup = copy.CheckUpdatesOnStartup;
+        UpdateCheckFrequency = UpdateCheckFrequencies.Normalize(copy.UpdateCheckFrequency);
         LastUpdateCheckUtc = copy.LastUpdateCheckUtc;
         LanShareEnabled = copy.LanShareEnabled;
         LanSharePort = copy.LanSharePort is > 0 and < 65536 ? copy.LanSharePort : 8765;
@@ -525,6 +630,8 @@ public sealed class AppSettings
             settings.AsrGpuDevice = AsrGpuDevices.Normalize(settings.AsrGpuDevice);
             settings.AsrTimingPolish = NormalizeAsrTimingPolish(settings.AsrTimingPolish);
             settings.TranslateModelId = TranslateModels.Normalize(settings.TranslateModelId);
+            settings.UpdateSource = AppUpdateEndpoints.Normalize(settings.UpdateSource);
+            settings.UpdateCheckFrequency = UpdateCheckFrequencies.Normalize(settings.UpdateCheckFrequency);
             if (!root.TryGetProperty("translateTarget", out _))
                 settings.TranslateTarget = TranslateTargets.FromUiLanguage(settings.UiLanguage);
             else

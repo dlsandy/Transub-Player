@@ -87,6 +87,23 @@ internal sealed class PreviewController : IDisposable
     /// <summary>LUT currently pushed to mpv for this media session (null/empty = off).</summary>
     private string? _activeLutPath;
     private bool _lutFromSidecar;
+    private readonly SceneToneController _sceneTone;
+    /// <summary>User LUT path stashed while scene tone owns the look (restored when toggled off).</summary>
+    private string? _lutBeforeSceneTone;
+    private bool _hasLutBeforeSceneTone;
+    private ColorGradeParams? _gradeBeforeSceneTone;
+    private bool _sceneToneFollowPaused;
+    private bool _sceneToneCompareHold;
+    private ColorGradeParams? _compareSavedGrade;
+    private VideoEnhanceMode? _compareSavedEnhance;
+    private string? _compareSavedLut;
+    /// <summary>UTC until which scene-tone must not screenshot (seek bar scrub / key seek).</summary>
+    private long _pictureSeekQuietUntilTicks;
+    private SceneToneUiState _sceneToneUi = new(SceneToneUiPhase.Off, null, SceneTonePreference.Natural, SceneToneIntensity.Medium, true, false);
+    /// <summary>Fired after scene tone writes grade/LUT (UI may reload the panel).</summary>
+    public event Action? SceneToneApplied;
+    /// <summary>Fired when scene-tone UI phase / tag changes.</summary>
+    public event Action? SceneToneUiChanged;
 
     private enum BootstrapPhase
     {
@@ -225,10 +242,15 @@ internal sealed class PreviewController : IDisposable
     public bool IsRetranslating => _retranslatingActive;
     public string WaitZhOverlayTitle { get; private set; } = "";
     public string WaitZhOverlayDetail { get; private set; } = "";
-    /// <summary>Bootstrap dimmer on OpeningPopup — only while paused; playing uses status bar instead.</summary>
+    /// <summary>Bootstrap dimmer on OpeningDimmer — only while paused; playing uses status bar instead.</summary>
     public bool ShowOpeningBootstrap => _bootstrapActive && !_waitingForFirstZh && Paused;
     public string OpeningBootstrapTitle => _bootstrapPhaseTitle;
     public string OpeningBootstrapDetail => _bootstrapPhaseDetail;
+    /// <summary>
+    /// mpv has accepted the current open. UI may dismiss the file-open dimmer even while
+    /// OpenMediaAsync still classifies live vs network VOD (duration probe).
+    /// </summary>
+    public bool MediaSurfaceReady { get; private set; }
     public SubtitleDisplayMode DisplayMode => _displayMode;
     /// <summary>Last 译文/原文/双语 choice (used when display is Off so UI can keep the chip selection).</summary>
     public SubtitleDisplayMode LastContentMode => _lastContentMode;
@@ -327,6 +349,8 @@ internal sealed class PreviewController : IDisposable
     public Func<SubtitleCatPickRequest, Task<SubtitleCatResult?>>? OfferSubtitleCatPickAsync { get; set; }
     /// <summary>English UI + English source: true=install MT, false=ASR only, null=dismiss.</summary>
     public Func<Task<bool?>>? OfferEnglishSourceChoiceAsync { get; set; }
+    /// <summary>Confirm ~1.6 GB turbo download before first open-path fetch. false = skip ASR this session.</summary>
+    public Func<Task<bool>>? ConfirmAsrModelDownloadAsync { get; set; }
 
     public PreviewController(AppSettings settings, MpvHost host, Action<string> status, Action<string> log)
     {
@@ -358,12 +382,30 @@ internal sealed class PreviewController : IDisposable
             () => BuildStatusLine(),
             OnZhFrontierProgress,
             OnZhTranslationFailed);
+        _sceneTone = new SceneToneController(
+            settings,
+            log,
+            isAlive: () => _disposed == 0,
+            tryCaptureFrame: path => _mpv.TryCaptureVideoFrame(path),
+            getPosition: () => Position,
+            isPaused: () => Paused,
+            followPaused: () => _sceneToneFollowPaused || _sceneToneCompareHold,
+            isSeekQuiet: IsPictureSeekQuiet,
+            apply: (grade, lut, pref, announce, gen) =>
+                ApplySceneToneResult(grade, lut, pref, announce, persist: false, expectedMediaGen: gen),
+            status: OnSceneToneUiStatus);
         _mpv.Log += log;
         _mpv.TimeChanged += t =>
         {
             Position = t;
             try { _subs.OnPlaybackPosition(t); }
             catch { /* subtitle sync must not break playback clock */ }
+            try
+            {
+                if (_settings.SceneToneEnabled)
+                    _sceneTone.OnPlaybackClock(t, Paused, Volatile.Read(ref _mediaGeneration));
+            }
+            catch { /* scene-tone follow must not break playback clock */ }
         };
         _mpv.DurationChanged += d =>
         {
@@ -586,7 +628,8 @@ internal sealed class PreviewController : IDisposable
             _mpv.SetSpeed(_settings.Speed <= 0 ? 1.0 : _settings.Speed);
             _mpv.ApplySubtitleSettings(_settings);
             ReapplyActiveLut();
-            ReapplyColorGrade();
+            if (!_settings.SceneToneEnabled)
+                ReapplyColorGrade();
             ReapplyVideoEnhance();
         }
 
@@ -672,12 +715,17 @@ internal sealed class PreviewController : IDisposable
         try
         {
             CancelPreviewRun();
+            await StopLiveAsrAsync().ConfigureAwait(false);
+            _sceneTone.Cancel();
+            // Scene tone: auto-on keeps it; otherwise force off for the next title.
+            ApplySceneToneOpenPolicy();
             ResetSubtitleWaits();
             SavePlaybackPosition();
             await StopStreamRecordSilentlyAsync(ct).ConfigureAwait(false);
 
             // Fast switch: update player and clear old subtitles before waiting on engine cancel.
             MediaPath = path;
+            MediaSurfaceReady = false;
             InvalidateSidecarCache();
             _finishedSub.Disarm();
             UsingExistingSub = false;
@@ -804,12 +852,26 @@ internal sealed class PreviewController : IDisposable
                 if (streamAutoPlay)
                     _mpv.SetPause(false);
                 Paused = !streamAutoPlay;
-                StateChanged?.Invoke();
+                MarkMediaSurfaceReady();
+                RequestSceneToneIfEnabled(path, gen);
 
                 if (MediaSourceHelper.IsScreenCapture(path))
                 {
                     EndBootstrap();
                     PublishStreamStatus(Loc.Get("Main.Status.ScreenCapture"));
+                    return;
+                }
+
+                // Resolved live pages / live-cam URLs never get a seekable duration — skip the
+                // probe so OpenMediaAsync returns and the opening dimmer can clear immediately.
+                var knownLive = streamMeta is not null || MediaSourceHelper.IsLiveCamPage(path);
+                if (knownLive)
+                {
+                    EndBootstrap();
+                    if (streamMeta is not null)
+                        PublishStreamStatus(Loc.Format("Main.Status.LivePlaying", streamMeta.DisplayName));
+                    else
+                        PublishStreamStatus(Loc.Get("Main.Status.StreamPlaybackOnly"));
                     return;
                 }
 
@@ -820,10 +882,7 @@ internal sealed class PreviewController : IDisposable
                 if (!isVod)
                 {
                     EndBootstrap();
-                    if (streamMeta is not null)
-                        PublishStreamStatus(Loc.Format("Main.Status.LivePlaying", streamMeta.DisplayName));
-                    else
-                        PublishStreamStatus(Loc.Get("Main.Status.StreamPlaybackOnly"));
+                    PublishStreamStatus(Loc.Get("Main.Status.StreamPlaybackOnly"));
                     return;
                 }
 
@@ -880,7 +939,10 @@ internal sealed class PreviewController : IDisposable
             if (!await EnsureLoadIntoMpvAsync(path, autoPlay, subtitlePath: existing).ConfigureAwait(false))
                 throw new InvalidOperationException(Loc.Get("Main.Status.MpvLoadFailed"));
             ApplyLutForOpenedMedia(path);
-            ReapplyColorGrade();
+            if (_settings.SceneToneEnabled)
+                RequestSceneToneIfEnabled(path, gen);
+            else
+                ReapplyColorGrade();
             ReapplyVideoEnhance();
             Paused = !autoPlay;
             if (sessionPrefs.HasViewPrefs)
@@ -904,7 +966,7 @@ internal sealed class PreviewController : IDisposable
                 }
             }
 
-            StateChanged?.Invoke();
+            MarkMediaSurfaceReady();
 
             // Stale ASR cancel runs in finally (before ReleaseLiveBusy) so prefetch cannot overlap.
 
@@ -1488,18 +1550,22 @@ internal sealed class PreviewController : IDisposable
         catch (OperationCanceledException)
         {
             // StartPreviewAsync finally / job onFinished own ReleaseLiveBusy.
-            // Wait was armed before cancel — do not leave the overlay stuck forever.
-            if (_waitingForFirstZh && mediaPath is not null && IsCurrentMedia(gen, mediaPath))
-                await FinishWaitForFirstZhOnUiAsync(play: true, "原文提取已取消，已开始播放").ConfigureAwait(false);
+            // Wait was armed before cancel — clear overlay, but do not unpause on shutdown / superseded run.
+            if (_disposed != 0 || mediaPath is null || !IsCurrentMedia(gen, mediaPath))
+                return;
+            if (!ReferenceEquals(Volatile.Read(ref _previewRunCts), runCts) && Volatile.Read(ref _previewRunCts) is not null)
+                return;
+            if (_waitingForFirstZh)
+                await FinishWaitForFirstZhOnUiAsync(play: false, Loc.Get("Main.Status.PreviewCancelled")).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
-            if (mediaPath is null || !IsCurrentMedia(gen, mediaPath))
+            if (_disposed != 0 || mediaPath is null || !IsCurrentMedia(gen, mediaPath))
                 return;
             MarkPreviewFailed(ex.Message);
             // If ASR job already started, onFinished will release; otherwise finally did.
             if (_waitingForFirstZh)
-                await FinishWaitForFirstZhOnUiAsync(play: true, "原文提取启动失败，已开始播放").ConfigureAwait(false);
+                await FinishWaitForFirstZhOnUiAsync(play: true, Loc.Get("Main.Osd.PreviewFailedPlay")).ConfigureAwait(false);
         }
         finally
         {
@@ -1611,19 +1677,44 @@ internal sealed class PreviewController : IDisposable
 
             SetBootstrapPhase(BootstrapPhase.CheckingModels);
             _status(Loc.Get("Main.Status.CheckingAsr"));
+            var needsAsrDownload = false;
             try
             {
                 var installTarget = ModelPicker.InstallTarget(_settings.AsrModel);
                 var prePacks = await _engine.ProbePacksAsync(ct).ConfigureAwait(false);
-                if (!AsrQualities.IsUsable(installTarget, prePacks)
+                needsAsrDownload = !AsrQualities.IsUsable(installTarget, prePacks)
                     && !(prePacks.IsAsrInstalled(installTarget)
                          || (string.Equals(installTarget, ModelPicker.Turbo, StringComparison.OrdinalIgnoreCase)
-                             && prePacks.TurboInstalled)))
+                             && prePacks.TurboInstalled));
+                if (needsAsrDownload)
                     SetBootstrapPhase(BootstrapPhase.DownloadingModel);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
             }
             catch
             {
-                // probe optional; EnsureAsrModel will retry
+                // Transient probe failure — EnsureAsrModel will retry; do not show a download dialog.
+                needsAsrDownload = false;
+            }
+
+            if (needsAsrDownload && ConfirmAsrModelDownloadAsync is not null)
+            {
+                if (ct.IsCancellationRequested || _disposed != 0)
+                    ct.ThrowIfCancellationRequested();
+                var allow = await ConfirmAsrModelDownloadAsync().ConfigureAwait(false);
+                ThrowIfStaleMedia(gen);
+                if (!allow)
+                {
+                    EndBootstrap();
+                    _status(Loc.Get("Main.Status.AsrDownloadDeclined"));
+                    _previewRetryAvailable = true;
+                    if (_waitingForFirstZh)
+                        FinishWaitForFirstZh(play: true, Loc.Get("Main.Status.AsrDownloadDeclined"));
+                    StateChanged?.Invoke();
+                    return;
+                }
             }
 
             var packs = await _engine.EnsureAsrModelAsync(ct).ConfigureAwait(false);
@@ -1639,7 +1730,7 @@ internal sealed class PreviewController : IDisposable
                     EndBootstrap();
                     _status(Loc.Get("Main.Status.PresetCancelled"));
                     if (_waitingForFirstZh)
-                        FinishWaitForFirstZh(play: true, "原文提取未启动，已开始播放");
+                        FinishWaitForFirstZh(play: true, Loc.Get("Main.Osd.PreviewNotStartedPlay"));
                     StateChanged?.Invoke();
                     return;
                 }
@@ -2103,12 +2194,15 @@ internal sealed class PreviewController : IDisposable
     }
 
     /// <summary>
-    /// Poll time-pos / duration for light-IPC streams (no observe_property flood).
-    /// Also runs while paused so VOD HLS can discover duration and show the seek bar.
+    /// Poll time-pos / duration. Required for live light-IPC (no observe_property);
+    /// also backfills local playback when property-change drain lags behind the first frames.
     /// </summary>
     public void TickLiveClock()
     {
-        if (!_mpv.LiveLightIpc || !_mpv.IsRunning)
+        if (!_mpv.IsRunning)
+            return;
+        // Once observes are healthy, skip get_property chatter for local files.
+        if (!_mpv.LiveLightIpc && Duration > 1 && Position > 0.5)
             return;
         if (Interlocked.CompareExchange(ref _liveClockPollBusy, 1, 0) != 0)
             return;
@@ -2276,12 +2370,33 @@ internal sealed class PreviewController : IDisposable
     /// </summary>
     private void OnUserSeek()
     {
+        // Keep scene-tone / enhance adapt off the libmpv lock while the seek bar is active.
+        NotePictureSeekQuiet(1200);
         _lagPastReadySinceUtc = null;
         _subs.FlushPendingSubReload();
         // Fire-and-forget is safe: TryTranslatePendingAsync is single-flight via _translateBusy.
         _ = _subs.TryTranslatePendingAsync();
         StateChanged?.Invoke();
     }
+
+    private void NotePictureSeekQuiet(int milliseconds)
+    {
+        var until = DateTime.UtcNow.AddMilliseconds(milliseconds).Ticks;
+        while (true)
+        {
+            var cur = Interlocked.Read(ref _pictureSeekQuietUntilTicks);
+            if (until <= cur)
+                break;
+            if (Interlocked.CompareExchange(ref _pictureSeekQuietUntilTicks, until, cur) == cur)
+                break;
+        }
+
+        try { _mpv.NoteSeekQuiet(milliseconds); }
+        catch { /* player may be down */ }
+    }
+
+    private bool IsPictureSeekQuiet()
+        => DateTime.UtcNow.Ticks < Interlocked.Read(ref _pictureSeekQuietUntilTicks);
 
     /// <summary>Frontier the current display mode can follow (same rule as lag OSD).</summary>
     public double EffectiveReadyFrontier()
@@ -2385,7 +2500,7 @@ internal sealed class PreviewController : IDisposable
         PushLut(path, announce: _lutFromSidecar);
     }
 
-    /// <summary>User-picked LUT from the 调色 menu. Empty/null clears and clears the saved path.</summary>
+    /// <summary>User-picked LUT from the 影调 menu. Empty/null clears and clears the saved path.</summary>
     public void SetLutPath(string? lutPath, bool persist = true)
     {
         _lutFromSidecar = false;
@@ -2413,8 +2528,21 @@ internal sealed class PreviewController : IDisposable
     private void ReapplyActiveLut()
     {
         if (!_mpv.IsRunning) return;
-        try { _mpv.ApplyLut3d(_activeLutPath); }
+        try { _mpv.ApplyLut3d(_activeLutPath, _settings.GetLutStrength()); }
         catch (Exception ex) { _log("LUT 重应用失败 · " + ex.Message); }
+    }
+
+    public int GetLutStrength() => _settings.GetLutStrength();
+
+    public void SetLutStrength(int strength)
+    {
+        strength = Math.Clamp(strength, 0, 100);
+        if (_settings.GetLutStrength() == strength)
+            return;
+        _settings.SetLutStrength(strength, saveSoon: true);
+        if (!_mpv.IsRunning) return;
+        try { _mpv.SetLutStrength(strength); }
+        catch (Exception ex) { _log("LUT 强度失败 · " + ex.Message); }
     }
 
     private void ReapplyColorGrade()
@@ -2427,11 +2555,29 @@ internal sealed class PreviewController : IDisposable
     private void ReapplyVideoEnhance()
     {
         if (!_mpv.IsRunning) return;
-        try { _mpv.ApplyVideoEnhance(_settings.GetVideoEnhanceMode()); }
+        try
+        {
+            // Compare-hold already forced Off; skip content resolve + apply spam.
+            if (_sceneToneCompareHold)
+            {
+                _mpv.ApplyVideoEnhance(VideoEnhanceMode.Off);
+                return;
+            }
+
+            var mode = _settings.GetVideoEnhanceMode();
+            var content = mode == VideoEnhanceMode.Off
+                ? VideoEnhanceContentKind.General
+                : VideoEnhanceContent.Resolve(MediaPath, MatchedScene ?? ActiveScene);
+            _mpv.ApplyVideoEnhance(mode, content);
+        }
         catch (Exception ex) { _log("画质增强重应用失败 · " + ex.Message); }
     }
 
     public VideoEnhanceMode GetVideoEnhanceMode() => _settings.GetVideoEnhanceMode();
+
+    /// <summary>True when Y-hold compare can bypass scene tone and/or picture enhance.</summary>
+    public bool CanPictureCompare
+        => _settings.SceneToneEnabled || GetVideoEnhanceMode() != VideoEnhanceMode.Off;
 
     /// <summary>Persist and apply real-time enhance preset; OSD when <paramref name="announce"/>.</summary>
     public void SetVideoEnhanceMode(VideoEnhanceMode mode, bool persist = true, bool announce = true)
@@ -2441,9 +2587,18 @@ internal sealed class PreviewController : IDisposable
         else
             _settings.VideoEnhance = VideoEnhanceModes.ToSetting(mode);
 
-        if (_mpv.IsRunning)
+        if (persist)
+            PersistVideoEnhancePrefs();
+
+        if (_mpv.IsRunning && !_sceneToneCompareHold)
         {
-            try { _mpv.ApplyVideoEnhance(mode); }
+            try
+            {
+                var content = mode == VideoEnhanceMode.Off
+                    ? VideoEnhanceContentKind.General
+                    : VideoEnhanceContent.Resolve(MediaPath, MatchedScene ?? ActiveScene);
+                _mpv.ApplyVideoEnhance(mode, content);
+            }
             catch (Exception ex) { _log("画质增强应用失败 · " + ex.Message); }
         }
 
@@ -2456,6 +2611,13 @@ internal sealed class PreviewController : IDisposable
         var next = VideoEnhanceModes.Cycle(GetVideoEnhanceMode());
         SetVideoEnhanceMode(next, persist: true, announce: announce);
         return next;
+    }
+
+    private void PersistVideoEnhancePrefs()
+    {
+        if (string.IsNullOrWhiteSpace(MediaPath) || MediaSourceHelper.IsNonLocalMedia(MediaPath))
+            return;
+        PlaybackPositionStore.UpdateVideoEnhancePrefs(MediaPath, _settings.VideoEnhance);
     }
 
     public ColorGradeParams GetColorGrade() => _settings.GetColorGrade();
@@ -2499,6 +2661,369 @@ internal sealed class PreviewController : IDisposable
     public void ResetColorGrade(bool announce = true)
         => SetColorGrade(new ColorGradeParams(), persist: true, announce: announce);
 
+    public bool SceneToneEnabled => _settings.SceneToneEnabled;
+    public bool SceneToneFollow => _settings.SceneToneFollow;
+    public bool SceneToneFollowPaused => _sceneToneFollowPaused;
+    public SceneToneUiState SceneToneUi => _sceneToneUi;
+
+    public SceneTonePreference GetSceneTonePreference() => _settings.GetSceneTonePreference();
+    public SceneToneIntensity GetSceneToneIntensity() => _settings.GetSceneToneIntensity();
+
+    public void SetSceneToneEnabled(bool enabled)
+    {
+        if (enabled == _settings.SceneToneEnabled)
+            return;
+
+        _settings.SetSceneToneEnabled(enabled, saveSoon: true);
+        PersistSceneTonePrefs();
+        if (!enabled)
+        {
+            _sceneToneFollowPaused = false;
+            EndCompareHoldInternal(restore: false);
+            _sceneTone.Cancel();
+            RestoreLutBeforeSceneTone();
+            return;
+        }
+
+        _sceneToneFollowPaused = false;
+        StashLutBeforeSceneTone();
+        RequestSceneToneIfEnabled(MediaPath, Volatile.Read(ref _mediaGeneration), force: true);
+    }
+
+    public void SetSceneToneFollow(bool follow)
+    {
+        if (follow == _settings.SceneToneFollow)
+            return;
+        _settings.SetSceneToneFollow(follow, saveSoon: true);
+        PersistSceneTonePrefs();
+        _sceneTone.NotifyUiRefresh();
+        if (follow && _settings.SceneToneEnabled && !_sceneToneFollowPaused)
+            RequestSceneToneIfEnabled(MediaPath, Volatile.Read(ref _mediaGeneration), force: true);
+    }
+
+    public void SetSceneTonePreference(SceneTonePreference preference)
+    {
+        var next = SceneToneModes.ToSetting(preference);
+        var prefChanged = !string.Equals(
+            _settings.SceneTonePreference,
+            next,
+            StringComparison.OrdinalIgnoreCase);
+        if (prefChanged)
+        {
+            _settings.SetSceneTonePreference(preference, saveSoon: true);
+            PersistSceneTonePrefs();
+        }
+
+        // Selecting a look implies the user wants scene tone on.
+        if (!_settings.SceneToneEnabled)
+        {
+            SetSceneToneEnabled(true);
+            try { SceneToneUiChanged?.Invoke(); } catch { /* UI */ }
+            return;
+        }
+
+        if (!prefChanged)
+            return;
+
+        _sceneToneFollowPaused = false;
+        RequestSceneToneIfEnabled(MediaPath, Volatile.Read(ref _mediaGeneration), force: true);
+    }
+
+    public void SetSceneToneIntensity(SceneToneIntensity intensity)
+    {
+        var next = SceneToneIntensities.ToSetting(intensity);
+        if (string.Equals(_settings.SceneToneIntensity, next, StringComparison.OrdinalIgnoreCase))
+            return;
+        _settings.SetSceneToneIntensity(intensity, saveSoon: true);
+        PersistSceneTonePrefs();
+        if (!_settings.SceneToneEnabled)
+        {
+            _sceneTone.NotifyUiRefresh();
+            return;
+        }
+
+        RequestSceneToneIfEnabled(MediaPath, Volatile.Read(ref _mediaGeneration), force: true);
+    }
+
+    /// <summary>User edited sliders / LUT — pause follow, keep auto master on.</summary>
+    public void PauseSceneToneFollowFromManualEdit()
+    {
+        if (!_settings.SceneToneEnabled || _sceneToneFollowPaused)
+            return;
+        _sceneToneFollowPaused = true;
+        // Drop in-flight samples so a late apply cannot overwrite the manual edit.
+        _sceneTone.AbortInFlight();
+        _log("场景影调 · 已暂停跟随");
+        try { SceneToneUiChanged?.Invoke(); } catch { /* UI */ }
+    }
+
+    public void ResumeSceneToneFollow()
+    {
+        if (!_settings.SceneToneEnabled)
+            return;
+        _sceneToneFollowPaused = false;
+        RequestSceneToneIfEnabled(MediaPath, Volatile.Read(ref _mediaGeneration), force: true);
+    }
+
+    /// <summary>Hold to preview picture without scene tone / enhance (Y key / panel).</summary>
+    public void SetSceneToneCompareHold(bool hold)
+    {
+        if (hold)
+        {
+            if (_sceneToneCompareHold || !CanPictureCompare)
+                return;
+            _sceneToneCompareHold = true;
+            if (_settings.SceneToneEnabled)
+            {
+                _compareSavedGrade = GetColorGrade().Clone();
+                _compareSavedLut = _activeLutPath;
+                var before = _gradeBeforeSceneTone?.Clone() ?? new ColorGradeParams();
+                // Apply to mpv only — do not mutate AppSettings (SaveSoon could persist the "before" look).
+                try { if (_mpv.IsRunning) _mpv.ApplyColorGrade(before); }
+                catch (Exception ex) { _log("影调对比失败 · " + ex.Message); }
+                if (!_lutFromSidecar)
+                {
+                    var lut = _hasLutBeforeSceneTone ? _lutBeforeSceneTone : null;
+                    var path = string.IsNullOrWhiteSpace(lut) || !File.Exists(lut) ? null : Path.GetFullPath(lut);
+                    try
+                    {
+                        if (_mpv.IsRunning)
+                            _mpv.ApplyLut3d(path, _settings.GetLutStrength());
+                    }
+                    catch (Exception ex) { _log("LUT 对比失败 · " + ex.Message); }
+                }
+            }
+
+            var enhance = GetVideoEnhanceMode();
+            if (enhance != VideoEnhanceMode.Off)
+            {
+                _compareSavedEnhance = enhance;
+                try { _mpv.ApplyVideoEnhance(VideoEnhanceMode.Off); }
+                catch (Exception ex) { _log("画质增强对比失败 · " + ex.Message); }
+            }
+
+            ShowOsd(Loc.Get("Main.Osd.PictureCompare"), 900);
+            return;
+        }
+
+        EndCompareHoldInternal(restore: true);
+    }
+
+    public string SaveSceneToneAsPreset(string? nameHint = null)
+    {
+        var pref = Loc.Get(SceneToneModes.LabelKey(_settings.GetSceneTonePreference()));
+        var name = string.IsNullOrWhiteSpace(nameHint)
+            ? Loc.Format("ColorGrade.SceneTone.SavePreset.DefaultName", pref)
+            : nameHint.Trim();
+        ColorGradeStore.Save(name, GetColorGrade());
+        return name;
+    }
+
+    private void EndCompareHoldInternal(bool restore)
+    {
+        if (!_sceneToneCompareHold)
+            return;
+        _sceneToneCompareHold = false;
+        if (restore && _compareSavedGrade is not null)
+        {
+            try { if (_mpv.IsRunning) _mpv.ApplyColorGrade(_compareSavedGrade); }
+            catch (Exception ex) { _log("影调对比恢复失败 · " + ex.Message); }
+            if (!_lutFromSidecar)
+            {
+                try
+                {
+                    if (_mpv.IsRunning)
+                        _mpv.ApplyLut3d(_compareSavedLut, _settings.GetLutStrength());
+                }
+                catch (Exception ex) { _log("LUT 对比恢复失败 · " + ex.Message); }
+            }
+        }
+
+        _compareSavedGrade = null;
+        _compareSavedLut = null;
+
+        var savedEnhance = _compareSavedEnhance;
+        _compareSavedEnhance = null;
+        if (!restore)
+            return;
+
+        if (savedEnhance is { } enhance)
+        {
+            try
+            {
+                var content = enhance == VideoEnhanceMode.Off
+                    ? VideoEnhanceContentKind.General
+                    : VideoEnhanceContent.Resolve(MediaPath, MatchedScene ?? ActiveScene);
+                _mpv.ApplyVideoEnhance(enhance, content);
+            }
+            catch (Exception ex) { _log("画质增强恢复失败 · " + ex.Message); }
+        }
+        else
+            ReapplyVideoEnhance();
+    }
+
+    private void RequestSceneToneIfEnabled(string? path, int gen, bool force = false)
+    {
+        if (_disposed != 0 || !_settings.SceneToneEnabled)
+            return;
+
+        StashLutBeforeSceneTone();
+
+        var pref = _settings.GetSceneTonePreference();
+        var intensity = _settings.GetSceneToneIntensity();
+        var quick = SceneToneMapper.Map(pref, metrics: null, intensity);
+        var quickLut = string.IsNullOrWhiteSpace(quick.LutId) ? null : LutPresets.PathForId(quick.LutId);
+        // Baseline before metrics — apply visually but do not persist (avoids double hwdec + SaveSoon race).
+        ApplySceneToneResult(quick.Grade, quickLut, pref, announce: false, persist: false);
+
+        var durationHint = Duration > 1 ? Duration : 0;
+        if (force)
+            _sceneTone.RequestNow(path, gen, _lifetimeCts.Token, durationHint);
+        else
+            _sceneTone.Request(path, gen, _lifetimeCts.Token, durationHint);
+    }
+
+    private void ApplySceneToneResult(
+        ColorGradeParams grade,
+        string? lutPath,
+        SceneTonePreference preference,
+        bool announce,
+        bool persist = true,
+        int? expectedMediaGen = null)
+    {
+        if (_disposed != 0 || !_settings.SceneToneEnabled || _sceneToneCompareHold)
+            return;
+        if (_sceneToneFollowPaused && expectedMediaGen is not null)
+            return;
+        if (expectedMediaGen is int gen && gen != Volatile.Read(ref _mediaGeneration))
+            return;
+
+        if (!_host.Dispatcher.CheckAccess())
+        {
+            try
+            {
+                _host.Dispatcher.BeginInvoke(() =>
+                    ApplySceneToneResult(grade, lutPath, preference, announce, persist, expectedMediaGen));
+            }
+            catch { /* closing */ }
+            return;
+        }
+
+        // Re-check after marshal — media may have switched while queued.
+        if (_disposed != 0 || !_settings.SceneToneEnabled || _sceneToneCompareHold)
+            return;
+        if (_sceneToneFollowPaused && expectedMediaGen is not null)
+            return;
+        if (expectedMediaGen is int gen2 && gen2 != Volatile.Read(ref _mediaGeneration))
+            return;
+
+        SetColorGrade(grade, persist: persist, announce: false);
+
+        if (!_lutFromSidecar)
+        {
+            var path = string.IsNullOrWhiteSpace(lutPath) || !File.Exists(lutPath)
+                ? null
+                : Path.GetFullPath(lutPath);
+            PushLut(path, announce: false);
+        }
+
+        if (announce)
+        {
+            var tag = _sceneToneUi.SceneTag;
+            var label = Loc.Get(SceneToneModes.LabelKey(preference));
+            ShowOsd(
+                string.IsNullOrWhiteSpace(tag)
+                    ? Loc.Format("Main.Osd.SceneToneApplied", label)
+                    : Loc.Format("Main.Osd.SceneToneAppliedTagged", label, tag),
+                1600);
+        }
+
+        try { SceneToneApplied?.Invoke(); } catch { /* UI hook */ }
+    }
+
+    private void OnSceneToneUiStatus(SceneToneUiState state)
+    {
+        if (!_host.Dispatcher.CheckAccess())
+        {
+            try { _host.Dispatcher.BeginInvoke(() => OnSceneToneUiStatus(state)); }
+            catch { /* closing */ }
+            return;
+        }
+
+        _sceneToneUi = state;
+        try { SceneToneUiChanged?.Invoke(); } catch { /* UI */ }
+        // Do not overwrite ASR / bootstrap status while recognition is active.
+        if (_engine.HasActiveJob || _bootstrapActive || _waitingForFirstZh)
+            return;
+        if (state.Phase == SceneToneUiPhase.BaselineOnly)
+            PublishStatus(Loc.Get("Main.Status.SceneToneBaseline"));
+        else if (state.Phase is SceneToneUiPhase.Active or SceneToneUiPhase.Following
+                 && !string.IsNullOrWhiteSpace(state.SceneTag)
+                 && ShowPreviewChrome)
+            PublishStatus(Loc.Format("Main.Status.SceneTone", Loc.Get(SceneToneModes.LabelKey(state.Preference)), state.SceneTag));
+    }
+
+    private void StashLutBeforeSceneTone()
+    {
+        if (_hasLutBeforeSceneTone)
+            return;
+        _lutBeforeSceneTone = _settings.LutPath ?? "";
+        _gradeBeforeSceneTone = GetColorGrade().Clone();
+        _hasLutBeforeSceneTone = true;
+    }
+
+    private void RestoreLutBeforeSceneTone()
+    {
+        if (!_hasLutBeforeSceneTone)
+            return;
+        var restored = _lutBeforeSceneTone ?? "";
+        var grade = _gradeBeforeSceneTone?.Clone() ?? new ColorGradeParams();
+        ClearLutBeforeSceneToneStash();
+        _settings.LutPath = restored;
+        _settings.SaveSoon();
+        SetColorGrade(grade, persist: true, announce: false);
+        if (!_lutFromSidecar)
+        {
+            var path = string.IsNullOrWhiteSpace(restored) || !File.Exists(restored)
+                ? null
+                : Path.GetFullPath(restored);
+            PushLut(path, announce: false);
+        }
+
+        try { SceneToneApplied?.Invoke(); } catch { /* UI hook */ }
+    }
+
+    /// <summary>Write stashed pre-tone grade/LUT back into settings without touching mpv.</summary>
+    private void RestoreSettingsFromSceneToneStash()
+    {
+        if (!_hasLutBeforeSceneTone) return;
+        var restored = _lutBeforeSceneTone ?? "";
+        var grade = _gradeBeforeSceneTone?.Clone() ?? new ColorGradeParams();
+        ClearLutBeforeSceneToneStash();
+        _settings.LutPath = restored;
+        _settings.SetColorGrade(grade, saveSoon: false);
+    }
+
+    private void ClearLutBeforeSceneToneStash()
+    {
+        _hasLutBeforeSceneTone = false;
+        _lutBeforeSceneTone = null;
+        _gradeBeforeSceneTone = null;
+    }
+
+    private void PersistSceneTonePrefs()
+    {
+        if (string.IsNullOrWhiteSpace(MediaPath) || MediaSourceHelper.IsNonLocalMedia(MediaPath))
+            return;
+        // Enabled is session-only (not remembered). Preference / intensity / follow still are.
+        PlaybackPositionStore.UpdateSceneTonePrefs(
+            MediaPath,
+            enabled: false,
+            _settings.SceneTonePreference,
+            _settings.SceneToneIntensity,
+            _settings.SceneToneFollow);
+    }
+
     private string? ResolveSettingsLutPath()
     {
         var raw = _settings.LutPath;
@@ -2521,7 +3046,7 @@ internal sealed class PreviewController : IDisposable
 
         try
         {
-            if (!_mpv.ApplyLut3d(path))
+            if (!_mpv.ApplyLut3d(path, _settings.GetLutStrength()))
             {
                 _log("LUT 应用失败 · " + (path ?? "(off)"));
                 if (announce)
@@ -3154,6 +3679,68 @@ internal sealed class PreviewController : IDisposable
                 _settings.SaveSoon();
             }
         }
+
+        ApplyRememberedSceneTonePrefs(prefs);
+        ApplyRememberedVideoEnhancePrefs(prefs);
+    }
+
+    private void ApplyRememberedSceneTonePrefs(MediaSessionPrefs prefs)
+    {
+        if (prefs.SceneTonePreference is { } prefRaw && !string.IsNullOrWhiteSpace(prefRaw))
+            _settings.SceneTonePreference = SceneToneModes.ToSetting(SceneToneModes.Parse(prefRaw));
+        if (prefs.SceneToneIntensity is { } intenRaw && !string.IsNullOrWhiteSpace(intenRaw))
+            _settings.SceneToneIntensity = SceneToneIntensities.ToSetting(SceneToneIntensities.Parse(intenRaw));
+        if (prefs.SceneToneFollow is bool follow)
+            _settings.SceneToneFollow = follow;
+        // SceneToneEnabled follows SceneToneAutoOnOpen / ApplySceneToneOpenPolicy — not per-title.
+        _settings.SaveSoon();
+        _sceneToneFollowPaused = false;
+        _sceneTone.NotifyUiRefresh();
+    }
+
+    /// <summary>
+    /// Per media open: keep/enable scene tone when auto-on; otherwise force off and restore pre-tone look.
+    /// </summary>
+    private void ApplySceneToneOpenPolicy()
+    {
+        _sceneToneFollowPaused = false;
+        EndCompareHoldInternal(restore: false);
+
+        if (_settings.SceneToneAutoOnOpen)
+        {
+            if (!_settings.SceneToneEnabled)
+            {
+                ClearLutBeforeSceneToneStash();
+                _settings.SetSceneToneEnabled(true, saveSoon: true);
+            }
+            // Keep pre-tone stash across title switches while auto-on stays enabled.
+            // Persist while MediaPath is still the previous title (caller resets path after this).
+            PersistSceneTonePrefs();
+            _sceneTone.NotifyUiRefresh();
+            try { SceneToneUiChanged?.Invoke(); } catch { /* UI */ }
+            return;
+        }
+
+        if (!_settings.SceneToneEnabled)
+        {
+            ClearLutBeforeSceneToneStash();
+            return;
+        }
+
+        _settings.SetSceneToneEnabled(false, saveSoon: true);
+        RestoreLutBeforeSceneTone();
+        // Persist while MediaPath is still the previous title (caller resets path after this).
+        PersistSceneTonePrefs();
+        _sceneTone.NotifyUiRefresh();
+        try { SceneToneUiChanged?.Invoke(); } catch { /* UI */ }
+    }
+
+    private void ApplyRememberedVideoEnhancePrefs(MediaSessionPrefs prefs)
+    {
+        if (prefs.VideoEnhance is not { } raw || string.IsNullOrWhiteSpace(raw))
+            return;
+        _settings.VideoEnhance = VideoEnhanceModes.ToSetting(VideoEnhanceModes.Parse(raw));
+        _settings.SaveSoon();
     }
 
     private void MaybeAnnounceSessionRestored(MediaSessionPrefs prefs)
@@ -3172,6 +3759,9 @@ internal sealed class PreviewController : IDisposable
             parts.Add(ModeUiLabel(SubtitleDisplayModeUtil.Parse(prefs.SubtitleMode)));
         if (prefs.SubDelaySec is double d && Math.Abs(d) >= 0.05)
             parts.Add(Loc.Format("Main.Status.SessionDelay", d >= 0 ? "+" : "", d));
+        if (!string.IsNullOrWhiteSpace(prefs.VideoEnhance)
+            && VideoEnhanceModes.Parse(prefs.VideoEnhance) != VideoEnhanceMode.Off)
+            parts.Add(Loc.Get(VideoEnhanceModes.LabelKey(VideoEnhanceModes.Parse(prefs.VideoEnhance))));
         if (parts.Count == 0) return;
         PublishStatus(Loc.Format("Main.Status.SessionRestored", string.Join(" · ", parts)));
     }
@@ -3342,13 +3932,16 @@ internal sealed class PreviewController : IDisposable
             PreviewPaths.DisplaySrt(mediaPath));
         _subs.WatchSource();
 
+        var liveGen = gen;
         void OnLiveSourceUpdated(string path)
         {
             void Apply()
             {
                 try
                 {
-                    if (_disposed != 0 || string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                    if (_disposed != 0 || liveGen != Volatile.Read(ref _mediaGeneration))
+                        return;
+                    if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
                         return;
                     // Ingest into cue sync (not raw ApplySub) so translate/display modes work.
                     _subs.OnSourceChanged();
@@ -3377,31 +3970,39 @@ internal sealed class PreviewController : IDisposable
         // Keep ASR epoch for the whole live session (not just StartAsync).
         _liveAsrGpuEpoch?.Dispose();
         _liveAsrGpuEpoch = _gpuArb.BeginAsrEpoch();
-        await DemoteTranslateGpuForAsrAsync(ct).ConfigureAwait(false);
-        await _asrPort.EnsureReadyAsync(ct).ConfigureAwait(false);
-        ThrowIfStaleMedia(gen);
+        try
+        {
+            await DemoteTranslateGpuForAsrAsync(ct).ConfigureAwait(false);
+            await _asrPort.EnsureReadyAsync(ct).ConfigureAwait(false);
+            ThrowIfStaleMedia(gen);
 
-        var lang = string.IsNullOrWhiteSpace(_settings.SourceLanguage) || _settings.SourceLanguage == "auto"
-            ? (SensedSourceLanguage ?? ActiveScene.Language ?? "auto")
-            : _settings.SourceLanguage;
+            var lang = string.IsNullOrWhiteSpace(_settings.SourceLanguage) || _settings.SourceLanguage == "auto"
+                ? (SensedSourceLanguage ?? ActiveScene.Language ?? "auto")
+                : _settings.SourceLanguage;
 
-        // Tie to controller lifetime, not the one-shot preview-run token.
-        var lifeCt = _lifetimeCts.Token;
-        await _liveAsr.StartAsync(
-            new LiveAsrStartRequest(
-                MediaPath: mediaPath,
-                OutputDirectory: outDir,
-                Language: lang,
-                ExtractMediaPath: _mpvPlayUrl ?? mediaPath,
-                HttpHeaders: _mpvPlayHeaders ?? _streamHeaders),
-            lifeCt).ConfigureAwait(false);
+            // Tie to controller lifetime, not the one-shot preview-run token.
+            var lifeCt = _lifetimeCts.Token;
+            await _liveAsr.StartAsync(
+                new LiveAsrStartRequest(
+                    MediaPath: mediaPath,
+                    OutputDirectory: outDir,
+                    Language: lang,
+                    ExtractMediaPath: _mpvPlayUrl ?? mediaPath,
+                    HttpHeaders: _mpvPlayHeaders ?? _streamHeaders),
+                lifeCt).ConfigureAwait(false);
 
-        if (!string.IsNullOrWhiteSpace(_liveAsr.SourceSrtPath))
-            OnLiveSourceUpdated(_liveAsr.SourceSrtPath);
+            if (!string.IsNullOrWhiteSpace(_liveAsr.SourceSrtPath))
+                OnLiveSourceUpdated(_liveAsr.SourceSrtPath);
 
-        _coverageScheduler.RequestLiveRolling(MediaPath, 0);
-        _openOrch.BumpGeneration();
-        StateChanged?.Invoke();
+            _coverageScheduler.RequestLiveRolling(MediaPath, 0);
+            _openOrch.BumpGeneration();
+            StateChanged?.Invoke();
+        }
+        catch
+        {
+            await StopLiveAsrAsync().ConfigureAwait(false);
+            throw;
+        }
     }
 
     private async Task StopLiveAsrAsync()
@@ -3486,6 +4087,7 @@ internal sealed class PreviewController : IDisposable
         _prefetch?.SetLiveBusy(false);
 
         MediaPath = null;
+        MediaSurfaceReady = false;
         _activeLutPath = null;
         _lutFromSidecar = false;
         try { _finishedSub.Disarm(); } catch { /* ignore */ }
@@ -3504,6 +4106,12 @@ internal sealed class PreviewController : IDisposable
         _translateRunningOnCpu = false;
         _previewRetryAvailable = false;
 
+        StateChanged?.Invoke();
+    }
+
+    private void MarkMediaSurfaceReady()
+    {
+        MediaSurfaceReady = true;
         StateChanged?.Invoke();
     }
 
@@ -3558,6 +4166,7 @@ internal sealed class PreviewController : IDisposable
         _coverageScheduler.Clear();
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         try { _lifetimeCts.Cancel(); } catch { /* ignore */ }
+        try { _sceneTone.Dispose(); } catch { /* ignore */ }
         try { SavePlaybackPosition(); } catch { /* ignore */ }
         try { await StopStreamRecordSilentlyAsync().ConfigureAwait(false); } catch { /* ignore */ }
         // Silence video immediately before GPU/cache teardown (may take up to HttpBudget).
@@ -3589,6 +4198,9 @@ internal sealed class PreviewController : IDisposable
         try { _translateGate.Dispose(); } catch { /* ignore */ }
         try { _engine.Dispose(); } catch { /* ignore */ }
         try { _mpv.Dispose(); } catch { /* ignore */ }
+        // Scene tone mutates in-memory grade/LUT for UI — restore the pre-tone stash before flush
+        // so AutoOnOpen=false does not permanently lose the user's look.
+        try { RestoreSettingsFromSceneToneStash(); } catch { /* ignore */ }
         try { _settings.Save(); } catch { /* flush debounced */ }
         try { _lifetimeCts.Dispose(); } catch { /* ignore */ }
     }
@@ -3597,6 +4209,7 @@ internal sealed class PreviewController : IDisposable
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         try { _lifetimeCts.Cancel(); } catch { /* ignore */ }
+        try { _sceneTone.Dispose(); } catch { /* ignore */ }
         try { SavePlaybackPosition(); } catch { /* ignore */ }
         CancelWaitForFirstZh();
         CancelWaitForModeReady(userOverride: false);
@@ -3824,7 +4437,7 @@ internal sealed class PreviewController : IDisposable
             RefreshBootstrapProgress();
             StateChanged?.Invoke();
             if (IsZhWaitSatisfied())
-                _ = FinishWaitForFirstZhOnUiAsync(play: true, "译文已就绪，开始播放");
+                _ = FinishWaitForFirstZhOnUiAsync(play: true, Loc.Get("Main.Osd.WaitZhReady"));
             return;
         }
 
@@ -4066,11 +4679,12 @@ internal sealed class PreviewController : IDisposable
         _waitingForFirstZh = false;
         EndBootstrap();
         DisposeWaitZhCts();
-        if (play)
+        if (play && _disposed == 0)
             StartPlaybackAfterSubtitleReady();
-        if (!string.IsNullOrWhiteSpace(osdMessage))
+        if (!string.IsNullOrWhiteSpace(osdMessage) && _disposed == 0)
             ShowOsd(osdMessage, 1800);
-        _status(BuildStatusLine());
+        if (_disposed == 0)
+            _status(BuildStatusLine());
         StateChanged?.Invoke();
     }
 
@@ -4103,7 +4717,7 @@ internal sealed class PreviewController : IDisposable
             {
                 await Task.Delay(TimeSpan.FromSeconds(timeoutSec), ct).ConfigureAwait(false);
                 if (ct.IsCancellationRequested || !_waitingForFirstZh) return;
-                await FinishWaitForFirstZhOnUiAsync(play: true, "等待译文超时，已开始播放").ConfigureAwait(false);
+                await FinishWaitForFirstZhOnUiAsync(play: true, Loc.Get("Main.Osd.WaitZhTimeout")).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {

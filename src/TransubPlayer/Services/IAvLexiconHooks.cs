@@ -13,18 +13,23 @@ internal interface IAvLexiconHooks
     string? JaAsrLoadedFromPath { get; }
 }
 
-/// <summary>OSS default: public general JA ASR fixes; no AV glossary / MT remap.</summary>
+/// <summary>OSS default: public general JA ASR + name ZH fixes; no AV glossary.</summary>
 internal sealed class OssAvLexiconHooks : IAvLexiconHooks
 {
     public static OssAvLexiconHooks Instance { get; } = new();
 
-    public void Invalidate() => JaAsrGeneralLexicon.Invalidate();
+    public void Invalidate()
+    {
+        JaAsrGeneralLexicon.Invalidate();
+        JaNameZhLexicon.Invalidate();
+    }
 
     public string ApplyJaAsr(string text) => JaAsrGeneralLexicon.Apply(text);
     public string ApplyAvGlossary(string text, string? contentProfile) => text ?? "";
-    public string ApplyMtRemap(string zh, string source, string? contentProfile) => zh ?? "";
+    public string ApplyMtRemap(string zh, string source, string? contentProfile)
+        => JaNameZhLexicon.Apply(zh, source);
     public int JaAsrPairCount => JaAsrGeneralLexicon.PairCount;
-    public int MtRemapRuleCount => 0;
+    public int MtRemapRuleCount => JaNameZhLexicon.RuleCount;
     public int AvGlossaryPairCount => 0;
     public string? JaAsrLoadedFromPath => JaAsrGeneralLexicon.LoadedFromPath;
 }

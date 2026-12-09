@@ -23,6 +23,7 @@ internal static class TransubSharedAssets
         }
 
         JaAsrGeneralLexicon.Invalidate();
+        JaNameZhLexicon.Invalidate();
         ReleaseFeatures.Lexicon.Invalidate();
         SubtitleGlossaryStore.Invalidate();
     }

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using TransubPlayer.Core.Libmpv;
 using TransubPlayer.Localization;
 
 namespace TransubPlayer.Services;
@@ -8,8 +9,8 @@ internal sealed record VideoClipResult(bool Ok, string Path, long SizeBytes, str
 
 /// <summary>
 /// Cut a local-file time range.
-/// Prefer ffmpeg stream-copy when it is installed. The bundled mpv build has no
-/// <c>copy</c> encoder, so the fallback re-encodes with libx264 + AAC.
+/// Prefer ffmpeg stream-copy when it is installed. Fallback re-encodes via in-process libmpv
+/// (libx264 + AAC).
 /// </summary>
 internal static class VideoClip
 {
@@ -107,12 +108,12 @@ internal static class VideoClip
             PlayerLog.Write("ffmpeg 截取失败，改用转码：" + copy.Error);
         }
 
-        var mpv = MpvLocator.Find();
-        if (mpv is null)
+        var dll = MpvLocator.Find();
+        if (dll is null)
             return new VideoClipResult(false, outputPath, 0, Loc.Get("Main.Status.MpvMissing"));
 
         TryDelete(outputPath);
-        var encoded = await RunMpvEncodeAsync(mpv, mediaPath, startSec, endSec, outputPath, includeAudio: true, ct)
+        var encoded = await RunLibmpvEncodeAsync(dll, mediaPath, startSec, endSec, outputPath, includeAudio: true, ct)
             .ConfigureAwait(false);
         if (ct.IsCancellationRequested)
             throw new OperationCanceledException(ct);
@@ -120,7 +121,7 @@ internal static class VideoClip
             return Ok(outputPath, Loc.Get("Main.Clip.Reencoded"));
 
         TryDelete(outputPath);
-        var videoOnly = await RunMpvEncodeAsync(mpv, mediaPath, startSec, endSec, outputPath, includeAudio: false, ct)
+        var videoOnly = await RunLibmpvEncodeAsync(dll, mediaPath, startSec, endSec, outputPath, includeAudio: false, ct)
             .ConfigureAwait(false);
         if (ct.IsCancellationRequested)
             throw new OperationCanceledException(ct);
@@ -142,8 +143,8 @@ internal static class VideoClip
         return new VideoClipResult(true, path, size, null, note);
     }
 
-    private static async Task<(bool Ok, string? Error)> RunMpvEncodeAsync(
-        string mpv,
+    private static async Task<(bool Ok, string? Error)> RunLibmpvEncodeAsync(
+        string dll,
         string mediaPath,
         double startSec,
         double endSec,
@@ -151,43 +152,20 @@ internal static class VideoClip
         bool includeAudio,
         CancellationToken ct)
     {
-        var psi = new ProcessStartInfo
+        try
         {
-            FileName = mpv,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardError = true,
-            WorkingDirectory = Path.GetDirectoryName(mpv) ?? AppContext.BaseDirectory,
-        };
-        psi.ArgumentList.Add("--no-config");
-        psi.ArgumentList.Add("--idle=no");
-        psi.ArgumentList.Add("--force-window=no");
-        psi.ArgumentList.Add("--no-terminal");
-        psi.ArgumentList.Add("--hwdec=no");
-        psi.ArgumentList.Add("--no-sub");
-        psi.ArgumentList.Add("--start=" + startSec.ToString("0.###", CultureInfo.InvariantCulture));
-        psi.ArgumentList.Add("--end=" + endSec.ToString("0.###", CultureInfo.InvariantCulture));
-        psi.ArgumentList.Add("--o=" + outputPath);
-        psi.ArgumentList.Add("--of=matroska");
-        psi.ArgumentList.Add("--ovc=libx264");
-        psi.ArgumentList.Add("--ovcopts-add=preset=veryfast");
-        psi.ArgumentList.Add("--ovcopts-add=crf=20");
-        if (includeAudio)
-        {
-            psi.ArgumentList.Add("--oac=aac");
-            psi.ArgumentList.Add("--oacopts-add=b=160k");
+            await LibmpvHeadless.EncodeAsync(
+                    mediaPath, outputPath, startSec, endSec, includeAudio, dll, ct)
+                .ConfigureAwait(false);
+            if (File.Exists(outputPath) && new FileInfo(outputPath).Length > 0)
+                return (true, null);
+            return (false, Loc.Get("Main.Clip.Failed"));
         }
-        else
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
         {
-            psi.ArgumentList.Add("--no-audio");
+            return (false, string.IsNullOrWhiteSpace(ex.Message) ? Loc.Get("Main.Clip.Failed") : ex.Message);
         }
-
-        psi.ArgumentList.Add(mediaPath);
-
-        var (code, err) = await RunProcessAsync(psi, ct).ConfigureAwait(false);
-        if (code == 0 && File.Exists(outputPath) && new FileInfo(outputPath).Length > 0)
-            return (true, null);
-        return (false, string.IsNullOrWhiteSpace(err) ? Loc.Get("Main.Clip.Failed") : err);
     }
 
     private static async Task<(bool Ok, string? Error)> RunFfmpegCopyAsync(

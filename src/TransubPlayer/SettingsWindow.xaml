@@ -559,34 +559,9 @@
                                         <ComboBox x:Name="TranslateTargetBox" SelectionChanged="TranslateTargetBox_SelectionChanged"/>
                                     </StackPanel>
                                     <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.TranslateTarget.Hint}"/>
-                                    <CheckBox x:Name="TextSanitizeBox" Content="{loc:Loc Settings.TextSanitize}" Margin="0,0,0,4"
-                                              Checked="DependencyGate_Changed" Unchecked="DependencyGate_Changed"/>
-                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.TextSanitize.Hint}"/>
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.WatchStrategy}"/>
-                                    <ComboBox x:Name="WatchStrategyBox" Margin="0,0,0,4" MaxWidth="360" HorizontalAlignment="Left"
-                                              SelectionChanged="WatchStrategyBox_SelectionChanged"/>
-                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.WatchStrategy.Hint}" Margin="0,0,0,8"/>
                                     <CheckBox x:Name="PlayImmediatelyBox" Content="{loc:Loc Settings.PlayImmediatelyOnOpen}" Margin="0,0,0,4"
                                               Checked="DependencyGate_Changed" Unchecked="DependencyGate_Changed"/>
-                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.PlayImmediatelyOnOpen.Hint}" Margin="0,0,0,8"/>
-                                    <CheckBox x:Name="AutoRestartAsrBox" Content="{loc:Loc Settings.AutoRestartAsrWhenLagging}" Margin="0,0,0,4"/>
-                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.AutoRestartAsrWhenLagging.Hint}" Margin="0,0,0,8"/>
-                                    <CheckBox x:Name="WaitFirstZhBox" Content="{loc:Loc Settings.WaitFirstZh}" Margin="0,0,0,4"
-                                              Checked="WaitFirstZhBox_Changed" Unchecked="WaitFirstZhBox_Changed"/>
-                                    <StackPanel x:Name="WaitZhMinutesPanel" Style="{StaticResource FieldCell}" Margin="0,0,0,4" MaxWidth="280" HorizontalAlignment="Left">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.WaitZhMinutes}"/>
-                                        <ComboBox x:Name="WaitZhMinutesBox"/>
-                                    </StackPanel>
-                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.WaitZh.DepHint}" Margin="0,0,0,8"/>
-                                    <CheckBox x:Name="LiveAsrBox" Content="{loc:Loc Settings.LiveAsr}" Margin="0,0,0,4"/>
-                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.LiveAsr.Hint}" Margin="0,0,0,8"/>
-                                    <CheckBox x:Name="TenVadBox" Content="{loc:Loc Settings.TenVad}" Margin="0,0,0,4"/>
-                                    <TextBlock x:Name="TenVadHint" Style="{StaticResource Hint}" Text="{loc:Loc Settings.TenVad.Hint}" Margin="0,0,0,8"/>
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.AsrTimingPolish}"/>
-                                    <ComboBox x:Name="AsrTimingPolishBox" Margin="0,0,0,4" MaxWidth="360" HorizontalAlignment="Left"/>
-                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.AsrTimingPolish.Hint}" Margin="0,0,0,8"/>
-                                    <CheckBox x:Name="AutoLoadFinishedSubBox" Content="{loc:Loc Settings.AutoLoadFinishedSubtitle}" Margin="0,0,0,4"/>
-                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.AutoLoadFinishedSubtitle.Hint}" Margin="0"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.PlayImmediatelyOnOpen.Hint}" Margin="0"/>
                                 </StackPanel>
                             </Border>
 
@@ -637,6 +612,28 @@
                                     <TextBlock x:Name="PrefetchPlaylistHint" Style="{StaticResource Hint}"
                                                Text="{loc:Loc Settings.PrefetchPlaylist.Hint}"/>
                                     <CheckBox x:Name="RememberPosBox" Content="{loc:Loc Settings.RememberPos}" Margin="0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Loc Settings.Section.AsrCatchup}" Margin="0,0,0,6"/>
+                                    <CheckBox x:Name="AutoRestartAsrBox" Content="{loc:Loc Settings.AutoRestartAsrWhenLagging}" Margin="0,0,0,4"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.AutoRestartAsrWhenLagging.Hint}" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="WaitFirstZhBox" Content="{loc:Loc Settings.WaitFirstZh}" Margin="0,0,0,4"
+                                              Checked="WaitFirstZhBox_Changed" Unchecked="WaitFirstZhBox_Changed"/>
+                                    <StackPanel x:Name="WaitZhMinutesPanel" Style="{StaticResource FieldCell}" Margin="0,0,0,4" MaxWidth="280" HorizontalAlignment="Left">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.WaitZhMinutes}"/>
+                                        <ComboBox x:Name="WaitZhMinutesBox"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.WaitZh.DepHint}" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="LiveAsrBox" Content="{loc:Loc Settings.LiveAsr}" Margin="0,0,0,4"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.LiveAsr.Hint}" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="TenVadBox" Content="{loc:Loc Settings.TenVad}" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="TenVadHint" Style="{StaticResource Hint}" Text="{loc:Loc Settings.TenVad.Hint}" Margin="0,0,0,8"/>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.AsrTimingPolish}"/>
+                                    <ComboBox x:Name="AsrTimingPolishBox" Margin="0,0,0,4" MaxWidth="360" HorizontalAlignment="Left"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.AsrTimingPolish.Hint}" Margin="0"/>
                                 </StackPanel>
                             </Border>
 
@@ -702,6 +699,21 @@
                 <TabItem Header="{loc:Loc Settings.Tab.Subtitle}" Style="{StaticResource SettingsNav}">
                     <ScrollViewer Style="{StaticResource PageScroll}">
                         <StackPanel>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Loc Settings.Section.SubtitlePipeline}" Margin="0,0,0,6"/>
+                                    <CheckBox x:Name="TextSanitizeBox" Content="{loc:Loc Settings.TextSanitize}" Margin="0,0,0,4"
+                                              Checked="DependencyGate_Changed" Unchecked="DependencyGate_Changed"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.TextSanitize.Hint}"/>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.WatchStrategy}"/>
+                                    <ComboBox x:Name="WatchStrategyBox" Margin="0,0,0,4" MaxWidth="360" HorizontalAlignment="Left"
+                                              SelectionChanged="WatchStrategyBox_SelectionChanged"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.WatchStrategy.Hint}" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="AutoLoadFinishedSubBox" Content="{loc:Loc Settings.AutoLoadFinishedSubtitle}" Margin="0,0,0,4"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.AutoLoadFinishedSubtitle.Hint}" Margin="0"/>
+                                </StackPanel>
+                            </Border>
+
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Settings.Subtitle.Hint}"/>
@@ -966,8 +978,16 @@
                                             <ComboBox x:Name="UpdateSourceBox"/>
                                         </StackPanel>
                                     </UniformGrid>
-                                    <CheckBox x:Name="CheckUpdatesOnStartupBox" Margin="0,4,0,8"
-                                              Content="{loc:Loc Settings.Advanced.CheckUpdatesOnStartup}"/>
+                                    <CheckBox x:Name="CheckUpdatesOnStartupBox" Margin="0,4,0,4"
+                                              Content="{loc:Loc Settings.Advanced.CheckUpdatesOnStartup}"
+                                              Checked="CheckUpdatesOnStartupBox_Changed"
+                                              Unchecked="CheckUpdatesOnStartupBox_Changed"/>
+                                    <StackPanel x:Name="UpdateCheckFrequencyPanel" Style="{StaticResource FieldCell}"
+                                                MaxWidth="280" HorizontalAlignment="Left" Margin="0,0,0,8">
+                                        <TextBlock Style="{StaticResource FieldLabel}"
+                                                   Text="{loc:Loc Settings.Advanced.UpdateCheckFrequency}"/>
+                                        <ComboBox x:Name="UpdateCheckFrequencyBox"/>
+                                    </StackPanel>
                                     <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
                                                Text="{loc:Loc Settings.Advanced.UpdateHint}"/>
                                     <TextBlock x:Name="EngineCapsLabel" Style="{StaticResource Hint}" Margin="0,0,0,8"

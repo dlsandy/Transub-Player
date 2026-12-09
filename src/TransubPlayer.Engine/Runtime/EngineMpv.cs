@@ -1,17 +1,35 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using TransubPlayer.Core.Libmpv;
 
 namespace TransubPlayer.Engine.Runtime;
 
+/// <summary>
+/// Headless media helpers: Windows uses in-process <c>libmpv-2.dll</c>;
+/// macOS keeps the Homebrew / PATH <c>mpv</c> CLI when the DLL is absent.
+/// </summary>
 internal static class EngineMpv
 {
     private static readonly Regex DurationMarker = new(
         @"^DURATION:([0-9]+(?:\.[0-9]+)?)\s*$",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
+    public static string? FindLibmpv()
+    {
+        foreach (var c in LibMpvNative.Candidates())
+        {
+            if (File.Exists(c))
+                return Path.GetFullPath(c);
+        }
+        return null;
+    }
+
     public static string? FindBinary()
     {
+        var dll = FindLibmpv();
+        if (dll is not null)
+            return dll;
+
         var candidates = new List<string>();
         var cwd = Directory.GetCurrentDirectory();
         candidates.Add(Path.Combine(cwd, "mpv"));
@@ -21,7 +39,6 @@ internal static class EngineMpv
         foreach (var dir in pathEnv.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
             candidates.Add(Path.Combine(dir, "mpv"));
 
-        // Walk up toward repo native/mpv
         var dirInfo = new DirectoryInfo(cwd);
         for (var i = 0; i < 8 && dirInfo is not null; i++, dirInfo = dirInfo.Parent)
             candidates.Add(Path.Combine(dirInfo.FullName, "native", "mpv", "mpv"));
@@ -37,6 +54,14 @@ internal static class EngineMpv
 
     public static async Task<double> ProbeDurationAsync(string mediaPath, CancellationToken ct)
     {
+        var dll = FindLibmpv();
+        if (dll is not null)
+        {
+            var sec = await LibmpvHeadless.ProbeDurationAsync(mediaPath, dll, null, ct).ConfigureAwait(false);
+            if (sec is > 0) return sec.Value;
+            throw new InvalidOperationException("duration_probe_failed");
+        }
+
         var mpv = FindBinary() ?? throw new InvalidOperationException("mpv_missing");
         var psi = BasePsi(mpv);
         psi.ArgumentList.Add("--vo=null");
@@ -51,8 +76,8 @@ internal static class EngineMpv
         psi.ArgumentList.Add(mediaPath);
 
         var (_, stdout, stderr) = await RunAsync(psi, ct, readStdout: true).ConfigureAwait(false);
-        if (TryParseDuration(stdout, out var sec) || TryParseDuration(stderr, out sec))
-            return sec;
+        if (TryParseDuration(stdout, out var d) || TryParseDuration(stderr, out d))
+            return d;
         throw new InvalidOperationException("duration_probe_failed");
     }
 
@@ -62,8 +87,24 @@ internal static class EngineMpv
         double durationSec,
         CancellationToken ct)
     {
-        var mpv = FindBinary() ?? throw new InvalidOperationException("mpv_missing");
         var wav = Path.Combine(Path.GetTempPath(), "transub-asr-" + Guid.NewGuid().ToString("N") + ".wav");
+        var dll = FindLibmpv();
+        if (dll is not null)
+        {
+            try
+            {
+                await LibmpvHeadless.ExtractWavAsync(mediaPath, wav, startSec, durationSec, dll, null, ct)
+                    .ConfigureAwait(false);
+                return wav;
+            }
+            catch
+            {
+                TryDelete(wav);
+                throw;
+            }
+        }
+
+        var mpv = FindBinary() ?? throw new InvalidOperationException("mpv_missing");
         var psi = BasePsi(mpv);
         psi.ArgumentList.Add("--really-quiet");
         psi.ArgumentList.Add("--no-video");
@@ -108,7 +149,7 @@ internal static class EngineMpv
         try { if (File.Exists(path)) File.Delete(path); } catch { /* ignore */ }
     }
 
-    private static ProcessStartInfo BasePsi(string mpv)
+    private static System.Diagnostics.ProcessStartInfo BasePsi(string mpv)
         => new()
         {
             FileName = mpv,
@@ -133,22 +174,23 @@ internal static class EngineMpv
     }
 
     private static async Task<(int Code, string Stdout, string Stderr)> RunAsync(
-        ProcessStartInfo psi,
+        System.Diagnostics.ProcessStartInfo psi,
         CancellationToken ct,
         bool readStdout)
     {
         psi.ArgumentList.Insert(0, "--no-config");
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("mpv_start_failed");
+        using var proc = System.Diagnostics.Process.Start(psi) ?? throw new InvalidOperationException("mpv_start_failed");
         await using var reg = ct.Register(() =>
         {
             try { if (!proc.HasExited) proc.Kill(entireProcessTree: true); } catch { /* ignore */ }
         });
 
-        var stdoutTask = readStdout ? proc.StandardOutput.ReadToEndAsync(ct) : Task.FromResult("");
+        // Always drain stdout — leaving the pipe unread can deadlock WaitForExitAsync.
+        var stdoutTask = proc.StandardOutput.ReadToEndAsync(ct);
         var stderrTask = proc.StandardError.ReadToEndAsync(ct);
         await proc.WaitForExitAsync(ct).ConfigureAwait(false);
         var stdout = await stdoutTask.ConfigureAwait(false);
         var stderr = await stderrTask.ConfigureAwait(false);
-        return (proc.ExitCode, stdout, stderr);
+        return (proc.ExitCode, readStdout ? stdout : "", stderr);
     }
 }

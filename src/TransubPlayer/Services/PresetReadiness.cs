@@ -72,7 +72,7 @@ internal static class AsrModelCatalog
 
     private static readonly Dictionary<string, AsrModelInfo> Map = new(StringComparer.OrdinalIgnoreCase)
     {
-        [ModelPicker.Turbo] = new(ModelPicker.Turbo, "whisper turbo", "约 1 GB", SizeHintMb: 1000, HfRepo: null),
+        [ModelPicker.Turbo] = new(ModelPicker.Turbo, "whisper turbo", "约 1.6 GB", SizeHintMb: 1625, HfRepo: null),
     };
 
     public static AsrModelInfo? Get(string id)

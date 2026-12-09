@@ -125,14 +125,22 @@
     <sys:String x:Key="Str.Main.WaitZh.Progress">현재 {0} / 목표 {1}</sys:String>
     <sys:String x:Key="Str.Main.WaitZh.ProgressFirst">번역 {0} · 첫 배치 대기 중</sys:String>
     <sys:String x:Key="Str.Main.WaitZh.Hint">준비되면 자동 재생 · Space로 바로 시작</sys:String>
-    <sys:String x:Key="Str.Main.Status.MpvMissing">mpv를 찾을 수 없습니다. 설치 패키지에 포함되어 있어야 합니다. 개발 시 tools\fetch-mpv.ps1을 실행하세요.</sys:String>
+    <sys:String x:Key="Str.Main.Status.MpvMissing">libmpv를 찾을 수 없습니다. 설치 패키지에 포함되어 있어야 합니다. 없으면 Releases에서 다시 설치하세요.</sys:String>
     <sys:String x:Key="Str.Main.Status.EngineConnected">인식 엔진 연결됨 · {0}</sys:String>
     <sys:String x:Key="Str.Main.Status.EngineMissing">음성 모델이 없습니다 · 설정 → 모델에서 whisper turbo를 받으세요</sys:String>
     <sys:String x:Key="Str.Main.Status.MtMissing">번역이 준비되지 않았습니다 · 설정에서 설치하거나 구성 마법사를 다시 실행하세요</sys:String>
-    <sys:String x:Key="Str.Main.EngineMissing.Dialog" xml:space="preserve">Whisper turbo 음성 모델을 아직 받지 않았습니다(약 1 GB).
+    <sys:String x:Key="Str.Main.Status.AsrDownloadDeclined">인식 모델 다운로드를 건너뜀 · 영상은 재생됩니다 · 나중에 설정 → 모델에서 설치</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.InstallTip">클릭하여 없는 구성 요소 설치</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.RetryTip">클릭하여 자막 생성 다시 시도</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.FixMpvTip">클릭하여 재생 구성 요소 복구</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.OpenModelsTip">클릭하여 설정 → 모델 열기</sys:String>
+    <sys:String x:Key="Str.Main.EngineMissing.Dialog" xml:space="preserve">Whisper turbo 음성 모델을 아직 받지 않았습니다(약 1.6 GB).
 
 설정 → 모델에서 받거나, 동영상을 열면 자동으로 받습니다.
 지금 설정을 열까요?</sys:String>
+    <sys:String x:Key="Str.Main.AsrDownload.Confirm" xml:space="preserve">자막을 만들려면 인식 모델 whisper turbo(약 1.6 GB)를 받아야 합니다.
+
+지금 받을까요? 취소해도 영상은 재생되지만 자막은 나오지 않습니다. 나중에 설정 → 모델에서 설치할 수 있습니다.</sys:String>
 
     <!-- Context menu -->
     <sys:String x:Key="Str.Main.Menu.OpenFile">파일 열기…</sys:String>
@@ -172,7 +180,7 @@
     <sys:String x:Key="Str.Main.Menu.Stop">정지</sys:String>
     <sys:String x:Key="Str.Main.Menu.Fullscreen">영상 전체 화면</sys:String>
     <sys:String x:Key="Str.Main.Osd.SameFolderAdded">같은 폴더에서 {0}개 파일을 추가했습니다</sys:String>
-    <sys:String x:Key="Str.Main.Fullscreen.EnterTip">영상 전체 화면 · Enter / F / Alt+Enter</sys:String>
+    <sys:String x:Key="Str.Main.Fullscreen.EnterTip">영상 전체 화면 · Enter / F / F11</sys:String>
     <sys:String x:Key="Str.Main.Fullscreen.ExitTip">전체 화면 종료 · Esc</sys:String>
     <sys:String x:Key="Str.Main.Menu.AlwaysOnTop">항상 위</sys:String>
     <sys:String x:Key="Str.Main.Menu.FindOnlineSubtitles">온라인 자막 찾기…</sys:String>
@@ -180,6 +188,7 @@
     <sys:String x:Key="Str.Main.Menu.Transub">Transub로 고품질 자막 만들기…</sys:String>
     <sys:String x:Key="Str.Main.Menu.FileAssociation">파일 연결…</sys:String>
     <sys:String x:Key="Str.Main.Menu.About">정보</sys:String>
+    <sys:String x:Key="Str.Main.Menu.Support">프로젝트 지원…</sys:String>
     <sys:String x:Key="Str.Main.Menu.CheckUpdate">업데이트 확인</sys:String>
     <sys:String x:Key="Str.Main.Menu.Exit">종료</sys:String>
     <sys:String x:Key="Str.Main.Tray.Show">창 표시</sys:String>
@@ -203,6 +212,11 @@
     <sys:String x:Key="Str.Main.About.Copyright">© Transub</sys:String>
     <sys:String x:Key="Str.Main.About.OpenTransub">Transub 열기</sys:String>
     <sys:String x:Key="Str.Main.About.CheckUpdate">업데이트 확인</sys:String>
+    <sys:String x:Key="Str.Main.About.Support">프로젝트 지원…</sys:String>
+    <sys:String x:Key="Str.Main.Support.Title">프로젝트 지원</sys:String>
+    <sys:String x:Key="Str.Main.Support.Body">Transub Player는 무료 로컬 플레이어입니다. 도움이 되었다면 애발전(Afdian)에서 자발적으로 후원해 지속 유지에 힘을 보탤 수 있습니다.</sys:String>
+    <sys:String x:Key="Str.Main.Support.Disclaimer">후원은 완전히 자발적입니다. 하지 않아도 기능에 영향이 없고, 해도 추가 기능은 없습니다. Transub Pro와는 무관합니다.</sys:String>
+    <sys:String x:Key="Str.Main.Support.OpenAfdian">애발전에서 후원</sys:String>
 
     <!-- Settings -->
     <sys:String x:Key="Str.Settings.Title">설정</sys:String>
@@ -316,7 +330,7 @@
     <sys:String x:Key="Str.Settings.Models.QualityNeedInstallNamed">인식 모델이 준비되지 않았습니다. 먼저 {0}을(를) 설치하세요 ({1}, GPU 필요).</sys:String>
     <sys:String x:Key="Str.Settings.Models.OtherWays">다른 방법</sys:String>
     <sys:String x:Key="Str.Settings.Models.OtherWays.Hint">자동 다운로드가 실패하면 안내를 따라 모델 파일을 직접 복사하세요.</sys:String>
-    <sys:String x:Key="Str.Settings.Models.DeleteTurboConfirm">로컬 whisper turbo 모델(약 1 GB)을 삭제합니다. 자막을 추출하려면 다시 받아야 합니다.</sys:String>
+    <sys:String x:Key="Str.Settings.Models.DeleteTurboConfirm">로컬 whisper turbo 모델(약 1.6 GB)을 삭제합니다. 자막을 추출하려면 다시 받아야 합니다.</sys:String>
     <sys:String x:Key="Str.Settings.Models.DeleteAsrConfirm">로컬 인식 모델 {0} ({1})을(를) 삭제합니다. 자막을 추출하려면 다시 받아야 합니다.</sys:String>
     <sys:String x:Key="Str.Settings.Models.DeleteGgufConfirm">로컬 번역 모델을 삭제합니다. 중국어 등 번역은 다시 받아야 합니다.</sys:String>
     <sys:String x:Key="Str.Settings.Models.NothingToDelete">삭제할 로컬 구성 요소가 없습니다</sys:String>
@@ -482,6 +496,8 @@
     <sys:String x:Key="Str.Settings.Section.Window">창</sys:String>
     <sys:String x:Key="Str.Settings.Section.Files">파일과 기록</sys:String>
     <sys:String x:Key="Str.Settings.Section.Fullscreen">전체 화면</sys:String>
+    <sys:String x:Key="Str.Settings.Section.AsrCatchup">인식과 따라잡기</sys:String>
+    <sys:String x:Key="Str.Settings.Section.SubtitlePipeline">자막 생성</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.Auto">자동</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.No">끄기 (소프트웨어)</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.D3d11va">D3D11VA</sys:String>
@@ -511,7 +527,7 @@
     <sys:String x:Key="Str.Main.Status.AsrRuntimeLoaded">인식 런타임: {0} · 스레드 {1}</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuNeedsRestart">이 프로세스에 CPU 인식 라이브러리가 이미 로드됨 · Vulkan(GPU)을 쓰려면 플레이어를 다시 시작하세요</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EmbeddedStatus">내장 인식 · {0} · 모델 {1}</sys:String>
-    <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">음성 인식은 플레이어에 내장되어 있습니다. 처음 사용할 때 whisper turbo(약 1 GB)를 받으세요.</sys:String>
+    <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">음성 인식은 플레이어에 내장되어 있습니다. 처음 사용할 때 whisper turbo(약 1.6 GB)를 받으세요.</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.AsrReady">음성 모델 준비됨</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.AsrMissing">음성 모델을 받지 않음 · 아래 버튼 또는 설정 → 모델</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.DownloadAsr">whisper turbo 받기</sys:String>
@@ -582,14 +598,15 @@
 
     <!-- Setup wizard -->
     <sys:String x:Key="Str.Wizard.Title">처음 구성</sys:String>
-    <sys:String x:Key="Str.Wizard.Subtitle">기본값을 고르고 구성 요소를 설치한 뒤 재생하세요.</sys:String>
+    <sys:String x:Key="Str.Wizard.Subtitle">언어와 번역을 고른 뒤 설치하거나 건너뛰세요.</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Preferences">1 · 기본값</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Install">2 · 설치</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Done">3 · 완료</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Engine">1 · 엔진</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Mpv">2 · 재생</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Mt">3 · 번역</sys:String>
-    <sys:String x:Key="Str.Wizard.Preferences.Intro">나중에 설정에서 바꿀 수 있습니다. 번역을 켜면 번역 구성 요소도 설치합니다.</sys:String>
+    <sys:String x:Key="Str.Wizard.Preferences.Intro">번역은 선택입니다. 필요하면 나중에 설정에서 설치하세요.</sys:String>
+    <sys:String x:Key="Str.Wizard.Preferences.SlimHint">다른 재생 설정은 나중에 설정에서 바꿀 수 있습니다. 인식 모델이 없으면 영상을 열 때 다운로드를 안내합니다.</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Language">인터페이스 언어</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Language.Hint">기본적으로 OS를 따릅니다. 바꾸면 바로 적용됩니다.</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Playback">재생과 자막</sys:String>
@@ -604,20 +621,22 @@
     <sys:String x:Key="Str.Wizard.Preferences.WaitHint">기본적으로 첫 배치를 기다립니다. 「바로 재생」은 즉시 시작합니다.</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Paths">설치 폴더</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Paths.Hint">인식·번역 모델은 용량이 큽니다(합계 수 GB). 시스템 드라이브가 아닌 곳을 권장합니다. 선택한 폴더에 사용 가능한 런타임과 모델이 있으면 재다운로드 없이 재사용합니다.</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.Intro">mpv, whisper turbo, (번역이 켜진 경우) llama-server와 TranslateGemma 4B를 순서대로 받습니다. 필요한 항목이 모두 준비된 뒤에만 계속하세요.</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.Intro">필요한 재생 구성 요소 libmpv와 인식 모델은 지금 받거나, 영상을 열 때 받을 수 있습니다. 번역은 선택입니다.</sys:String>
     <sys:String x:Key="Str.Wizard.Install.DownloadAll">없는 구성 요소 받기</sys:String>
     <sys:String x:Key="Str.Wizard.Install.DownloadAndNext">받고 계속</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Downloading">받아 설치하는 중…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Ready">필요한 구성 요소가 모두 준비되었습니다.</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Failed">설치 실패: {0}</sys:String>
     <sys:String x:Key="Str.Wizard.Install.BlockHint">위에 없는 항목을 받은 뒤 계속하세요.</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.MpvReady">재생 (mpv): 준비됨</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.MpvMissing">재생 (mpv): 없음</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.BlockHintOptional">없는 구성 요소를 지금 받거나, 「다음」을 눌러 영상을 열 때 받을 수 있습니다.</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MpvReady">재생 (libmpv): 준비됨</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MpvMissing">재생 (libmpv): 없음</sys:String>
     <sys:String x:Key="Str.Wizard.Install.AsrReady">음성 모델 (whisper turbo): 준비됨</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.AsrMissing">음성 모델 (whisper turbo): 없음 (약 1 GB)</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.AsrMissing">음성 모델 (whisper turbo): 없음 (약 1.6 GB)</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtReady">번역: 준비됨</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtMissing">번역: 없음 (런타임 약 32 MB + 모델 약 2.5 GB)</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtSkipped">번역: 끔 (원문만)</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MtOptionalHint">번역은 선택입니다. 건너뛰어도 원문은 볼 수 있으며, 번역이 필요하면 설정 → 모델에서 설치하세요.</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Mpv">mpv 설치 중…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Asr">whisper turbo 받는 중…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Mt">번역 설치 중…</sys:String>
@@ -629,6 +648,7 @@
     <sys:String x:Key="Str.Wizard.Mpv.Done">mpv가 준비되었습니다.</sys:String>
     <sys:String x:Key="Str.Wizard.Mpv.Failed">mpv 다운로드 실패: {0}</sys:String>
     <sys:String x:Key="Str.Wizard.Mpv.NoScript">tools\fetch-mpv.ps1을 찾을 수 없고 mpv도 포함되어 있지 않습니다.</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.RepairInstall">설치본에 재생 구성 요소 libmpv가 없습니다. 다운로드 페이지를 열어 다시 설치하거나 전체 패키지를 받을까요?</sys:String>
     <sys:String x:Key="Str.Wizard.Mpv.Offer">재생 구성 요소 mpv를 찾을 수 없습니다. 지금 받을까요?</sys:String>
     <sys:String x:Key="Str.Wizard.Mpv.ReopenHint">mpv 준비됨 · 미디어를 다시 열어 주세요</sys:String>
     <sys:String x:Key="Str.Wizard.Mt.Intro">중국어 번역에는 로컬 번역 런타임(llama-server)과 TranslateGemma 4B가 필요합니다. Transub가 있으면 재사용하고, 없으면 TranslateGemma 4B Q4(약 2.5 GB)를 여기서 받습니다. llama-server는 번역이 필요한 미디어를 열 때만 시작합니다.</sys:String>
@@ -675,6 +695,7 @@
 
     <!-- UX improvements -->
     <sys:String x:Key="Str.Main.DropHint.Open">동영상을 끌어다 놓거나 열기</sys:String>
+    <sys:String x:Key="Str.Main.DropHint.Shortcut">여기를 클릭하거나 Ctrl+O로 열기</sys:String>
     <sys:String x:Key="Str.Main.Lag.Title">이 위치의 자막을 생성 중</sys:String>
     <sys:String x:Key="Str.Main.Lag.TitleWithReady">이 위치를 생성 중 · {0}까지 준비됨</sys:String>
     <sys:String x:Key="Str.Main.Lag.Osd.Sub">자막이 여기까지 따라오는 중</sys:String>
@@ -707,10 +728,11 @@
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Light">가볍게</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Enhance">향상</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Cycle">순환 전환</sys:String>
-    <sys:String x:Key="Str.Main.Menu.VideoEnhance.Tip">실시간 샤픈·디밴딩·고품질 스케일링. 1:1에서도 윤곽이 더 선명해집니다. 기본은 끔. E로 순환. 끊기면 끄기/가볍게로.</sys:String>
+    <sys:String x:Key="Str.Main.Menu.VideoEnhance.Tip">CAS 샤픈+디밴딩. 1:1에서는 무거운 스케일러 생략, 애니/저비트레이트 자동 조정. 기본 끔. E 전환, Y 길게 비교.</sys:String>
     <sys:String x:Key="Str.Main.Osd.VideoEnhance.Off">화질 향상 · 끄기</sys:String>
-    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Light">화질 향상 · 가볍게 (샤픈+디밴딩)</sys:String>
-    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Enhance">화질 향상 · 향상 (강한 샤픈+디밴딩)</sys:String>
+    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Light">화질 향상 · 가볍게 (CAS+디밴딩)</sys:String>
+    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Enhance">화질 향상 · 향상 (강한 CAS+디밴딩)</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PictureCompare">화면 비교 (떼면 복원)</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGrade">색보정</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeCurrent">색보정: {0}</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeAdjust">수동 조정…</sys:String>
@@ -722,6 +744,10 @@
     <sys:String x:Key="Str.ColorGrade.Hint">슬라이더는 실시간 미리보기되며 자동 저장됩니다. 이름 있는 프리셋으로도 저장할 수 있습니다.</sys:String>
     <sys:String x:Key="Str.ColorGrade.Tab.Grade">색보정</sys:String>
     <sys:String x:Key="Str.ColorGrade.Tab.Lut">LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut">LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Tip">내장 또는 사용자 3D LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.BrowseShort">찾기…</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.FolderShort">폴더</sys:String>
     <sys:String x:Key="Str.ColorGrade.Brightness">밝기</sys:String>
     <sys:String x:Key="Str.ColorGrade.Contrast">대비</sys:String>
     <sys:String x:Key="Str.ColorGrade.Saturation">채도</sys:String>
@@ -749,6 +775,33 @@
     <sys:String x:Key="Str.Main.Osd.ColorGradeApplied">톤이 조정됨</sys:String>
     <sys:String x:Key="Str.Main.Osd.ColorGradeReset">톤이 초기화됨</sys:String>
     <sys:String x:Key="Str.Main.Osd.ColorGradePreset">톤 프리셋 · {0}</sys:String>
+    <sys:String x:Key="Str.Main.Osd.SceneToneApplied">장면 톤 · {0}</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone">장면 톤</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Tip">색조 담당. 화질 향상(E)은 샤픈/디밴딩으로 함께 사용. 기본 끔. 「열 때 자동 켜기」로 유지 가능. Y 길게 눌러 비교</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Follow">재생 중 따라가기</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.AutoOnOpen">열 때 자동 켜기</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.AutoOnOpen.Tip">켜면 실행·영상 열 때마다 장면 톤을 자동으로 켭니다. 끄면 실행할 때마다 장면 톤·슬라이더·LUT를 초기화합니다</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Weak">약</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Medium">중</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Strong">강</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Compare">비교</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Resume">자동 재개</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.SavePreset">프리셋 저장</sys:String>
+    <sys:String x:Key="Str.Main.Osd.SceneToneCompare">장면 톤 · 비교</sys:String>
+    <sys:String x:Key="Str.Main.Status.SceneToneBaseline">장면 톤 · 기본값만 (샘플 실패)</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Tip">톤 취향(기억됨)</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Strength">LUT 강도</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Strength.Tip">0은 원본, 100은 전체 LUT. 중간값은 혼합</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Natural">자연</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Bright">밝게</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Vivid">선명</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Anime">애니</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Warm">웜톤</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Cool">쿨톤</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Cinematic">시네마</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Film">필름</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Atmosphere">분위기</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.EraRefresh">구작 복원</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutOff">LUT 끄기</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutBrowse">LUT 찾아보기…</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutOpenFolder">LUT 폴더 열기</sys:String>
@@ -762,6 +815,7 @@
     <sys:String x:Key="Str.Lut.Preset.VintageFilm">빈티지 필름</sys:String>
     <sys:String x:Key="Str.Lut.Preset.ContrastPunch">고대비</sys:String>
     <sys:String x:Key="Str.Lut.Preset.SoftPastel">소프트 파스텔</sys:String>
+    <sys:String x:Key="Str.Lut.Preset.EraRefresh">구작 복원</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutApplied">LUT · {0}</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutSidecar">같은 폴더 LUT · {0}</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutOff">LUT 끔</sys:String>
@@ -839,6 +893,8 @@
     <sys:String x:Key="Str.Main.Playlist.TitleCount">재생 목록  {0}/{1}</sys:String>
     <sys:String x:Key="Str.Main.Playlist.ShowTip">목록 숨기기 · L</sys:String>
     <sys:String x:Key="Str.Main.Playlist.HideTip">재생 목록 · L</sys:String>
+    <sys:String x:Key="Str.Main.Playlist.PrevTip">이전 · P</sys:String>
+    <sys:String x:Key="Str.Main.Playlist.NextTip">다음 · N</sys:String>
     <sys:String x:Key="Str.Main.Action.StartPreview">원문 추출 시작</sys:String>
     <sys:String x:Key="Str.Main.Action.StartPreview.Tip">원문 추출을 시작합니다</sys:String>
     <sys:String x:Key="Str.Main.Action.SwitchToPreview">원문 추출 사용</sys:String>
@@ -912,7 +968,7 @@
     <sys:String x:Key="Str.Main.Health.Ready">구성 요소 준비됨</sys:String>
     <sys:String x:Key="Str.Main.Health.Warning">일부 구성 요소 없음</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing">필수 구성 요소 없음</sys:String>
-    <sys:String x:Key="Str.Main.Health.Missing.Mpv">mpv 재생 구성 요소 없음</sys:String>
+    <sys:String x:Key="Str.Main.Health.Missing.Mpv">libmpv 재생 구성 요소 없음</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing.Engine">Whisper turbo 음성 모델 없음</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing.Mt">번역 스택 없음 (중국어 번역 불가)</sys:String>
     <sys:String x:Key="Str.Main.Health.Fix">클릭하여 수정</sys:String>
@@ -932,6 +988,12 @@
     <sys:String x:Key="Str.Main.Transport.PlayPause">재생/일시정지 · Space</sys:String>
     <sys:String x:Key="Str.Main.Transport.Mute">음소거 · M</sys:String>
     <sys:String x:Key="Str.Main.Transport.Speed">배속 순환 · [  초기화 · ]</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SeekBackTip">5초 뒤로 · ←</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SeekFwdTip">5초 앞으로 · →</sys:String>
+    <sys:String x:Key="Str.Main.Transport.PlayTip">재생/일시정지 · Space</sys:String>
+    <sys:String x:Key="Str.Main.Transport.MuteTip">음소거 · M</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SpeedTip">배속 순환 · [  초기화 · ]</sys:String>
+    <sys:String x:Key="Str.Main.Transport.ScreenshotTip">스크린샷 · S</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip">원문과 번역 언어. 자동은 파일 이름 또는 짧은 오디오 감지를 사용합니다</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip.Matched">파일 이름으로 일치 · {0}</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip.Sensed">감지 · {0} (저장됨, 언제든 변경)</sys:String>
@@ -970,6 +1032,10 @@
     <sys:String x:Key="Str.Main.Status.WaitZhUntil">{0}까지 번역 대기 중… 재생 일시정지</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitZhUntil">{0}까지 번역 대기</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitZhSkipped">대기 건너뜀 · 재생</sys:String>
+    <sys:String x:Key="Str.Main.Osd.WaitZhReady">번역 준비됨 · 재생</sys:String>
+    <sys:String x:Key="Str.Main.Osd.WaitZhTimeout">번역 대기 시간 초과 · 재생</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PreviewFailedPlay">원문 추출 시작 실패 · 재생</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PreviewNotStartedPlay">원문 추출이 시작되지 않음 · 재생</sys:String>
     <sys:String x:Key="Str.Main.Osd.FirstSourceCue">원문 자막 표시됨 · 1 번역 / 2 원문 / 3 이중</sys:String>
     <sys:String x:Key="Str.Main.Osd.FirstZhCue">번역이 따라옴 · 이중 자막을 시도해 보세요</sys:String>
     <sys:String x:Key="Str.Main.Osd.SeekGenerating">이 위치의 자막을 생성 중</sys:String>
@@ -1181,7 +1247,7 @@
     <sys:String x:Key="Str.Settings.HwDec">하드웨어 디코드</sys:String>
     <sys:String x:Key="Str.Settings.VideoFit">영상 배율</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance">화질 향상</sys:String>
-    <sys:String x:Key="Str.Settings.VideoEnhance.Tip">실시간 샤픈·디밴딩·고품질 스케일링. 기본은 끔. 우클릭 또는 E로도 전환. 끊기면 끄기/가볍게로.</sys:String>
+    <sys:String x:Key="Str.Settings.VideoEnhance.Tip">CAS+디밴딩; 확대 시에만 무거운 스케일러. 기본 끔. E 전환, Y 길게 비교. 끊기면 끄기/가볍게로.</sys:String>
     <sys:String x:Key="Str.Settings.Playback.AdvancedHint">하드웨어 디코드가 안 바뀌면 파일을 다시 여세요. 화질 향상은 즉시 적용.</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.Hint">자막 모양과 동기입니다. 원문 추출 스위치는 일반에 있습니다.</sys:String>
     <sys:String x:Key="Str.Settings.SubDefaultMode">기본 표시</sys:String>
@@ -1201,7 +1267,11 @@
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.Auto">자동(중국 GitCode / 그 외 GitHub)</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitHub">GitHub</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitCode">GitCode</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">시작 시 업데이트 확인(대략 하루 한 번)</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">시작 시 업데이트 확인</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency">확인 주기</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Daily">매일</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Weekly">매주</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Monthly">매월</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateHint">「도움말 → 업데이트 확인」에서도 가능. 포터블은 덮어쓰기, 설치본은 설치 프로그램.</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TranslateUrl">번역 URL</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TransubDir">Transub 설치 폴더 (비우면 자동)</sys:String>

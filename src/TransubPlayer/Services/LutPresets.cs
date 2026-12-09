@@ -18,6 +18,8 @@ internal static class LutPresets
         new("vintage-film", "vintage-film.cube", "Lut.Preset.VintageFilm"),
         new("contrast-punch", "contrast-punch.cube", "Lut.Preset.ContrastPunch"),
         new("soft-pastel", "soft-pastel.cube", "Lut.Preset.SoftPastel"),
+        // Tuned against heavy amber 90s video casts (scene-tone「旧作焕新」).
+        new("era-refresh", "era-refresh.cube", "Lut.Preset.EraRefresh"),
     ];
 
     private const int Size = 17;
@@ -37,11 +39,9 @@ internal static class LutPresets
         foreach (var preset in Catalog)
         {
             var path = Path.Combine(root, preset.FileName);
-            if (File.Exists(path))
-                continue;
             try
             {
-                WriteCube(path, preset.Id, TransformFor(preset.Id));
+                WriteCubeIfChanged(path, preset.Id, TransformFor(preset.Id));
             }
             catch
             {
@@ -100,6 +100,7 @@ internal static class LutPresets
         "vintage-film" => VintageFilm,
         "contrast-punch" => ContrastPunch,
         "soft-pastel" => SoftPastel,
+        "era-refresh" => EraRefresh,
         _ => Identity,
     };
 
@@ -177,6 +178,49 @@ internal static class LutPresets
         b = Clamp01(l + (b - l) * sat);
     }
 
+    /// <summary>
+    /// De-amber for 90s yellow/soft video without lifting the black floor (no milky fog).
+    /// White sheets → neutral; warm walls stay warm enough to avoid cyan.
+    /// </summary>
+    private static void EraRefresh(ref double r, ref double g, ref double b)
+    {
+        var l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        // No additive blue offset — that read as cool haze over shadows.
+        r = Clamp01(r * 0.80);
+        g = Clamp01(g * 0.99);
+        b = Clamp01(b * 1.26);
+        var l2 = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if (l2 > 1e-6)
+        {
+            // Match original luminance; never lift above source (anti-fog).
+            var gain = Math.Min(1.12, l / l2);
+            r = Clamp01(r * gain);
+            g = Clamp01(g * gain);
+            b = Clamp01(b * gain);
+        }
+
+        r = EraClearCurve(r);
+        g = EraClearCurve(g);
+        b = EraClearCurve(b);
+
+        l2 = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        const double sat = 1.06;
+        r = Clamp01(l2 + (r - l2) * sat);
+        g = Clamp01(l2 + (g - l2) * sat);
+        b = Clamp01(l2 + (b - l2) * sat);
+    }
+
+    /// <summary>S-curve with a slightly crushed toe — kills milky blacks without hard clipping.</summary>
+    private static double EraClearCurve(double x)
+    {
+        x = Clamp01(x);
+        var s = x * x * (3 - 2 * x);
+        var y = Clamp01(x * 0.30 + s * 0.70);
+        if (y < 0.40)
+            y = y * (0.88 + y * 0.30);
+        return Clamp01(y);
+    }
+
     private static double SoftCurve(double x)
     {
         x = Clamp01(x);
@@ -200,7 +244,26 @@ internal static class LutPresets
 
     private static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
 
-    private static void WriteCube(string path, string title, RgbTransform transform)
+    private static void WriteCubeIfChanged(string path, string title, RgbTransform transform)
+    {
+        var contents = BuildCubeText(title, transform);
+        if (File.Exists(path))
+        {
+            try
+            {
+                if (string.Equals(File.ReadAllText(path), contents, StringComparison.Ordinal))
+                    return;
+            }
+            catch { /* rewrite */ }
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var tmp = path + ".tmp";
+        File.WriteAllText(tmp, contents, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        File.Move(tmp, path, overwrite: true);
+    }
+
+    private static string BuildCubeText(string title, RgbTransform transform)
     {
         var sb = new StringBuilder(Size * Size * Size * 24 + 128);
         sb.AppendLine($"TITLE \"Transub Player / {title}\"");
@@ -222,9 +285,7 @@ internal static class LutPresets
               .Append(Format(b)).AppendLine();
         }
 
-        var tmp = path + ".tmp";
-        File.WriteAllText(tmp, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-        File.Move(tmp, path, overwrite: true);
+        return sb.ToString();
     }
 
     private static string Format(double v)

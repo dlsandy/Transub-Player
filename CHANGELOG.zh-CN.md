@@ -1,6 +1,31 @@
-﻿# 更新日志
+# 更新日志
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md)
+
+## [2.0.0-alpha.1] — 2026-12-07
+
+### 新增
+
+- **深色影院 UI：** 播放器与设置窗统一深色主题（无浅色 / 跟随系统）。字幕覆盖进度仍是一等视觉。
+- **延迟跃迁（点播）：** 自适应分窗、播放头优先覆盖，以及 ASR/MT 优先级队列，让可读字幕更快跟上你正在看的那一秒。
+- **直播流滚动识别**（真直播 / 开放流 / 屏幕捕获；设置可关，弱 GPU 建议关闭）。可选 **TEN VAD** 跳过近乎静音的识别窗。
+- **macOS Apple Silicon 播放器**（SwiftUI + Engine sidecar）：早期壳层与 Windows 深色影院路径对齐；不支持 Intel / 官方 Rosetta。
+- **从 zip 导入翻译运行时：** 设置里可从本机 llama.cpp Windows Vulkan zip 安装 `llama-server`（自动下载不便时）。
+
+### 优化
+
+- **Windows 播放改为进程内 libmpv**（D3D11 render），不再拉起 `mpv.exe` + IPC。ASR 抽音 / 剪辑 / remux 走无头 libmpv；安装包只带 `libmpv-2.dll`。
+- 加强 ASR 幻觉清理（软静音片尾 / 循环）与基于 token / PCM 边沿的字幕时轴打磨。
+- 抽出共享 `TransubPlayer.Core` 与无头 Engine 协议，Win / Mac 共用预览布局、点播游标、SRT 落盘与编号 MT HTTP。
+
+### BUG修复
+
+- 场景影调：打开视频不再自动开启，每次需在影调面板手动打开（偏好 / 强度仍可按片记忆）。
+- 直播 / 已解析直播源在画面已播放时不再一直盖着「正在打开视频」（mpv 就绪即收起遮罩；已知直播页跳过时长探测）。
+- libmpv：混合显卡上 D3D11 渲染设备与 `d3d11-adapter` 对齐到独显；Stop/Start 不再因共享事件 drain 标志丢属性更新。
+- libmpv：D3D11 Present 改到独立渲染线程，避免饿死 WPF 输入与进度属性更新（播放中无法点击、进度条停在 0）。
+
+---
 
 ## [1.8.1] — 2026-11-28
 
@@ -58,7 +83,7 @@
 
 ### 新增
 
-- **调色与 LUT：** 播放画面右键「调色」。亮度 / 对比度 / 饱和度 / 伽马 / 色相可手动滑块实时预览，并支持命名方案；内置暖调电影、冷调夜景、复古胶片、高对比、柔和淡彩等 3D LUT；可浏览自定义 `.cube` / `.3dl` / `.hald`；可选自动套用视频同目录同名 LUT。
+- **影调与 LUT：** 播放画面右键「影调」。亮度 / 对比度 / 饱和度 / 伽马 / 色相可手动滑块实时预览，并支持命名方案；内置暖调电影、冷调夜景、复古胶片、高对比、柔和淡彩等 3D LUT；可浏览自定义 `.cube` / `.3dl` / `.hald`；可选自动套用视频同目录同名 LUT。
 
 ### 优化
 
@@ -190,7 +215,7 @@
 ### 分发
 
 - GitHub Release：`dlsandy/Transub-Player`（安装程序 + 便携包）。
-- GitCode 仓库：`AndyDai/Transub-Player`（源码与 Release 说明；大文件安装包托管 GitHub）。
+- GitCode 仓库：`AndyDai/TransubPlayer`（源码与 Release 说明；大文件安装包托管 GitHub）。
 
 ---
 

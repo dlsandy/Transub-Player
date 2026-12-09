@@ -1,4 +1,4 @@
-﻿# Transub Player
+# Transub Player
 
 <p>
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/v/release/dlsandy/Transub-Player?display_name=tag&logo=github" alt="Release"></a>
@@ -10,6 +10,7 @@
 </p>
 
 <p>
+  <img src="https://img.shields.io/badge/2.x-ff6b35" alt="2.x">
   <img src="https://img.shields.io/badge/%E7%9B%B8%E4%BA%92%E7%BF%BB%E8%A8%B3-5%20%E8%A8%80%E8%AA%9E-ff6b35" alt="5言語の相互翻訳">
   <img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-zh-DE2910" alt="中文">
   <img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-ja-BC002D" alt="日本語">
@@ -20,49 +21,57 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-**動画を開けば、字幕が続いてきます。**
+**わかるだけじゃない。もっと美しく見える。**
 
-洋画、ドラマ、アニメ——字幕ファイルがなくても、まずは視聴できます。  
-開くと映像がすぐ表示され、読みやすい字幕がすぐ後から追いつきます。字幕サイトを探し回らなくても、視聴を続けられます。
+いま見ている一秒に追いつくリアルタイム字幕翻訳と、画面を引き上げるシーン調色・LUT。  
+洋画、ドラマ、アニメ——字幕ファイルがなくても、まずは視聴できます。開くと映像がすぐ表示され、読みやすい字幕がすぐ後から追いつきます。
 
 <p align="center">
   <img src="docs/images/cover.jpg" alt="Transub Player — 再生しながら二言語字幕を表示" width="900">
 </p>
 
-> Windows 向けデスクトッププレーヤー · 現在のバージョン 1.8.1  
-> [GitHub](https://github.com/dlsandy/Transub-Player/releases) または [GitCode](https://gitcode.com/AndyDai/Transub-Player/releases) からインストーラーまたはポータブル版をダウンロードしてください。アプリ内の「更新を確認」からもアップグレードできます。
+> Transub Player 字幕プレーヤー · **2.x**（現在 [2.0.0-alpha.1](CHANGELOG.ja.md)）· Windows  
+
+> [GitHub](https://github.com/dlsandy/Transub-Player/releases) または [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases) からインストーラーまたはポータブル版をダウンロード。アプリ内の「更新を確認」からもアップグレードできます。
+
+---
+
+## 2.x の見どころ
+
+| 機能 | 体感できること |
+| --- | --- |
+| **遅延ジャンプ** | 適応ウィンドウ + 再生位置優先の ASR/MT で、見ている一秒に字幕が追いつきやすい |
+| **リアルタイム字幕翻訳** | 中 / 日 / 韓 / 英 / 西の相互翻訳；訳文 · 原文 · 二言語をワンクリック；翻訳が落ちても原文は続く |
+| **シーン調色** | 現在の画から自動推定（再生中フォロー可）；好みと強度を記憶；手動スライダー + 3D LUT も可 |
+| **画質強化** | `E` でオフ / 軽量 / 強化（シャープ・デバンド・高品質スケール）；調色と併用可 |
+| **本格ライブ認識** | 配信 / 開放ストリーム / 画面キャプチャのローリング ASR（OFF 可）；任意で TEN VAD |
+| **プロセス内 libmpv** | Windows は D3D11 でプロセス内描画、`mpv.exe` 起動なし；終了できれい |
+| **macOS（近日公開）** | Apple Silicon 版の開発は終盤。後続バージョンで公開予定；Intel / Rosetta 非対応 |
 
 ---
 
 ## 選ばれる理由
 
 **見ながら字幕が出る**  
-内蔵の音声認識で字幕をリアルタイム生成。進捗が一目でわかり、止まっているのか動いているのか迷いません。
+内蔵 Whisper でリアルタイム生成。進捗が一目でわかります。大きく遅れているときは再生位置から再認識できます（手動の「ここから認識」も可）。
 
 **訳文 · 原文 · 二言語をワンクリック**  
-気軽に見るなら訳文、学習するなら二言語。翻訳がまだ準備できていなくても、原文字幕で再生は続き、視聴は中断しません。
+気軽に見るなら訳文、学習するなら二言語。翻訳がまだでも原文字幕で再生は続き、視聴は中断しません。ショートカット `1` / `2` / `3`。
 
 **中 / 日 / 韓 / 英 / 西の相互翻訳**  
-再生中にソース言語と訳出言語を切り替え可能。スペイン語 UI にも対応。ファイル名からソース言語を推測することもできます。まずは「すぐわかる」を優先し、必要に応じて強化できます。  
-今後さらに多くの言語に対応予定です。
+再生中にソース言語と訳出言語を切り替え可能。スペイン語 UI にも対応。ファイル名からソース言語を推測でき、「自動」は複数窓の探測で補正できます。
+
+**調色 · LUT · 画質**  
+右クリック「調色」：シーン調色（画から推定、フォロー可）+ 明るさ / コントラスト / 彩度 + 内蔵 / カスタム 3D LUT（`.cube` / `.3dl` / `.hald`）。画質強化は調色と重ねられます。カクつくときは強化をオフまたは軽量へ。
 
 **配信も再生、録画もできる**  
-一般的なネットワーク配信 URL を直接再生。あとで見返したいときは、ワンクリックでローカルに録画できます。
+一般的なネットワーク配信 URL を直接再生。あとで見返したいときはワンクリックでローカル録画。総尺が分かる VOD ストリームはシークバー対応。
 
 **スマホでスキャン再生**  
-コントロールバーの Wi‑Fi 入口と共有フォルダ。スマホのブラウザで動画を選び、リアルタイム字幕は PC の Whisper／翻訳が生成。ページで訳文／原文／二言語／オフを切り替え可能。トレイへ最小化しても LAN と認識は続きます。
+コントロールバーの Wi‑Fi 入口と共有フォルダ。リアルタイム字幕は PC の Whisper／翻訳が生成。ページで訳文／原文／二言語／オフを切替。トレイへ最小化しても LAN と認識は続きます。
 
-**カラーグレーディング＆LUT**  
-右クリック「調色」：明るさ／コントラスト／彩度などをリアルタイム調整し、名前付きプリセットとして保存。内蔵 3D LUT、カスタム `.cube`／`.3dl`、動画と同名の同フォルダ LUT 自動適用にも対応。
-
-**画質強化**  
-右クリック「画質強化」、または `E` でオフ／軽量／強化を切替（シャープ、デバンド、高品質スケール）。初期はオフ。カクつくときはオフまたは軽量に戻してください。
-
-**シークサムネイル**  
-進捗バーにマウスを合わせるとその時点の画がプレビューされ、位置合わせがしやすいです。
-
-**Transub 字幕ジェネレーターと深く連携**  
-Transub で高品質字幕を生成すると、準備完了後にプレーヤーが再生を案内します。
+**Transub と連携**  
+[Transub](https://www.transub.cc) で高品質字幕を生成すると、準備完了後にプレーヤーが再生を案内します。成片級の整形・品質検査は Transub 側です。
 
 ---
 
@@ -70,6 +79,7 @@ Transub で高品質字幕を生成すると、準備完了後にプレーヤー
 
 - すぐ外国語コンテンツを理解したいが、字幕サイトを探し回りたくない  
 - 手元に字幕がなく、「1 本見るため」に重い作業をしたくない  
+- 字幕の追いつきと、画面の快適さ（調色 / LUT / 強化）の両方を求める  
 - 「公開できる完成字幕か」より「見続けられるか」を重視する  
 
 公開向けの中国語字幕、本格的な整形・品質検査が必要な場合は、連携製品 [Transub](https://www.transub.cc) をご利用ください。
@@ -78,7 +88,7 @@ Transub で高品質字幕を生成すると、準備完了後にプレーヤー
 
 ## ダウンロードと開始
 
-1. [GitHub Releases](https://github.com/dlsandy/Transub-Player/releases) または [GitCode Releases](https://gitcode.com/AndyDai/Transub-Player/releases) から入手（アプリ内「更新を確認」も可）：
+1. [GitHub Releases](https://github.com/dlsandy/Transub-Player/releases) または [GitCode Releases](https://gitcode.com/AndyDai/TransubPlayer/releases) から入手（アプリ内「更新を確認」も可）：
    - **インストーラー**（推奨）：`TransubPlayer-*-win-x64-setup.exe` — 次へで完了
    - **ポータブル**：`TransubPlayer-*-win-x64.zip` — 解凍して `TransubPlayer.exe` を実行
 2. SmartScreen で「PC が保護されました」と出たら、「詳細情報」→「実行」
@@ -91,8 +101,8 @@ Transub で高品質字幕を生成すると、準備完了後にプレーヤー
 ### 3 ステップ
 
 1. ローカル動画を開く／ドロップ（または配信 URL を開く）
-2. 字幕が出るのを待ち、映像に合わせて視聴
-3. 必要に応じて切替：訳文 / 原文 / 二言語（ショートカット `1` / `2` / `3`）
+2. 字幕が出るのを待ち、映像に合わせて視聴；必要なら「調色」で画を整える
+3. 必要に応じて切替：訳文 / 原文 / 二言語（`1` / `2` / `3`）
 
 ---
 
@@ -116,7 +126,7 @@ Transub で高品質字幕を生成すると、準備完了後にプレーヤー
 | フルスクリーン解除 | Esc |
 
 
-その他は右クリックメニューと設定（UI 言語、ファイル関連付け、字幕の見た目、モデル導入など）から。
+その他は右クリックメニューと設定（UI 言語、ファイル関連付け、字幕の見た目、モデル導入、シーン調色の好みなど）から。
 
 ---
 
@@ -125,26 +135,30 @@ Transub で高品質字幕を生成すると、準備完了後にプレーヤー
 
 | 層 | 技術 |
 | --- | --- |
-| シェル / UI | WPF |
-| 映像描画 | mpv |
+| シェル | Windows：WPF（macOS SwiftUI シェルは後続バージョンで公開） |
+| 映像描画 | プロセス内 libmpv（Windows D3D11） |
 | 音声認識 | 内蔵 Whisper（whisper.cpp / GGML turbo、必要時にダウンロード） |
 | 翻訳 | llama-server + Hy-MT GGUF（必要時） |
+| 共有コア | `TransubPlayer.Core`（窓分割、カバレッジ、SRT、番号付き MT…） |
 
 
-メイン経路：**ローカル動画を開く → できるだけ早く読める字幕 → 訳文は降格可能 → 終了したらきれい。**
+メイン経路：**ローカル動画を開く → できるだけ早く読める字幕 → 訳文は降格可能 → 調色は任意 → 終了したらきれい。**
 
 ---
 
 ## ソースからビルド
 
-要件：Windows + .NET SDK。初回は mpv とモデル取得のためネットワークが必要です。
+要件：Windows + .NET SDK。初回は libmpv とモデル取得のためネットワークが必要です。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\fetch-mpv.ps1
+powershell -ExecutionPolicy Bypass -File tools\fetch-ten-vad.ps1
 dotnet run --project src\TransubPlayer\TransubPlayer.csproj
 ```
 
-リリースをパッケージ（Player + mpv + 内蔵 Whisper、モデル重みは含まず）。出力先は `artifacts\pack\`（setup + ポータブル zip。[Inno Setup 6](https://jrsoftware.org/isinfo.php) が入っている場合のみ setup を生成）：
+公開リポジトリは一部の正式版モジュール（サイト専用ライブ解決、同梱 AV 域語彙）を意図的に含みません。境界は [docs/oss-boundary.md](docs/oss-boundary.md)。公式パッケージはメンテナー環境の私有 `release-only/` オーバーレイで構築します。
+
+リリースをパッケージ（Player + libmpv + 内蔵 Whisper、モデル重みは含まず）。出力先は `artifacts\pack\`（setup + ポータブル zip。[Inno Setup 6](https://jrsoftware.org/isinfo.php) が入っている場合のみ setup を生成）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
@@ -154,6 +168,13 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 ```
 
 初回認識：設定 → モデル → whisper turbo をダウンロード。
+
+---
+
+## macOS（後続バージョンで公開）
+
+Apple Silicon（`osx-arm64`）版の開発は終盤にあり、後続バージョンで正式公開予定です。Intel Mac / Rosetta は非対応。  
+開発・セルフテスト：[apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [DEV.md](apps/TransubPlayerMac/DEV.md)。
 
 ---
 
@@ -167,9 +188,10 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 
 ## ヒント
 
-- 字幕は映像より**少し遅れて**出ます——ライブ生成では普通の挙動です。大きく遅れているときは再生位置から自動で再認識できます（手動の「ここから認識」も可）
+- 字幕は映像より**少し遅れて**出ます——ライブ生成では普通の挙動です。大きく遅れているときは再生位置から自動で再認識できます
 - 目標は「わかる・追いやすい」であり、公開品質の完成字幕ではありません
 - 翻訳モデルがなくても、原文字幕で視聴を続けられます
+- シーン調色は初期オフ；調色パネルで手動 ON（任意で「開くときに有効」）；好み / 強度は作品ごとに記憶可
 - 終了すると、プレーヤーが起動した関連プロセスも一緒に終了し、裏でリソースを占有しません
 
 ---
@@ -178,8 +200,10 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 
 [CHANGELOG.ja.md](CHANGELOG.ja.md) · [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) · [CHANGELOG.md](CHANGELOG.md) · [CHANGELOG.ko.md](CHANGELOG.ko.md)
 
+プロダクト命題：[docs/player-2.0-north-star.md](docs/player-2.0-north-star.md)
+
 ---
 
 ## 一言で
 
-> 開けば見られる。字幕はあとから追いつく。
+> わかるだけじゃない。もっと美しく見える —— 字幕はこの一秒に追いつき、調色はこの一幕を引き上げる。

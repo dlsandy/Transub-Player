@@ -52,273 +52,310 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="GradeTabControl" TargetType="TabControl">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabControl">
-                        <DockPanel>
-                            <TabPanel DockPanel.Dock="Top" IsItemsHost="True" Margin="0,0,0,10"/>
-                            <ContentPresenter ContentSource="SelectedContent"/>
-                        </DockPanel>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="GradeTabItem" TargetType="TabItem">
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Padding" Value="10,5"/>
-            <Setter Property="Margin" Value="0,0,6,0"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="bd" Background="Transparent" Padding="{TemplateBinding Padding}"
-                                BorderThickness="0,0,0,2" BorderBrush="Transparent" Cursor="Hand">
-                            <ContentPresenter ContentSource="Header"
-                                              HorizontalAlignment="Center" VerticalAlignment="Center"
-                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </UserControl.Resources>
 
-    <TabControl x:Name="GradeTabs" Style="{StaticResource GradeTabControl}" Margin="14,10,14,12">
-        <TabItem Header="{loc:Loc ColorGrade.Tab.Grade}" Style="{StaticResource GradeTabItem}">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-                    <DockPanel Margin="0,0,0,8">
-                        <Button DockPanel.Dock="Right" Content="{loc:Loc ColorGrade.SavePreset}"
-                                Click="SavePreset_Click" Padding="10,4" Margin="8,0,0,0"/>
-                        <TextBox x:Name="PresetNameBox" VerticalContentAlignment="Center" Padding="8,4"
-                                 ToolTip="{loc:Loc ColorGrade.SavePreset.Tip}"/>
+    <DockPanel Margin="14,10,14,12">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <DockPanel Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Content="{loc:Loc ColorGrade.SavePreset}"
+                        Click="SavePreset_Click" Padding="10,4" Margin="8,0,0,0"/>
+                <TextBox x:Name="PresetNameBox" VerticalContentAlignment="Center" Padding="8,4"
+                         ToolTip="{loc:Loc ColorGrade.SavePreset.Tip}"/>
+            </DockPanel>
+            <Button Content="{loc:Loc ColorGrade.Reset}" Click="Reset_Click"
+                    HorizontalAlignment="Left" Padding="10,4"
+                    ToolTip="{loc:Loc ColorGrade.ResetAll.Tip}"/>
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      MaxHeight="460">
+            <StackPanel>
+                <StackPanel Margin="0,0,0,10">
+                    <DockPanel>
+                        <CheckBox x:Name="SceneToneEnableBox"
+                                  Content="{loc:Loc ColorGrade.SceneTone}"
+                                  VerticalAlignment="Center"
+                                  FontSize="12"
+                                  Checked="SceneToneEnable_Changed"
+                                  Unchecked="SceneToneEnable_Changed"
+                                  ToolTip="{loc:Loc ColorGrade.SceneTone.Tip}"/>
+                        <ComboBox x:Name="SceneTonePrefBox" DockPanel.Dock="Right"
+                                  MinWidth="108" MinHeight="28" Padding="8,3" Margin="8,0,0,0"
+                                  VerticalAlignment="Center"
+                                  SelectionChanged="SceneTonePref_SelectionChanged"
+                                  ToolTip="{loc:Loc ColorGrade.SceneTone.Pref.Tip}"/>
                     </DockPanel>
-                    <Button Content="{loc:Loc ColorGrade.Reset}" Click="Reset_Click"
-                            HorizontalAlignment="Left" Padding="10,4"
-                            ToolTip="{loc:Loc ColorGrade.ResetAll.Tip}"/>
+                    <DockPanel Margin="0,6,0,0">
+                        <CheckBox x:Name="SceneToneFollowBox"
+                                  Content="{loc:Loc ColorGrade.SceneTone.Follow}"
+                                  VerticalAlignment="Center"
+                                  FontSize="12"
+                                  Checked="SceneToneFollow_Changed"
+                                  Unchecked="SceneToneFollow_Changed"
+                                  ToolTip="{loc:Loc ColorGrade.SceneTone.Follow.Tip}"/>
+                        <ComboBox x:Name="SceneToneIntensityBox" DockPanel.Dock="Right"
+                                  MinWidth="88" MinHeight="28" Padding="8,3" Margin="8,0,0,0"
+                                  VerticalAlignment="Center"
+                                  SelectionChanged="SceneToneIntensity_SelectionChanged"
+                                  ToolTip="{loc:Loc ColorGrade.SceneTone.Intensity.Tip}"/>
+                    </DockPanel>
+                    <CheckBox x:Name="SceneToneAutoOnOpenBox"
+                              Margin="0,6,0,0"
+                              Content="{loc:Loc ColorGrade.SceneTone.AutoOnOpen}"
+                              VerticalAlignment="Center"
+                              FontSize="12"
+                              Checked="SceneToneAutoOnOpen_Changed"
+                              Unchecked="SceneToneAutoOnOpen_Changed"
+                              ToolTip="{loc:Loc ColorGrade.SceneTone.AutoOnOpen.Tip}"/>
+                    <DockPanel Margin="0,6,0,0">
+                        <TextBlock x:Name="SceneToneStatusText"
+                                   Text="{loc:Loc ColorGrade.SceneTone.Status.Off}"
+                                   FontSize="11"
+                                   Foreground="{StaticResource MutedBrush}"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                            <Button x:Name="SceneToneCompareButton"
+                                    Content="{loc:Loc ColorGrade.SceneTone.Compare}"
+                                    Padding="8,3" Margin="0,0,6,0" FontSize="11"
+                                    ToolTip="{loc:Loc ColorGrade.SceneTone.Compare.Tip}"
+                                    PreviewMouseLeftButtonDown="SceneToneCompare_Down"
+                                    PreviewMouseLeftButtonUp="SceneToneCompare_Up"
+                                    LostMouseCapture="SceneToneCompare_Up"/>
+                            <Button x:Name="SceneToneResumeButton"
+                                    Content="{loc:Loc ColorGrade.SceneTone.Resume}"
+                                    Padding="8,3" Margin="0,0,6,0" FontSize="11"
+                                    Click="SceneToneResume_Click"
+                                    ToolTip="{loc:Loc ColorGrade.SceneTone.Resume.Tip}"
+                                    Visibility="Collapsed"/>
+                            <Button x:Name="SceneToneSaveButton"
+                                    Content="{loc:Loc ColorGrade.SceneTone.SavePreset}"
+                                    Padding="8,3" FontSize="11"
+                                    Click="SceneToneSave_Click"
+                                    ToolTip="{loc:Loc ColorGrade.SceneTone.SavePreset.Tip}"/>
+                        </StackPanel>
+                    </DockPanel>
                 </StackPanel>
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                              MaxHeight="420">
-                    <StackPanel>
-                        <DockPanel x:Name="SavedPresetRow" Margin="0,0,0,10" Visibility="Collapsed">
-                            <TextBlock DockPanel.Dock="Left" Text="{loc:Loc ColorGrade.SavedPresets}"
-                                       Width="64" VerticalAlignment="Center" FontSize="12"/>
-                            <ComboBox x:Name="SavedPresetBox" MinHeight="30" Padding="8,4"
-                                      SelectionChanged="SavedPreset_SelectionChanged"
-                                      ToolTip="{loc:Loc ColorGrade.SavedPresets.Tip}"/>
-                        </DockPanel>
+                <DockPanel x:Name="SavedPresetRow" Margin="0,0,0,10" Visibility="Collapsed">
+                    <TextBlock DockPanel.Dock="Left" Text="{loc:Loc ColorGrade.SavedPresets}"
+                               Width="64" VerticalAlignment="Center" FontSize="12"/>
+                    <ComboBox x:Name="SavedPresetBox" MinHeight="30" Padding="8,4"
+                              SelectionChanged="SavedPreset_SelectionChanged"
+                              ToolTip="{loc:Loc ColorGrade.SavedPresets.Tip}"/>
+                </DockPanel>
 
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="64"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Loc ColorGrade.Brightness}" VerticalAlignment="Center" FontSize="12"/>
-                            <Slider x:Name="BrightnessSlider" Grid.Column="1" Minimum="-100" Maximum="100"
-                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ValueChanged="Slider_ValueChanged"/>
-                            <TextBlock x:Name="BrightnessValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
-                            <Button x:Name="BrightnessReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
-                                    Tag="Brightness" Click="ResetItem_Click"
-                                    ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
-                        </Grid>
-
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="64"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Loc ColorGrade.Contrast}" VerticalAlignment="Center" FontSize="12"/>
-                            <Slider x:Name="ContrastSlider" Grid.Column="1" Minimum="-100" Maximum="100"
-                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ValueChanged="Slider_ValueChanged"/>
-                            <TextBlock x:Name="ContrastValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
-                            <Button x:Name="ContrastReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
-                                    Tag="Contrast" Click="ResetItem_Click"
-                                    ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
-                        </Grid>
-
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="64"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Loc ColorGrade.Saturation}" VerticalAlignment="Center" FontSize="12"/>
-                            <Slider x:Name="SaturationSlider" Grid.Column="1" Minimum="-100" Maximum="100"
-                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ValueChanged="Slider_ValueChanged"/>
-                            <TextBlock x:Name="SaturationValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
-                            <Button x:Name="SaturationReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
-                                    Tag="Saturation" Click="ResetItem_Click"
-                                    ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
-                        </Grid>
-
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="64"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Loc ColorGrade.Gamma}" VerticalAlignment="Center" FontSize="12"/>
-                            <Slider x:Name="GammaSlider" Grid.Column="1" Minimum="-100" Maximum="100"
-                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ValueChanged="Slider_ValueChanged"/>
-                            <TextBlock x:Name="GammaValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
-                            <Button x:Name="GammaReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
-                                    Tag="Gamma" Click="ResetItem_Click"
-                                    ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
-                        </Grid>
-
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="64"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Loc ColorGrade.Temperature}" VerticalAlignment="Center" FontSize="12"
-                                       ToolTip="{loc:Loc ColorGrade.Temperature.Tip}"/>
-                            <Slider x:Name="TemperatureSlider" Grid.Column="1" Minimum="-100" Maximum="100"
-                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ValueChanged="Slider_ValueChanged"
-                                    ToolTip="{loc:Loc ColorGrade.Temperature.Tip}"/>
-                            <TextBlock x:Name="TemperatureValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
-                            <Button x:Name="TemperatureReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
-                                    Tag="Temperature" Click="ResetItem_Click"
-                                    ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
-                        </Grid>
-
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="64"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Loc ColorGrade.Hue}" VerticalAlignment="Center" FontSize="12"/>
-                            <Slider x:Name="HueSlider" Grid.Column="1" Minimum="-100" Maximum="100"
-                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ValueChanged="Slider_ValueChanged"/>
-                            <TextBlock x:Name="HueValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
-                            <Button x:Name="HueReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
-                                    Tag="Hue" Click="ResetItem_Click"
-                                    ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
-                        </Grid>
-
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="64"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Loc ColorGrade.Shadows}" VerticalAlignment="Center" FontSize="12"
-                                       ToolTip="{loc:Loc ColorGrade.Shadows.Tip}"/>
-                            <Slider x:Name="ShadowsSlider" Grid.Column="1" Minimum="-100" Maximum="100"
-                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ValueChanged="Slider_ValueChanged"
-                                    ToolTip="{loc:Loc ColorGrade.Shadows.Tip}"/>
-                            <TextBlock x:Name="ShadowsValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
-                            <Button x:Name="ShadowsReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
-                                    Tag="Shadows" Click="ResetItem_Click"
-                                    ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
-                        </Grid>
-
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="64"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Loc ColorGrade.Highlights}" VerticalAlignment="Center" FontSize="12"
-                                       ToolTip="{loc:Loc ColorGrade.Highlights.Tip}"/>
-                            <Slider x:Name="HighlightsSlider" Grid.Column="1" Minimum="-100" Maximum="100"
-                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ValueChanged="Slider_ValueChanged"
-                                    ToolTip="{loc:Loc ColorGrade.Highlights.Tip}"/>
-                            <TextBlock x:Name="HighlightsValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
-                            <Button x:Name="HighlightsReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
-                                    Tag="Highlights" Click="ResetItem_Click"
-                                    ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
-                        </Grid>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="64"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{loc:Loc ColorGrade.Sharpness}" VerticalAlignment="Center" FontSize="12"
-                                       ToolTip="{loc:Loc ColorGrade.Sharpness.Tip}"/>
-                            <Slider x:Name="SharpnessSlider" Grid.Column="1" Minimum="-100" Maximum="100"
-                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ValueChanged="Slider_ValueChanged"
-                                    ToolTip="{loc:Loc ColorGrade.Sharpness.Tip}"/>
-                            <TextBlock x:Name="SharpnessValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
-                                       VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
-                            <Button x:Name="SharpnessReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
-                                    Tag="Sharpness" Click="ResetItem_Click"
-                                    ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
-                        </Grid>
+                <!-- LUT: dropdown on the grade panel (no separate tab). -->
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock DockPanel.Dock="Left" Text="{loc:Loc ColorGrade.Lut}"
+                               Width="64" VerticalAlignment="Center" FontSize="12"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0">
+                        <Button Content="{loc:Loc ColorGrade.Lut.BrowseShort}" Click="LutBrowse_Click"
+                                Padding="8,3" Margin="0,0,4,0" FontSize="11"
+                                ToolTip="{loc:Loc Main.Menu.LutBrowse}"/>
+                        <Button Content="{loc:Loc ColorGrade.Lut.FolderShort}" Click="LutOpenFolder_Click"
+                                Padding="8,3" FontSize="11"
+                                ToolTip="{loc:Loc Main.Menu.LutOpenFolder}"/>
                     </StackPanel>
-                </ScrollViewer>
-            </DockPanel>
-        </TabItem>
+                    <ComboBox x:Name="LutBox" MinHeight="30" Padding="8,4"
+                              SelectionChanged="LutBox_SelectionChanged"
+                              ToolTip="{loc:Loc ColorGrade.Lut.Tip}"/>
+                </DockPanel>
+                <CheckBox x:Name="LutAutoSidecarBox" Content="{loc:Loc Main.Menu.LutAutoSidecar}"
+                          ToolTip="{loc:Loc Main.Menu.LutAutoSidecar.Tip}"
+                          Checked="LutAutoSidecar_Changed" Unchecked="LutAutoSidecar_Changed"
+                          Margin="64,0,0,6" FontSize="11"/>
 
-        <TabItem Header="{loc:Loc ColorGrade.Tab.Lut}" Style="{StaticResource GradeTabItem}">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-                    <CheckBox x:Name="LutAutoSidecarBox" Content="{loc:Loc Main.Menu.LutAutoSidecar}"
-                              ToolTip="{loc:Loc Main.Menu.LutAutoSidecar.Tip}"
-                              Checked="LutAutoSidecar_Changed" Unchecked="LutAutoSidecar_Changed"
-                              Margin="0,0,0,10"/>
-                    <StackPanel Orientation="Horizontal">
-                        <Button Content="{loc:Loc Main.Menu.LutBrowse}" Click="LutBrowse_Click"
-                                Padding="10,4" Margin="0,0,8,0"/>
-                        <Button Content="{loc:Loc Main.Menu.LutOpenFolder}" Click="LutOpenFolder_Click"
-                                Padding="10,4"/>
-                    </StackPanel>
-                </StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Loc ColorGrade.Lut.Strength}" VerticalAlignment="Center" FontSize="12"
+                               ToolTip="{loc:Loc ColorGrade.Lut.Strength.Tip}"/>
+                    <Slider x:Name="LutStrengthSlider" Grid.Column="1" Minimum="0" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                            ValueChanged="LutStrength_ValueChanged"
+                            ToolTip="{loc:Loc ColorGrade.Lut.Strength.Tip}"/>
+                    <TextBlock x:Name="LutStrengthValue" Grid.Column="2" Text="100" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
+                    <Button x:Name="LutStrengthReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
+                            Tag="LutStrength" Click="ResetItem_Click"
+                            ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
+                </Grid>
 
-                <ListBox x:Name="LutList" BorderThickness="1" BorderBrush="{StaticResource LineBrush}"
-                         Background="{StaticResource FieldBgBrush}"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         MaxHeight="320" SelectionChanged="LutList_SelectionChanged"/>
-            </DockPanel>
-        </TabItem>
-    </TabControl>
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Loc ColorGrade.Brightness}" VerticalAlignment="Center" FontSize="12"/>
+                    <Slider x:Name="BrightnessSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                            ValueChanged="Slider_ValueChanged"/>
+                    <TextBlock x:Name="BrightnessValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
+                    <Button x:Name="BrightnessReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
+                            Tag="Brightness" Click="ResetItem_Click"
+                            ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Loc ColorGrade.Contrast}" VerticalAlignment="Center" FontSize="12"/>
+                    <Slider x:Name="ContrastSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                            ValueChanged="Slider_ValueChanged"/>
+                    <TextBlock x:Name="ContrastValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
+                    <Button x:Name="ContrastReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
+                            Tag="Contrast" Click="ResetItem_Click"
+                            ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Loc ColorGrade.Saturation}" VerticalAlignment="Center" FontSize="12"/>
+                    <Slider x:Name="SaturationSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                            ValueChanged="Slider_ValueChanged"/>
+                    <TextBlock x:Name="SaturationValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
+                    <Button x:Name="SaturationReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
+                            Tag="Saturation" Click="ResetItem_Click"
+                            ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Loc ColorGrade.Gamma}" VerticalAlignment="Center" FontSize="12"/>
+                    <Slider x:Name="GammaSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                            ValueChanged="Slider_ValueChanged"/>
+                    <TextBlock x:Name="GammaValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
+                    <Button x:Name="GammaReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
+                            Tag="Gamma" Click="ResetItem_Click"
+                            ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Loc ColorGrade.Temperature}" VerticalAlignment="Center" FontSize="12"
+                               ToolTip="{loc:Loc ColorGrade.Temperature.Tip}"/>
+                    <Slider x:Name="TemperatureSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                            ValueChanged="Slider_ValueChanged"
+                            ToolTip="{loc:Loc ColorGrade.Temperature.Tip}"/>
+                    <TextBlock x:Name="TemperatureValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
+                    <Button x:Name="TemperatureReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
+                            Tag="Temperature" Click="ResetItem_Click"
+                            ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Loc ColorGrade.Hue}" VerticalAlignment="Center" FontSize="12"/>
+                    <Slider x:Name="HueSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                            ValueChanged="Slider_ValueChanged"/>
+                    <TextBlock x:Name="HueValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
+                    <Button x:Name="HueReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
+                            Tag="Hue" Click="ResetItem_Click"
+                            ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Loc ColorGrade.Shadows}" VerticalAlignment="Center" FontSize="12"
+                               ToolTip="{loc:Loc ColorGrade.Shadows.Tip}"/>
+                    <Slider x:Name="ShadowsSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                            ValueChanged="Slider_ValueChanged"
+                            ToolTip="{loc:Loc ColorGrade.Shadows.Tip}"/>
+                    <TextBlock x:Name="ShadowsValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
+                    <Button x:Name="ShadowsReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
+                            Tag="Shadows" Click="ResetItem_Click"
+                            ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Loc ColorGrade.Highlights}" VerticalAlignment="Center" FontSize="12"
+                               ToolTip="{loc:Loc ColorGrade.Highlights.Tip}"/>
+                    <Slider x:Name="HighlightsSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                            ValueChanged="Slider_ValueChanged"
+                            ToolTip="{loc:Loc ColorGrade.Highlights.Tip}"/>
+                    <TextBlock x:Name="HighlightsValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
+                    <Button x:Name="HighlightsReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
+                            Tag="Highlights" Click="ResetItem_Click"
+                            ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Loc ColorGrade.Sharpness}" VerticalAlignment="Center" FontSize="12"
+                               ToolTip="{loc:Loc ColorGrade.Sharpness.Tip}"/>
+                    <Slider x:Name="SharpnessSlider" Grid.Column="1" Minimum="-100" Maximum="100"
+                            TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                            ValueChanged="Slider_ValueChanged"
+                            ToolTip="{loc:Loc ColorGrade.Sharpness.Tip}"/>
+                    <TextBlock x:Name="SharpnessValue" Grid.Column="2" Text="0" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" FontSize="11" FontFamily="Consolas, Cascadia Mono"/>
+                    <Button x:Name="SharpnessReset" Grid.Column="3" Style="{StaticResource GradeResetButton}"
+                            Tag="Sharpness" Click="ResetItem_Click"
+                            ToolTip="{loc:Loc ColorGrade.ResetItem.Tip}"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

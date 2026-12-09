@@ -9,6 +9,7 @@ Transub Player’s **public** tree must stay free of adult live-cam site integra
 - User glossary path (`GlossaryPath` / Transub `glossary.json` reuse)
 - Non-AV scene profiles (anime, drama, …)
 - **General** JA ASR fixes: `Assets/ja-asr-general-fixes.json` (no adult pairs)
+- **General** JA→ZH name fixes: `Assets/ja-name-zh-fixes.json` (common surname / reading → preferred Chinese; e.g. キラ→吉良)
 - Generic subtitle sanitize (hallucination / prompt-leak / kinship) with **empty** name-stem tables
 - Hook façades: `ReleaseFeatures`, `INetworkStreamResolver`, `ILivePlaybackBridge`, `IAvLexiconHooks`, …
 

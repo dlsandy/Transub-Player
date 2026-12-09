@@ -8,10 +8,10 @@ using System.Windows.Threading;
 namespace TransubPlayer.Controls;
 
 /// <summary>
-/// Native HWND host for mpv <c>--wid</c>. Avoids WindowsFormsHost, which flickers badly
-/// with WindowChrome during live resize (airspace + SWP_NOCOPYBITS).
+/// Native HWND host for in-process libmpv D3D11 swapchain rendering (not <c>--wid</c>).
+/// Avoids WindowsFormsHost, which flickers badly with WindowChrome during live resize.
 /// <para>
-/// Mouse/keyboard messages land on this HWND (or mpv's child), not WPF — so we forward
+/// Mouse/keyboard messages land on this HWND, not WPF — so we forward
 /// right-click / left-click / wheel / move / keys to the app.
 /// </para>
 /// </summary>

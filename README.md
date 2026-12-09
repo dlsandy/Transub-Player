@@ -1,4 +1,4 @@
-﻿# Transub Player
+# Transub Player
 
 <p>
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/v/release/dlsandy/Transub-Player?display_name=tag&logo=github" alt="Release"></a>
@@ -10,6 +10,7 @@
 </p>
 
 <p>
+  <img src="https://img.shields.io/badge/2.x-ff6b35" alt="2.x">
   <img src="https://img.shields.io/badge/Live%20MT-5%20languages-ff6b35" alt="Live mutual translation">
   <img src="https://img.shields.io/badge/中文-zh-DE2910" alt="Chinese">
   <img src="https://img.shields.io/badge/日本語-ja-BC002D" alt="Japanese">
@@ -20,49 +21,57 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-**Open a video. Subtitles follow.**
+**Not just understand it — make it look better.**
 
-Foreign films, dramas, anime — watch first, even without a subtitle file.  
-Open a video and the picture appears right away; readable subtitles catch up soon after. No more hunting subtitle sites just to keep watching.
+Live subtitle translation that keeps up with the second you’re watching; scene tone and LUTs that lift the picture.  
+Foreign films, dramas, anime — watch first, even without a subtitle file. Open a video and the picture appears right away; readable subtitles catch up soon after.
 
 <p align="center">
   <img src="docs/images/cover.jpg" alt="Transub Player — live dual subtitles while watching" width="900">
 </p>
 
-> Windows desktop player · v1.8.1  
-> Download the installer or portable zip from [GitHub](https://github.com/dlsandy/Transub-Player/releases) or [GitCode](https://gitcode.com/AndyDai/Transub-Player/releases). You can also use **Check for updates** inside the app.
+> Transub Player subtitle player · **2.x** (current [2.0.0-alpha.1](CHANGELOG.md)) · Windows  
+
+> Download the installer or portable zip from [GitHub](https://github.com/dlsandy/Transub-Player/releases) or [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases). You can also use **Check for updates** inside the app.
+
+---
+
+## What’s new in 2.x
+
+| Capability | What you notice |
+| --- | --- |
+| **Latency leap** | Adaptive windows + playhead-first ASR/MT so readable subtitles catch the second you’re watching |
+| **Live subtitle translation** | ZH / JA / KO / EN / ES mutual MT; translation · source · dual in one tap; source still plays if MT isn’t ready |
+| **Scene tone** | Auto grade from the current frame (optional follow-while-playing); remembered preferences & intensity; or manual sliders + 3D LUTs |
+| **Picture enhance** | `E` cycles Off / Light / Enhance (sharpen, deband, HQ scale); stacks with scene tone |
+| **True live ASR** | Rolling recognition for live / open streams / screen capture (can disable); optional TEN VAD skips near-silence |
+| **In-process libmpv** | Windows D3D11 render in-process — no more `mpv.exe` + IPC; quit clean |
+| **macOS (coming soon)** | Apple Silicon build is wrapping up and will ship in a later release; Intel / Rosetta not supported |
 
 ---
 
 ## Why Transub Player
 
 **Live subtitles while you watch**  
-Subtitles are generated on the fly with built-in speech recognition. Progress stays visible — you can tell it’s working, not hanging.
+Built-in Whisper generates as you play. Progress stays visible — you can tell it’s working, not hanging. If they lag far behind, recognition can restart from the playhead (or use **Restart from here**).
 
 **Translation · Source · Dual — one click**  
-Casual viewing? Switch to translation. Learning? Switch to dual. If translation isn’t ready yet, source subtitles still play — watching never stops.
+Casual viewing? Switch to translation. Learning? Switch to dual. If translation isn’t ready yet, source subtitles still play — watching never stops. Shortcuts `1` / `2` / `3`.
 
 **Chinese / Japanese / Korean / English / Spanish**  
-Change source and target languages while playing; Spanish UI is available too. The file name can help guess the source language. Defaults aim for “understand quickly,” with room to upgrade later.  
-More languages are planned.
+Change source and target languages while playing; Spanish UI is available too. The file name can help guess the source language; **Auto** source can confirm or correct weak guesses via multi-window probing. Defaults aim for “understand quickly,” with room to upgrade later.
+
+**Scene tone · LUT · enhance**  
+Right-click → Color grade: scene tone (estimate from the picture, optional follow) + brightness / contrast / saturation sliders + built-in or custom 3D LUTs (`.cube` / `.3dl` / `.hald`). Picture enhance stacks with tone; turn enhance down if playback stutters.
 
 **Streams play — and record**  
-Open common network stream URLs directly. Want to rewatch later? Record to local storage in one step.
+Open common network stream URLs directly. Want to rewatch later? Record to local storage in one step. VOD streams with a known duration get a scrubbable seek bar.
 
 **Scan to play on your phone**  
 Control-bar Wi‑Fi entry plus shared folders; pick files in the phone browser. Live subtitles still come from desktop Whisper / translation — switch translation / source / dual / off on the page. Minimize to tray so LAN and recognition keep running.
 
-**Color grade & LUT**  
-Right-click → Color grade: tweak brightness / contrast / saturation and more with live preview, or save named presets. Built-in 3D LUT looks, browse custom `.cube` / `.3dl`, or auto-apply a same-stem LUT next to the video.
-
-**Picture enhance**  
-Right-click → Picture enhance, or press `E` to cycle Off / Light / Enhance (sharpen, deband, high-quality scale). Default off; turn down if playback stutters.
-
-**Seek thumbnail preview**  
-Hover the progress bar to preview a frame at that time — easier scrubbing.
-
 **Deep match with Transub**  
-Generate high-quality subtitles with the Transub subtitle tool; when they’re ready, the player can prompt you to play them.
+Generate high-quality release subtitles with [Transub](https://www.transub.cc); when they’re ready, the player can prompt you to play them. Full cleanup / QC stays in Transub — Player is not a subtitle factory.
 
 ---
 
@@ -70,6 +79,7 @@ Generate high-quality subtitles with the Transub subtitle tool; when they’re r
 
 - You want to understand foreign media now — without hunting subtitle sites  
 - You don’t have ready-made subtitles, and don’t want a heavy workflow just to watch one episode  
+- You want subtitles that keep up *and* a picture that feels better (scene tone / LUT / enhance)  
 - You care more about “can I keep watching?” than “is this release-ready subtitle?”
 
 For publish-ready Chinese subtitles, full cleanup, and QC, use the companion product [Transub](https://www.transub.cc).
@@ -78,7 +88,7 @@ For publish-ready Chinese subtitles, full cleanup, and QC, use the companion pro
 
 ## Download & start
 
-1. Get a release from [GitHub Releases](https://github.com/dlsandy/Transub-Player/releases) or [GitCode Releases](https://gitcode.com/AndyDai/Transub-Player/releases) (or use **Check for updates** in the app):
+1. Get a release from [GitHub Releases](https://github.com/dlsandy/Transub-Player/releases) or [GitCode Releases](https://gitcode.com/AndyDai/TransubPlayer/releases) (or use **Check for updates** in the app):
    - **Installer** (recommended): `TransubPlayer-*-win-x64-setup.exe` — next, next, done
    - **Portable**: `TransubPlayer-*-win-x64.zip` — unzip and run `TransubPlayer.exe`
 2. If SmartScreen says Windows protected your PC, choose **More info** → **Run anyway**
@@ -91,7 +101,7 @@ For publish-ready Chinese subtitles, full cleanup, and QC, use the companion pro
 ### Three steps
 
 1. Open or drop a local video (or open a stream URL)
-2. Wait for subtitles, then watch along
+2. Wait for subtitles, then watch along; open **Color grade** when you want a better look
 3. Switch as needed: translation / source / dual (`1` / `2` / `3`)
 
 ---
@@ -116,7 +126,7 @@ For publish-ready Chinese subtitles, full cleanup, and QC, use the companion pro
 | Exit fullscreen | Esc |
 
 
-More options live in the context menu and Settings (UI language, file associations, subtitle look, model install, and more).
+More options live in the context menu and Settings (UI language, file associations, subtitle look, model install, scene-tone preference, and more).
 
 ---
 
@@ -125,19 +135,20 @@ More options live in the context menu and Settings (UI language, file associatio
 
 | Layer | Tech |
 | --- | --- |
-| Shell / UI | WPF |
-| Video | mpv |
+| Shell | Windows: WPF (macOS SwiftUI shell in a later release) |
+| Video | In-process libmpv (Windows D3D11) |
 | Speech recognition | Built-in Whisper (whisper.cpp / GGML turbo, download on demand) |
 | Translation | llama-server + Hy-MT GGUF (on demand) |
+| Shared core | `TransubPlayer.Core` (windows, coverage, SRT, numbered MT…) |
 
 
-Main path: **open a local video → readable subtitles ASAP → translation can fall back → quit clean.**
+Main path: **open a local video → readable subtitles ASAP → translation can fall back → tone is optional → quit clean.**
 
 ---
 
 ## Build from source
 
-Requires Windows + .NET SDK. First run needs network access to fetch mpv and models.
+Requires Windows + .NET SDK. First run needs network access to fetch libmpv and models.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\fetch-mpv.ps1
@@ -147,7 +158,7 @@ dotnet run --project src\TransubPlayer\TransubPlayer.csproj
 
 The public tree intentionally omits some release-only modules (site-specific live resolve and bundled AV-domain lexicons). See [docs/oss-boundary.md](docs/oss-boundary.md). Official packs are built with a private `release-only/` overlay on maintainer machines.
 
-Pack a release (Player + mpv + embedded Whisper; model weights not included). Output goes to `artifacts\pack\` (setup + portable zip; [Inno Setup 6](https://jrsoftware.org/isinfo.php) is required to build the setup):
+Pack a release (Player + libmpv + embedded Whisper; model weights not included). Output goes to `artifacts\pack\` (setup + portable zip; [Inno Setup 6](https://jrsoftware.org/isinfo.php) is required to build the setup):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
@@ -160,23 +171,16 @@ First recognition: Settings → Models → download whisper turbo.
 
 ---
 
-## macOS (2.x · Apple Silicon only)
+## macOS (later release)
 
-SwiftUI shell + `TransubPlayer.Engine` sidecar (`osx-arm64`). Intel Mac / Rosetta are not supported.
-
-```bash
-bash apps/TransubPlayerMac/dev-run.sh
-# or pack: bash tools/pack-release-mac.sh
-```
-
-Details: [apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [DEV.md](apps/TransubPlayerMac/DEV.md).
+The Apple Silicon (`osx-arm64`) build is wrapping up and will ship in a later version; Intel Mac / Rosetta are not supported.  
+Dev / self-test notes: [apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [DEV.md](apps/TransubPlayerMac/DEV.md).
 
 ---
 
 ## System requirements
 
 - Windows 10 / 11 (64-bit)
-- macOS 14+ on Apple Silicon (2.x Mac shell)
 - Internet required the first time to download recognition / translation models (offline playback afterward for prepared content)
 - Optional GPU acceleration (auto or manual; with multiple GPUs, pick the recognition GPU under Settings → Advanced); works without a discrete GPU
 
@@ -184,9 +188,10 @@ Details: [apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [
 
 ## Tips
 
-- Subtitles appear **slightly behind** the picture — normal for live generation; if they lag far behind, recognition can restart from the playhead (or use **Restart from here**)
+- Subtitles appear **slightly behind** the picture — normal for live generation; if they lag far behind, recognition can restart from the playhead
 - Goal is “understandable and followable,” not release-grade subtitles
 - Without a translation model, source subtitles still work
+- Scene tone is off by default; turn it on in the Color grade panel (optional **Enable on open**); preference / intensity can be remembered per title
 - On quit, processes started by the player exit together — nothing left running in the background
 
 ---
@@ -195,8 +200,10 @@ Details: [apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [
 
 See [CHANGELOG.md](CHANGELOG.md) (English) · [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) · [CHANGELOG.ja.md](CHANGELOG.ja.md) · [CHANGELOG.ko.md](CHANGELOG.ko.md)
 
+Product north star: [docs/player-2.0-north-star.md](docs/player-2.0-north-star.md)
+
 ---
 
 ## In one line
 
-> Open it. Watch it. Subtitles catch up.
+> Not just understand it — make it look better. Subtitles keep up; scene tone lifts the frame.

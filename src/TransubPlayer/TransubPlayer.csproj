@@ -19,6 +19,7 @@
     <Authors>Transub</Authors>
     <Description>本地影片边看边出字幕。成片级字幕请用 Transub。</Description>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -47,12 +48,24 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Link>Assets\ja-asr-general-fixes.json</Link>
     </None>
+    <None Include="Assets\ja-name-zh-fixes.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>Assets\ja-name-zh-fixes.json</Link>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\native\mpv\**\*" Condition="Exists('..\..\native\mpv\mpv.exe')">
+    <None Include="..\..\native\mpv\libmpv-2.dll" Condition="Exists('..\..\native\mpv\libmpv-2.dll')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <Link>mpv\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <Link>mpv\libmpv-2.dll</Link>
+    </None>
+    <None Include="..\..\native\mpv\mpv\fonts.conf" Condition="Exists('..\..\native\mpv\mpv\fonts.conf')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>mpv\mpv\fonts.conf</Link>
+    </None>
+    <None Include="..\..\native\mpv\fonts.conf" Condition="Exists('..\..\native\mpv\fonts.conf')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>mpv\fonts.conf</Link>
     </None>
     <None Include="..\..\native\ten-vad\**\*" Condition="Exists('..\..\native\ten-vad\ten_vad.dll')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

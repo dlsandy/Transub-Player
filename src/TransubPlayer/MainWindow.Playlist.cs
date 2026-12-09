@@ -14,6 +14,8 @@ public partial class MainWindow
     private DateTime _openedUtc;
     private bool _advancing;
     private bool _playlistOpen;
+    /// <summary>Window width before the side playlist was shown; restored on close.</summary>
+    private double _widthBeforePlaylist;
     private int _openGen;
     private CancellationTokenSource? _openCts;
     private string[]? _pendingExternalOpen;
@@ -56,7 +58,7 @@ public partial class MainWindow
             SetStatus(Loc.Format("Main.Status.PlaylistAdded", added, _queue.Count));
             _preview?.ShowOsd(Loc.Format("Main.Osd.PlaylistAdded", added));
             MaybeTipShiftAppend();
-            ShowPlaylist(true);
+            // Do not auto-expand: keep whatever open/closed state the user left.
             RefreshPlaylistUi();
             return;
         }
@@ -69,11 +71,11 @@ public partial class MainWindow
         }
 
         _queue.Replace(media);
-        if (media.Count > 1)
+        if (media.Count > 1
+            && _settings.AddSameFolderToPlaylist
+            && CountRawPaths(incoming) == 1)
         {
-            ShowPlaylist(true);
-            if (_settings.AddSameFolderToPlaylist && CountRawPaths(incoming) == 1)
-                _preview?.ShowOsd(Loc.Format("Main.Osd.SameFolderAdded", media.Count));
+            _preview?.ShowOsd(Loc.Format("Main.Osd.SameFolderAdded", media.Count));
         }
         await PlayQueueCurrentAsync();
     }
@@ -87,9 +89,6 @@ public partial class MainWindow
         var idx = _queue.IndexOf(playPath);
         if (idx >= 0)
             _queue.TryActivate(idx);
-
-        if (_queue.Count > 1)
-            ShowPlaylist(true);
 
         if (added > 0)
         {
@@ -224,18 +223,21 @@ public partial class MainWindow
         catch (MpvMissingException ex)
         {
             if (gen != Volatile.Read(ref _openGen)) return;
+            await RestoreEmptyAfterFailedOpenAsync();
             SetStatus(UserFacingErrors.Message(ex));
             await OfferFetchMpvAsync();
         }
         catch (StreamResolveException ex)
         {
             if (gen != Volatile.Read(ref _openGen)) return;
+            await RestoreEmptyAfterFailedOpenAsync();
             SetStatus(ex.Message);
             UserFacingErrors.Show(this, ex);
         }
         catch (Exception ex)
         {
             if (gen != Volatile.Read(ref _openGen)) return;
+            await RestoreEmptyAfterFailedOpenAsync();
             SetStatus(UserFacingErrors.Message(ex));
             UserFacingErrors.Show(this, ex);
         }
@@ -249,6 +251,27 @@ public partial class MainWindow
         RefreshChrome();
         RefreshPlaybackEnabled();
         RefreshPlaylistUi();
+    }
+
+    /// <summary>Failed open left MediaPath set and DropHint hidden — restore the empty canvas.</summary>
+    private async Task RestoreEmptyAfterFailedOpenAsync()
+    {
+        try
+        {
+            if (_preview is not null && !string.IsNullOrWhiteSpace(_preview.MediaPath))
+                await _preview.CloseMediaAsync().ConfigureAwait(true);
+        }
+        catch
+        {
+            // Best-effort; still restore chrome below.
+        }
+
+        DropHint.Visibility = Visibility.Visible;
+        PlayerHost.Visibility = Visibility.Collapsed;
+        TitleLabel.Text = Loc.Get("Main.Tagline");
+        ResetPlaybackChrome();
+        RefreshRecentHint();
+        RefreshHealthIndicator();
     }
 
     private void ResetPlaybackChrome()
@@ -366,32 +389,77 @@ public partial class MainWindow
     private void TogglePlaylist_Click(object sender, RoutedEventArgs e)
         => ShowPlaylist(PlaylistPanel.Visibility != Visibility.Visible);
 
+    /// <summary>Playlist column width in XAML (<c>PlaylistPanel.Width</c>).</summary>
+    private const double PlaylistSideWidth = 280;
+
     private void ShowPlaylist(bool visible)
     {
+        var wasOpen = _playlistOpen;
+        if (wasOpen == visible)
+        {
+            RefreshPlaylistUi();
+            return;
+        }
+
         _playlistOpen = visible;
         PlaylistPanel.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         PlaylistButton.Tag = visible ? "on" : null;
         PlaylistButton.ToolTip = visible ? Loc.Get("Main.Playlist.ShowTip") : Loc.Get("Main.Playlist.HideTip");
+        AdjustWindowForPlaylist(visible);
         RefreshPlaylistUi();
         if (_isFullscreen)
             RevealFullscreenChrome();
+    }
+
+    /// <summary>
+    /// Grow with the side panel so the video area keeps its size; on close restore the prior width.
+    /// Without this, opening steals width from video and closing leaves a wider window.
+    /// </summary>
+    private void AdjustWindowForPlaylist(bool opening)
+    {
+        if (_isFullscreen || WindowState == WindowState.Maximized)
+        {
+            if (!opening)
+                _widthBeforePlaylist = 0;
+            return;
+        }
+
+        if (ActualWidth < 1)
+            return;
+
+        var work = SystemParameters.WorkArea;
+        if (opening)
+        {
+            _widthBeforePlaylist = ActualWidth;
+            var newW = Math.Clamp(ActualWidth + PlaylistSideWidth, MinWidth, work.Width);
+            if (Math.Abs(newW - ActualWidth) < 0.5)
+                return;
+            Width = newW;
+            if (Left + newW > work.Right)
+                Left = Math.Max(work.Left, work.Right - newW);
+            return;
+        }
+
+        var target = _widthBeforePlaylist >= MinWidth
+            ? _widthBeforePlaylist
+            : Math.Max(MinWidth, ActualWidth - PlaylistSideWidth);
+        _widthBeforePlaylist = 0;
+        if (Math.Abs(target - ActualWidth) < 0.5)
+            return;
+        Width = Math.Clamp(target, MinWidth, work.Width);
     }
 
     private string _playlistReadySig = "";
 
     private void RefreshPlaylistUi()
     {
-        var stream = _preview?.IsStreamPlayback == true;
-        if (stream && PlaylistPanel.Visibility == Visibility.Visible)
-            ShowPlaylist(false);
-
-        PlaylistButton.Visibility = stream ? Visibility.Collapsed : Visibility.Visible;
-        PlaylistButton.IsEnabled = !stream;
+        PlaylistButton.Visibility = Visibility.Visible;
+        PlaylistButton.IsEnabled = true;
 
         PlaylistTitle.Text = _queue.Count == 0
             ? Loc.Get("Main.Playlist.Title")
             : Loc.Format("Main.Playlist.TitleCount", _queue.Index + 1, _queue.Count);
-        var multi = !stream && _queue.Count > 1;
+        var multi = _queue.Count > 1;
         PlaylistPrevButton.Visibility = multi ? Visibility.Visible : Visibility.Collapsed;
         PlaylistNextButton.Visibility = multi ? Visibility.Visible : Visibility.Collapsed;
         PlaylistPrevButton.IsEnabled = multi && _queue.HasPrev;
@@ -444,7 +512,6 @@ public partial class MainWindow
     private void MaybeRefreshPlaylistReadyBadges()
     {
         if (!_playlistOpen || _queue.Count <= 1 || _preview is null) return;
-        if (_preview.IsStreamPlayback) return;
 
         var sigParts = new List<string>(_queue.Count);
         var currentGenerating = _preview.ShowPreviewChrome

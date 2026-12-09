@@ -76,7 +76,6 @@ public partial class MainWindow : Window
         RestoreWindowBounds();
         LocationChanged += (_, _) =>
         {
-            NudgeOpeningPopup();
             NudgeWaitZhPopup();
             NudgeLagActionPopup();
             NudgeResumeOfferPopup();
@@ -105,6 +104,7 @@ public partial class MainWindow : Window
             _preview.OfferPresetSetupAsync = OfferPresetSetupAsync;
             _preview.OfferSubtitleCatPickAsync = OfferSubtitleCatPickAsync;
             _preview.OfferEnglishSourceChoiceAsync = OfferEnglishSourceChoiceAsync;
+            _preview.ConfirmAsrModelDownloadAsync = ConfirmAsrModelDownloadAsync;
             // Use lambdas — BeginInvoke(methodGroup) reflects the raw CLR signature.
             // Optional parameters (e.g. RefreshPresetUi(bool = true)) then throw
             // TargetParameterCountException: "Parameter count mismatch."
@@ -1424,8 +1424,14 @@ public partial class MainWindow : Window
     {
         if (FirstRunHelp.FindFetchMpvScript() is null)
         {
-            MessageBox.Show(this, Loc.Get("Wizard.Mpv.NoScript"), "Transub Player",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+            var open = MessageBox.Show(
+                this,
+                Loc.Get("Wizard.Mpv.RepairInstall"),
+                "Transub Player",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (open == MessageBoxResult.Yes)
+                AppUpdateService.TryOpenReleasesPage(_settings);
             return;
         }
 
@@ -1481,6 +1487,9 @@ public partial class MainWindow : Window
 
     private void About_Click(object sender, RoutedEventArgs e)
         => AboutWindow.Show(this);
+
+    private void Support_Click(object sender, RoutedEventArgs e)
+        => SupportWindow.Show(this);
 
     private void CheckUpdate_Click(object sender, RoutedEventArgs e)
         => UpdateWindow.Show(this, _settings, autoCheck: true);
@@ -1575,7 +1584,7 @@ public partial class MainWindow : Window
         BottomBarPopup.IsOpen = false;
         FullscreenHitPopup.IsOpen = false;
         WaitZhPopup.IsOpen = false;
-        OpeningPopup.IsOpen = false;
+        OpeningDimmer.Visibility = Visibility.Collapsed;
         LagActionPopup.IsOpen = false;
         ResumeOfferPopup.IsOpen = false;
         FinishedSubPopup.IsOpen = false;
@@ -1624,11 +1633,59 @@ public partial class MainWindow : Window
 
     private void SetStatus(string text)
     {
-        Dispatcher.BeginInvoke(() => StatusLabel.Text = text);
+        Dispatcher.BeginInvoke(() =>
+        {
+            StatusLabel.Text = text;
+            RefreshStatusAreaTip();
+        });
     }
 
-    private void StatusArea_Click(object sender, MouseButtonEventArgs e)
+    private void RefreshStatusAreaTip()
     {
+        if (StatusAreaBorder is null) return;
+        StatusAreaBorder.ToolTip = Loc.Get(ResolveStatusActionTipKey());
+    }
+
+    private string ResolveStatusActionTipKey()
+    {
+        if (_preview?.PresetInstallAvailable == true)
+            return "Main.Status.Action.InstallTip";
+        if (_preview?.PreviewRetryAvailable == true)
+            return "Main.Status.Action.RetryTip";
+        if (MpvLocator.Find() is null)
+            return "Main.Status.Action.FixMpvTip";
+        if (EngineLocator.Find(_settings) is null)
+            return "Main.Status.Action.OpenModelsTip";
+        return "Main.Status.ViewLogTip";
+    }
+
+    private async void StatusArea_Click(object sender, MouseButtonEventArgs e)
+    {
+        // Prefer actionable recovery over dumping the engine log.
+        if (_preview?.PresetInstallAvailable == true)
+        {
+            await InstallPresetAction_ClickAsync();
+            return;
+        }
+
+        if (_preview?.PreviewRetryAvailable == true)
+        {
+            await RetryPreviewCoreAsync();
+            return;
+        }
+
+        if (MpvLocator.Find() is null)
+        {
+            await OfferFetchMpvAsync();
+            return;
+        }
+
+        if (EngineLocator.Find(_settings) is null)
+        {
+            OpenSettings(SettingsWindow.TabModels);
+            return;
+        }
+
         if (_engineLogWindow is { IsLoaded: true })
         {
             _engineLogWindow.Refresh();
@@ -1639,5 +1696,18 @@ public partial class MainWindow : Window
         _engineLogWindow = new EngineLogWindow { Owner = this };
         _engineLogWindow.Closed += (_, _) => _engineLogWindow = null;
         _engineLogWindow.Show();
+    }
+
+    private async Task InstallPresetAction_ClickAsync()
+    {
+        if (_preview?.PendingGapReport is not { HasGaps: true } report) return;
+        var choice = await OfferPresetSetupAsync(report);
+        if (choice == PresetSetupChoice.Cancel) return;
+        if (_preview is null) return;
+        RefreshPresetUi();
+        RefreshPlaybackEnabled();
+        if (_preview.PresetInstallAvailable) return;
+        if (HasMedia && _preview.ShowPreviewChrome)
+            await RetryPreviewCoreAsync();
     }
 }

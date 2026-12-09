@@ -1,4 +1,4 @@
-# Download a Windows mpv build into native/mpv (used by Transub Player).
+# Download Windows libmpv (mpv-dev) into native/mpv for Transub Player.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $dest = Join-Path $root "native\mpv"
@@ -12,15 +12,22 @@ function Get-7zr {
     return $seven
 }
 
-Write-Host "Looking up latest mpv win64 build..."
+Write-Host "Looking up latest mpv-dev (libmpv) win64 build..."
 $headers = @{ "User-Agent" = "TransubPlayer" }
 $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/zhongfly/mpv-winbuild/releases/latest" -Headers $headers
+# Prefer plain x86_64 (no AVX2 hard requirement). Skip LGPL-only / debug packages.
 $asset = $rel.assets |
-    Where-Object { $_.name -match '^mpv-x86_64-v3-.*\.7z$' -or $_.name -match '^mpv-x86_64-.*\.7z$' } |
-    Where-Object { $_.name -notmatch 'dev|debug|lx' } |
+    Where-Object { $_.name -match '^mpv-dev-x86_64-.*\.7z$' } |
+    Where-Object { $_.name -notmatch 'lgpl|debug|v3' } |
     Select-Object -First 1
 if (-not $asset) {
-    throw "No mpv-x86_64 *.7z asset found on zhongfly/mpv-winbuild latest release."
+    $asset = $rel.assets |
+        Where-Object { $_.name -match '^mpv-dev-x86_64-.*\.7z$' } |
+        Where-Object { $_.name -notmatch 'lgpl|debug' } |
+        Select-Object -First 1
+}
+if (-not $asset) {
+    throw "No mpv-dev-x86_64 *.7z asset found on zhongfly/mpv-winbuild latest release."
 }
 
 $archive = Join-Path $root "native\$($asset.name)"
@@ -32,13 +39,27 @@ if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 & $seven x "-o$dest" $archive | Out-Null
 
-$exe = Get-ChildItem -Path $dest -Filter mpv.exe -Recurse | Select-Object -First 1
-if (-not $exe) { throw "Archive extracted but mpv.exe was not found." }
-if ($exe.DirectoryName -ne $dest) {
-    Get-ChildItem $exe.DirectoryName | ForEach-Object {
+$dll = Get-ChildItem -Path $dest -Filter libmpv-2.dll -Recurse | Select-Object -First 1
+if (-not $dll) { throw "Archive extracted but libmpv-2.dll was not found." }
+
+# Flatten so native/mpv/libmpv-2.dll is at the root (headers stay under include/ if present).
+if ($dll.DirectoryName -ne $dest) {
+    $srcRoot = $dll.DirectoryName
+    Get-ChildItem $srcRoot | ForEach-Object {
         Move-Item $_.FullName (Join-Path $dest $_.Name) -Force
     }
+    # Drop empty nesting left behind.
+    Get-ChildItem $dest -Directory | Where-Object {
+        -not (Get-ChildItem $_.FullName -Recurse -File -ErrorAction SilentlyContinue)
+    } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+# Keep runtime DLL (+ fonts.conf if shipped). Drop MinGW import libs from the install tree copy later;
+# headers under include/ are useful for local reference and are gitignored with native/.
+Get-ChildItem $dest -Filter "*.a" -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force
+Get-ChildItem $dest -Filter "*.def" -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force
+
 Remove-Item $archive -Force -ErrorAction SilentlyContinue
-Write-Host "mpv ready: $(Join-Path $dest 'mpv.exe')"
+$ready = Join-Path $dest "libmpv-2.dll"
+if (-not (Test-Path $ready)) { throw "Flatten failed; libmpv-2.dll missing at $ready" }
+Write-Host "libmpv ready: $ready"

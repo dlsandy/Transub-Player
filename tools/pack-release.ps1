@@ -38,7 +38,7 @@ $zipPath = Join-Path $outRoot "$packName.zip"
 $setupPath = Join-Path $outRoot "TransubPlayer-$version-win-x64-setup.exe"
 $issPath = Join-Path $root "tools\installer\TransubPlayer.iss"
 
-$mpvExe = Join-Path $root "native\mpv\mpv.exe"
+$mpvDll = Join-Path $root "native\mpv\libmpv-2.dll"
 $wantPortable = $Target -eq "All" -or $Target -eq "Portable"
 $wantSetup = $Target -eq "All" -or $Target -eq "Setup"
 
@@ -66,19 +66,19 @@ function Assert-LocPacks {
 function Ensure-Native {
     if ($SkipNativePrep) {
         Write-Host "跳过 native 准备（-SkipNativePrep）"
-        if (-not (Test-Path $mpvExe)) {
-            throw "mpv 不完整，缺少 native\mpv\mpv.exe（且已 SkipNativePrep）"
+        if (-not (Test-Path $mpvDll)) {
+            throw "libmpv 不完整，缺少 native\mpv\libmpv-2.dll（且已 SkipNativePrep）"
         }
         return
     }
 
-    if (-not (Test-Path $mpvExe)) {
-        Write-Host "未找到 mpv，正在拉取…"
+    if (-not (Test-Path $mpvDll)) {
+        Write-Host "未找到 libmpv，正在拉取…"
         & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "tools\fetch-mpv.ps1")
         if ($LASTEXITCODE -ne 0) { throw "fetch-mpv.ps1 failed" }
     }
     else {
-        Write-Host "mpv: OK ($mpvExe)"
+        Write-Host "libmpv: OK ($mpvDll)"
     }
 
     $tenVadDll = Join-Path $root "native\ten-vad\ten_vad.dll"
@@ -146,12 +146,22 @@ function Assemble-Stage {
     & robocopy $publishDir $stageDir /E /NFL /NDL /NJH /NJS /nc /ns /np | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "robocopy publish failed: $LASTEXITCODE" }
 
-    $stagedMpv = Join-Path $stageDir "mpv\mpv.exe"
+    $stagedMpv = Join-Path $stageDir "mpv\libmpv-2.dll"
     if (-not (Test-Path $stagedMpv)) {
-        Write-Host "发布目录未带上 mpv，从 native 复制…"
-        if (-not (Test-Path $mpvExe)) { throw "mpv.exe 不存在：$mpvExe" }
-        & robocopy (Join-Path $root "native\mpv") (Join-Path $stageDir "mpv") /E /NFL /NDL /NJH /NJS /nc /ns /np | Out-Null
-        if ($LASTEXITCODE -ge 8) { throw "robocopy mpv failed: $LASTEXITCODE" }
+        Write-Host "发布目录未带上 libmpv，从 native 复制…"
+        if (-not (Test-Path $mpvDll)) { throw "libmpv-2.dll 不存在：$mpvDll" }
+        New-Item -ItemType Directory -Force -Path (Split-Path $stagedMpv) | Out-Null
+        Copy-Item $mpvDll $stagedMpv -Force
+        $fonts = Join-Path $root "native\mpv\fonts.conf"
+        if (Test-Path $fonts) {
+            Copy-Item $fonts (Join-Path (Split-Path $stagedMpv) "fonts.conf") -Force
+        }
+        $fontsNested = Join-Path $root "native\mpv\mpv\fonts.conf"
+        if (Test-Path $fontsNested) {
+            $mpvCfg = Join-Path (Split-Path $stagedMpv) "mpv"
+            New-Item -ItemType Directory -Force -Path $mpvCfg | Out-Null
+            Copy-Item $fontsNested (Join-Path $mpvCfg "fonts.conf") -Force
+        }
     }
 
     Assert-WhisperNatives -StageDir $stageDir
@@ -196,7 +206,7 @@ function Sign-App {
 
     $targets = @(
         (Join-Path $StageDir "TransubPlayer.exe"),
-        (Join-Path $StageDir "mpv\mpv.exe")
+        (Join-Path $StageDir "mpv\libmpv-2.dll")
     ) | Where-Object { Test-Path $_ }
 
     foreach ($exe in $targets) {

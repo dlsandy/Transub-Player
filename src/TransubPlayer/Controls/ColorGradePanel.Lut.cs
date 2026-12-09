@@ -14,20 +14,29 @@ public partial class ColorGradePanel
 
     private void ReloadLutUi()
     {
-        if (!_bound || LutList is null || LutAutoSidecarBox is null || _settings is null)
+        if (!_bound || LutBox is null || LutAutoSidecarBox is null || _settings is null)
             return;
 
         _suppressLut = true;
         try
         {
             LutAutoSidecarBox.IsChecked = _settings.LutAutoSidecar;
-            LutList.Items.Clear();
+            if (LutStrengthSlider is not null)
+            {
+                LutStrengthSlider.Value = _settings.GetLutStrength();
+                if (LutStrengthValue is not null)
+                    LutStrengthValue.Text = ((int)Math.Round(LutStrengthSlider.Value)).ToString();
+                if (LutStrengthReset is not null)
+                    LutStrengthReset.IsEnabled = Math.Abs(LutStrengthSlider.Value - 100) >= 0.5;
+            }
+
+            LutBox.Items.Clear();
 
             var (active, fromSidecar) = _getLutState?.Invoke() ?? (null, false);
             LutPresets.EnsureInstalled();
             var selectedIndex = 0;
 
-            LutList.Items.Add(new ListBoxItem
+            LutBox.Items.Add(new ComboBoxItem
             {
                 Content = Loc.Get("Main.Menu.LutOff"),
                 Tag = "",
@@ -37,8 +46,8 @@ public partial class ColorGradePanel
 
             if (fromSidecar && !string.IsNullOrWhiteSpace(active))
             {
-                selectedIndex = LutList.Items.Count;
-                LutList.Items.Add(new ListBoxItem
+                selectedIndex = LutBox.Items.Count;
+                LutBox.Items.Add(new ComboBoxItem
                 {
                     Content = Loc.Format("Main.Menu.LutSidecarCurrent", Path.GetFileName(active)),
                     Tag = active,
@@ -49,8 +58,8 @@ public partial class ColorGradePanel
             foreach (var (preset, path) in LutPresets.ListInstalled())
             {
                 if (!fromSidecar && PathsEqual(active, path))
-                    selectedIndex = LutList.Items.Count;
-                LutList.Items.Add(new ListBoxItem
+                    selectedIndex = LutBox.Items.Count;
+                LutBox.Items.Add(new ComboBoxItem
                 {
                     Content = Loc.Get(preset.LabelKey),
                     Tag = path,
@@ -63,8 +72,8 @@ public partial class ColorGradePanel
                 && !(fromSidecar && PathsEqual(active, _settings.LutPath)))
             {
                 if (!fromSidecar && PathsEqual(active, _settings.LutPath))
-                    selectedIndex = LutList.Items.Count;
-                LutList.Items.Add(new ListBoxItem
+                    selectedIndex = LutBox.Items.Count;
+                LutBox.Items.Add(new ComboBoxItem
                 {
                     Content = Path.GetFileName(_settings.LutPath),
                     Tag = _settings.LutPath,
@@ -72,8 +81,8 @@ public partial class ColorGradePanel
                 });
             }
 
-            if (LutList.Items.Count > 0)
-                LutList.SelectedIndex = Math.Clamp(selectedIndex, 0, LutList.Items.Count - 1);
+            if (LutBox.Items.Count > 0)
+                LutBox.SelectedIndex = Math.Clamp(selectedIndex, 0, LutBox.Items.Count - 1);
         }
         finally
         {
@@ -81,14 +90,15 @@ public partial class ColorGradePanel
         }
     }
 
-    private void LutList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void LutBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_suppressLut || !_bound || _applyLut is null) return;
-        if (LutList.SelectedItem is not ListBoxItem { IsEnabled: true, Tag: string path })
+        if (LutBox.SelectedItem is not ComboBoxItem { IsEnabled: true, Tag: string path })
             return;
 
         try
         {
+            NoteManualGradeEdit();
             _applyLut(string.IsNullOrWhiteSpace(path) ? null : path);
             LutChanged?.Invoke();
             ReloadLutUi();
@@ -111,6 +121,41 @@ public partial class ColorGradePanel
         _setLutAutoSidecar(LutAutoSidecarBox.IsChecked == true);
         LutChanged?.Invoke();
         ReloadLutUi();
+    }
+
+    private void LutStrength_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_suppressLut || !_bound || _settings is null || LutStrengthSlider is null)
+            return;
+        var strength = (int)Math.Round(LutStrengthSlider.Value);
+        if (LutStrengthValue is not null)
+            LutStrengthValue.Text = strength.ToString();
+        if (LutStrengthReset is not null)
+            LutStrengthReset.IsEnabled = strength != 100;
+        if (_settings.GetLutStrength() == strength)
+            return;
+        NoteManualGradeEdit();
+        // Debounce like grade sliders — each tick rebuilds vf + may rewrite a diluted .cube.
+        _lutStrengthPending = true;
+        _lutStrengthTimer.Stop();
+        _lutStrengthTimer.Start();
+    }
+
+    private void LutStrengthTimer_Tick(object? sender, EventArgs e)
+    {
+        _lutStrengthTimer.Stop();
+        FlushLutStrength();
+    }
+
+    private void FlushLutStrength()
+    {
+        if (!_lutStrengthPending || _settings is null || LutStrengthSlider is null)
+            return;
+        _lutStrengthPending = false;
+        var strength = (int)Math.Round(LutStrengthSlider.Value);
+        if (_settings.GetLutStrength() == strength)
+            return;
+        _setLutStrength?.Invoke(strength);
     }
 
     private void LutBrowse_Click(object sender, RoutedEventArgs e)
@@ -137,6 +182,7 @@ public partial class ColorGradePanel
         if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
         try
         {
+            NoteManualGradeEdit();
             _applyLut(dlg.FileName);
             LutChanged?.Invoke();
             ReloadLutUi();

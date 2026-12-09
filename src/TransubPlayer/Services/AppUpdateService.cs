@@ -80,7 +80,7 @@ internal static class AppUpdateService
         var root = InstallRoot();
         if (!File.Exists(Path.Combine(root, "TransubPlayer.exe")))
             return false;
-        if (!File.Exists(Path.Combine(root, "mpv", "mpv.exe")))
+        if (!File.Exists(Path.Combine(root, "mpv", "libmpv-2.dll")))
             return false;
 
         var norm = root.Replace('/', '\\');
@@ -235,7 +235,8 @@ internal static class AppUpdateService
                 DateTimeStyles.RoundtripKind, out var last))
             return true;
 
-        return DateTime.UtcNow - last.ToUniversalTime() >= TimeSpan.FromHours(24);
+        var interval = UpdateCheckFrequencies.Interval(settings.UpdateCheckFrequency);
+        return DateTime.UtcNow - last.ToUniversalTime() >= interval;
     }
 
     public static async Task DownloadAndStageAsync(

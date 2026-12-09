@@ -125,14 +125,22 @@
     <sys:String x:Key="Str.Main.WaitZh.Progress">当前 {0} / 目标 {1}</sys:String>
     <sys:String x:Key="Str.Main.WaitZh.ProgressFirst">当前译文 {0} · 等待首批</sys:String>
     <sys:String x:Key="Str.Main.WaitZh.Hint">完成后将自动播放 · 也可按空格立即开始</sys:String>
-    <sys:String x:Key="Str.Main.Status.MpvMissing">未找到播放组件 mpv。安装包应自带；开发环境可运行 tools\fetch-mpv.ps1。</sys:String>
+    <sys:String x:Key="Str.Main.Status.MpvMissing">未找到播放组件 libmpv。安装包应自带；若缺失，请从 Releases 重新安装。</sys:String>
     <sys:String x:Key="Str.Main.Status.EngineConnected">识别引擎已连接 · {0}</sys:String>
     <sys:String x:Key="Str.Main.Status.EngineMissing">未找到识别模型 · 打开设置 → 模型下载 whisper turbo</sys:String>
     <sys:String x:Key="Str.Main.Status.MtMissing">翻译组件未就绪 · 可打开设置安装，或再次运行配置向导</sys:String>
-    <sys:String x:Key="Str.Main.EngineMissing.Dialog" xml:space="preserve">尚未下载识别模型 whisper turbo（约 1 GB）。
+    <sys:String x:Key="Str.Main.Status.AsrDownloadDeclined">已跳过识别模型下载 · 影片可播放 · 设置 → 模型可稍后安装</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.InstallTip">点击安装缺少的组件</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.RetryTip">点击重试生成字幕</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.FixMpvTip">点击修复播放组件</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.OpenModelsTip">点击打开设置 → 模型</sys:String>
+    <sys:String x:Key="Str.Main.EngineMissing.Dialog" xml:space="preserve">尚未下载识别模型 whisper turbo（约 1.6 GB）。
 
 可在设置 → 模型下载，或首次打开影片时自动下载。
 是否现在打开设置？</sys:String>
+    <sys:String x:Key="Str.Main.AsrDownload.Confirm" xml:space="preserve">需要下载识别模型 whisper turbo（约 1.6 GB）才能生成字幕。
+
+是否现在下载？取消后仍可播放，但不会出字幕；可稍后在设置 → 模型安装。</sys:String>
 
     <!-- Context menu (sample set; migrate remaining gradually) -->
     <sys:String x:Key="Str.Main.Menu.OpenFile">打开文件…</sys:String>
@@ -172,7 +180,7 @@
     <sys:String x:Key="Str.Main.Menu.Stop">停止</sys:String>
     <sys:String x:Key="Str.Main.Menu.Fullscreen">视频全屏</sys:String>
     <sys:String x:Key="Str.Main.Osd.SameFolderAdded">同文件夹 {0} 个文件已加入列表</sys:String>
-    <sys:String x:Key="Str.Main.Fullscreen.EnterTip">视频全屏 · Enter / F / Alt+Enter</sys:String>
+    <sys:String x:Key="Str.Main.Fullscreen.EnterTip">视频全屏 · Enter / F / F11</sys:String>
     <sys:String x:Key="Str.Main.Fullscreen.ExitTip">退出全屏 · Esc</sys:String>
     <sys:String x:Key="Str.Main.Menu.AlwaysOnTop">置顶</sys:String>
     <sys:String x:Key="Str.Main.Menu.FindOnlineSubtitles">查找在线字幕…</sys:String>
@@ -180,6 +188,7 @@
     <sys:String x:Key="Str.Main.Menu.Transub">用 Transub 生成高质量字幕…</sys:String>
     <sys:String x:Key="Str.Main.Menu.FileAssociation">文件关联…</sys:String>
     <sys:String x:Key="Str.Main.Menu.About">关于</sys:String>
+    <sys:String x:Key="Str.Main.Menu.Support">支持本项目…</sys:String>
     <sys:String x:Key="Str.Main.Menu.CheckUpdate">检查更新</sys:String>
     <sys:String x:Key="Str.Main.Menu.Exit">退出</sys:String>
     <sys:String x:Key="Str.Main.Tray.Show">显示主窗口</sys:String>
@@ -203,6 +212,11 @@
     <sys:String x:Key="Str.Main.About.Copyright">© Transub</sys:String>
     <sys:String x:Key="Str.Main.About.OpenTransub">打开 Transub</sys:String>
     <sys:String x:Key="Str.Main.About.CheckUpdate">检查更新</sys:String>
+    <sys:String x:Key="Str.Main.About.Support">支持本项目…</sys:String>
+    <sys:String x:Key="Str.Main.Support.Title">支持本项目</sys:String>
+    <sys:String x:Key="Str.Main.Support.Body">Transub Player 是免费的本地播放器。若它帮到了你，可通过爱发电自愿赞助，帮助持续维护与更新。</sys:String>
+    <sys:String x:Key="Str.Main.Support.Disclaimer">赞助完全自愿：不赞助不影响任何功能；赞助后也不会解锁额外能力。与 Transub Pro 许可无关。</sys:String>
+    <sys:String x:Key="Str.Main.Support.OpenAfdian">前往爱发电赞助</sys:String>
 
     <!-- Settings -->
     <sys:String x:Key="Str.Settings.Title">设置</sys:String>
@@ -316,7 +330,7 @@
     <sys:String x:Key="Str.Settings.Models.QualityNeedInstallNamed">识别模型未就绪。请先安装 {0}（{1}，需 GPU）。</sys:String>
     <sys:String x:Key="Str.Settings.Models.OtherWays">其他方式</sys:String>
     <sys:String x:Key="Str.Settings.Models.OtherWays.Hint">无法自动下载时，可按说明手动拷贝模型文件。</sys:String>
-    <sys:String x:Key="Str.Settings.Models.DeleteTurboConfirm">将删除本机 whisper turbo 识别模型（约 1 GB）。删除后需重新下载才能提取字幕。</sys:String>
+    <sys:String x:Key="Str.Settings.Models.DeleteTurboConfirm">将删除本机 whisper turbo 识别模型（约 1.6 GB）。删除后需重新下载才能提取字幕。</sys:String>
     <sys:String x:Key="Str.Settings.Models.DeleteAsrConfirm">将删除本机识别模型 {0}（{1}）。删除后需重新下载才能提取字幕。</sys:String>
     <sys:String x:Key="Str.Settings.Models.DeleteGgufConfirm">将删除本机翻译模型。删除后字幕译文需重新下载。</sys:String>
     <sys:String x:Key="Str.Settings.Models.NothingToDelete">没有可删除的本地组件</sys:String>
@@ -482,6 +496,8 @@
     <sys:String x:Key="Str.Settings.Section.Window">窗口</sys:String>
     <sys:String x:Key="Str.Settings.Section.Files">文件与记录</sys:String>
     <sys:String x:Key="Str.Settings.Section.Fullscreen">全屏</sys:String>
+    <sys:String x:Key="Str.Settings.Section.AsrCatchup">识别与追赶</sys:String>
+    <sys:String x:Key="Str.Settings.Section.SubtitlePipeline">字幕生成</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.Auto">自动</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.No">关闭（软解）</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.D3d11va">D3D11VA</sys:String>
@@ -511,7 +527,7 @@
     <sys:String x:Key="Str.Main.Status.AsrRuntimeLoaded">识别运行库：{0} · 线程 {1}</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuNeedsRestart">当前进程已加载 CPU 识别库 · 请重启播放器后再用 Vulkan（GPU）</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EmbeddedStatus">内嵌识别 · {0} · 模型目录 {1}</sys:String>
-    <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">识别已内嵌在播放器中。首次使用需下载 whisper turbo 模型（约 1 GB）。</sys:String>
+    <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">识别已内嵌在播放器中。首次使用需下载 whisper turbo 模型（约 1.6 GB）。</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.AsrReady">识别模型已就绪</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.AsrMissing">尚未下载识别模型 · 可点击下方按钮或稍后在设置 → 模型安装</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.DownloadAsr">下载 whisper turbo</sys:String>
@@ -582,14 +598,15 @@
 
     <!-- Setup wizard -->
     <sys:String x:Key="Str.Wizard.Title">初次配置</sys:String>
-    <sys:String x:Key="Str.Wizard.Subtitle">选择偏好，安装组件，即可开片。</sys:String>
+    <sys:String x:Key="Str.Wizard.Subtitle">选择语言与翻译，然后安装或跳过。</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Preferences">1 · 偏好</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Install">2 · 安装</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Done">3 · 完成</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Engine">1 · 引擎</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Mpv">2 · 播放</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Mt">3 · 翻译</sys:String>
-    <sys:String x:Key="Str.Wizard.Preferences.Intro">可随时在设置中修改。开启翻译时会一并安装翻译组件。</sys:String>
+    <sys:String x:Key="Str.Wizard.Preferences.Intro">翻译可选，需要时再在设置中安装。</sys:String>
+    <sys:String x:Key="Str.Wizard.Preferences.SlimHint">其它播放偏好可稍后在设置中调整。缺识别模型时打开影片会再提示下载。</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Language">界面语言</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Language.Hint">默认跟随操作系统；切换后立即生效。</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Playback">播放与字幕</sys:String>
@@ -604,33 +621,36 @@
     <sys:String x:Key="Str.Wizard.Preferences.WaitHint">默认等首批译文；勾选「立即播放」则边播边出。</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Paths">安装目录</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Paths.Hint">识别与翻译模型体积较大（合计约数 GB），建议安装到非系统盘。若所选目录内已有可用运行库和模型，将直接复用，不会重复下载。</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.Intro">将按顺序下载 mpv、whisper turbo 识别模型，以及（若已开启翻译）llama-server 与 TranslateGemma 4B。全部就绪后才能继续。</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.Intro">播放组件 libmpv 与识别模型可现在下载，也可稍后打开影片时再下。翻译组件可选。</sys:String>
     <sys:String x:Key="Str.Wizard.Install.DownloadAll">下载缺失组件</sys:String>
     <sys:String x:Key="Str.Wizard.Install.DownloadAndNext">下载并继续</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Downloading">正在下载并安装…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Ready">所有必需组件已就绪。</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Failed">安装失败：{0}</sys:String>
     <sys:String x:Key="Str.Wizard.Install.BlockHint">请先下载上方列出的缺失组件，再继续。</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.MpvReady">播放组件 mpv：已就绪</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.MpvMissing">播放组件 mpv：未安装</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.BlockHintOptional">可先下载缺失组件，也可点「下一步」稍后在打开影片时下载。</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MpvReady">播放组件 libmpv：已就绪</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MpvMissing">播放组件 libmpv：未安装</sys:String>
     <sys:String x:Key="Str.Wizard.Install.AsrReady">识别模型 whisper turbo：已就绪</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.AsrMissing">识别模型 whisper turbo：未安装（约 1 GB）</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.AsrMissing">识别模型 whisper turbo：未安装（约 1.6 GB）</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtReady">翻译组件：已就绪</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtMissing">翻译组件：未安装（运行时约 32 MB + 模型约 2.5 GB）</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtSkipped">翻译组件：已关闭（仅显示原文）</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MtOptionalHint">翻译组件可选；跳过仍可看原文，需要译文时再到设置 → 模型安装。</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Mpv">正在安装 mpv…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Asr">正在下载 whisper turbo…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Mt">正在安装翻译组件…</sys:String>
     <sys:String x:Key="Str.Wizard.OpenSite">打开 Transub 官网</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Ready">播放组件 mpv 已就绪。</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Missing">未找到 mpv。安装包通常自带；开发环境可在此下载。</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Download">下载 mpv</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Downloading">正在下载 mpv…</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Done">mpv 已就绪。</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Failed">下载 mpv 失败：{0}</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.NoScript">未找到 tools\fetch-mpv.ps1，且安装包内没有 mpv。</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Offer">未找到播放组件 mpv。是否现在下载？</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.ReopenHint">mpv 已就绪，请重新打开影片</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Ready">播放组件 liblibmpv 已就绪。</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Missing">未找到 libmpv。安装包通常自带；开发环境可在此下载。</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Download">下载 libmpv</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Downloading">正在下载 libmpv…</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Done">libmpv 已就绪。</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Failed">下载 libmpv 失败：{0}</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.NoScript">未找到 tools\fetch-mpv.ps1，且安装包内没有 libmpv。</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.RepairInstall">安装包内缺少播放组件 libmpv。是否打开下载页重新安装或获取完整包？</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Offer">未找到播放组件 libmpv。是否现在下载？</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.ReopenHint">libmpv 已就绪，请重新打开影片</sys:String>
     <sys:String x:Key="Str.Wizard.Mt.Intro">显示中文需要本机翻译运行时（llama-server）与 TranslateGemma 4B 模型。若已安装 Transub，通常可直接复用；否则将下载 TranslateGemma 4B Q4（约 2.5 GB）。llama-server 仅在打开需要翻译的影片时启动。</sys:String>
     <sys:String x:Key="Str.Wizard.Mt.RuntimeReady">翻译运行时：已就绪</sys:String>
     <sys:String x:Key="Str.Wizard.Mt.RuntimeMissing">翻译运行时：未安装（约 32 MB）</sys:String>
@@ -675,6 +695,7 @@
 
     <!-- UX improvements -->
     <sys:String x:Key="Str.Main.DropHint.Open">拖入或打开影片</sys:String>
+    <sys:String x:Key="Str.Main.DropHint.Shortcut">点击此处或按 Ctrl+O 打开</sys:String>
     <sys:String x:Key="Str.Main.Lag.Title">正在生成当前位置的字幕</sys:String>
     <sys:String x:Key="Str.Main.Lag.TitleWithReady">正在生成当前位置 · 已就绪到 {0}</sys:String>
     <sys:String x:Key="Str.Main.Lag.Osd.Sub">字幕正在追当前位置</sys:String>
@@ -707,21 +728,26 @@
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Light">轻量</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Enhance">增强</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Cycle">循环切换</sys:String>
-    <sys:String x:Key="Str.Main.Menu.VideoEnhance.Tip">锐化/去色带。默认关；按 E 切换。卡顿请改回关闭或轻量。</sys:String>
+    <sys:String x:Key="Str.Main.Menu.VideoEnhance.Tip">CAS 锐化+去色带（画质）。1:1 不加重视频缩放；动画/低码自动微调。场景影调管色彩。默认关；E 切换；长按 Y 对比。</sys:String>
     <sys:String x:Key="Str.Main.Osd.VideoEnhance.Off">画质增强 · 关闭</sys:String>
-    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Light">画质增强 · 轻量（锐化+去色带）</sys:String>
-    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Enhance">画质增强 · 增强（强锐化+去色带）</sys:String>
-    <sys:String x:Key="Str.Main.Menu.ColorGrade">调色</sys:String>
-    <sys:String x:Key="Str.Main.Menu.ColorGradeCurrent">调色：{0}</sys:String>
+    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Light">画质增强 · 轻量（CAS+去色带）</sys:String>
+    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Enhance">画质增强 · 增强（强 CAS+去色带）</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PictureCompare">画面对比（松开恢复）</sys:String>
+    <sys:String x:Key="Str.Main.Menu.ColorGrade">影调</sys:String>
+    <sys:String x:Key="Str.Main.Menu.ColorGradeCurrent">影调：{0}</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeAdjust">手动调整…</sys:String>
-    <sys:String x:Key="Str.Main.Menu.ColorGradeReset">重置色调</sys:String>
+    <sys:String x:Key="Str.Main.Menu.ColorGradeReset">重置影调</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeManualShort">手动</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeLutAndManual">{0}·手动</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeDeletePreset">删除此方案</sys:String>
-    <sys:String x:Key="Str.ColorGrade.Title">色调调整</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Title">影调</sys:String>
     <sys:String x:Key="Str.ColorGrade.Hint">拖动滑块实时预览；关闭后参数会自动记住。也可保存为命名方案。</sys:String>
-    <sys:String x:Key="Str.ColorGrade.Tab.Grade">调色</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Tab.Grade">影调</sys:String>
     <sys:String x:Key="Str.ColorGrade.Tab.Lut">LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut">LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Tip">选择内置或自定义 3D LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.BrowseShort">浏览…</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.FolderShort">目录</sys:String>
     <sys:String x:Key="Str.ColorGrade.Brightness">亮度</sys:String>
     <sys:String x:Key="Str.ColorGrade.Contrast">对比度</sys:String>
     <sys:String x:Key="Str.ColorGrade.Saturation">饱和度</sys:String>
@@ -736,19 +762,62 @@
     <sys:String x:Key="Str.ColorGrade.Sharpness">清晰度</sys:String>
     <sys:String x:Key="Str.ColorGrade.Sharpness.Tip">正值锐化，负值柔化</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavedPresets">方案</sys:String>
-    <sys:String x:Key="Str.ColorGrade.SavedPresets.Tip">套用已保存的调色方案</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavedPresets.Tip">套用已保存的影调方案</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavedPresets.Manual">当前手动</sys:String>
     <sys:String x:Key="Str.ColorGrade.Reset">全部重置</sys:String>
     <sys:String x:Key="Str.ColorGrade.ResetItem.Tip">复位此项</sys:String>
     <sys:String x:Key="Str.ColorGrade.ResetAll.Tip">将所有调节项恢复默认</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset">保存方案</sys:String>
-    <sys:String x:Key="Str.ColorGrade.SavePreset.Tip">输入名称后保存，可在右键「调色」菜单中一键套用</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SavePreset.Tip">输入名称后保存，可在右键「影调」菜单中一键套用</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.NeedName">请先输入方案名称</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.Done">已保存方案「{0}」</sys:String>
     <sys:String x:Key="Str.ColorGrade.SavePreset.Failed">保存失败：{0}</sys:String>
-    <sys:String x:Key="Str.Main.Osd.ColorGradeApplied">色调已调整</sys:String>
-    <sys:String x:Key="Str.Main.Osd.ColorGradeReset">色调已重置</sys:String>
-    <sys:String x:Key="Str.Main.Osd.ColorGradePreset">色调方案 · {0}</sys:String>
+    <sys:String x:Key="Str.Main.Osd.ColorGradeApplied">影调已调整</sys:String>
+    <sys:String x:Key="Str.Main.Osd.ColorGradeReset">影调已重置</sys:String>
+    <sys:String x:Key="Str.Main.Osd.ColorGradePreset">影调方案 · {0}</sys:String>
+    <sys:String x:Key="Str.Main.Osd.SceneToneApplied">场景影调 · {0}</sys:String>
+    <sys:String x:Key="Str.Main.Osd.SceneToneAppliedTagged">场景影调 · {0} · {1}</sys:String>
+    <sys:String x:Key="Str.Main.Osd.SceneToneCompare">场景影调 · 对比（原样）</sys:String>
+    <sys:String x:Key="Str.Main.Status.SceneTone">场景影调 · {0} · {1}</sys:String>
+    <sys:String x:Key="Str.Main.Status.SceneToneBaseline">场景影调 · 仅偏好基线（未能采样当前画面）</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone">场景影调</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Tip">影调管色彩；画质增强（E）管锐化去带，可并用。默认关。可勾选「打开时自动开启」。按住 Y 或「对比」查看原样</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Tip">影调偏好（按片记忆）</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Follow">播放中跟随</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Follow.Tip">跳转或明暗/色温变化时重新定调；关掉则整片保持开片结果</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.AutoOnOpen">打开时自动开启</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.AutoOnOpen.Tip">勾选后，每次启动播放器并打开影片时自动开启场景影调；不勾选则每次启动把影调、色调滑块和 LUT 复位</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Tip">强度</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Weak">弱</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Medium">中</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Strong">强</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Compare">对比</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Compare.Tip">按住查看未套影调的画面（快捷键 Y）</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Resume">恢复自动</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Resume.Tip">继续跟随当前画面自动定调</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.SavePreset">存为方案</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.SavePreset.Tip">把当前自动结果存成命名影调方案</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.SavePreset.DefaultName">场景影调 · {0}</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Off">场景影调已关</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Analyzing">分析中…</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Active">已定调</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.ActiveTagged">已定调 · {0}</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Following">跟随中</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.FollowingTagged">跟随 · {0}</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Paused">已暂停跟随（可点恢复自动）</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Baseline">仅偏好基线</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Strength">LUT 强度</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Strength.Tip">0 为原片，100 为完整 LUT；中间值按比例混合</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Natural">自然</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Bright">提亮</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Vivid">鲜艳</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Anime">番剧</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Warm">暖调</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Cool">冷调</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Cinematic">电影</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Film">胶片</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Atmosphere">氛围</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.EraRefresh">旧作焕新</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutOff">关闭 LUT</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutBrowse">浏览 LUT…</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutOpenFolder">打开 LUT 文件夹</sys:String>
@@ -762,9 +831,10 @@
     <sys:String x:Key="Str.Lut.Preset.VintageFilm">复古胶片</sys:String>
     <sys:String x:Key="Str.Lut.Preset.ContrastPunch">高对比</sys:String>
     <sys:String x:Key="Str.Lut.Preset.SoftPastel">柔和淡彩</sys:String>
-    <sys:String x:Key="Str.Main.Osd.LutApplied">调色 · {0}</sys:String>
+    <sys:String x:Key="Str.Lut.Preset.EraRefresh">旧作焕新</sys:String>
+    <sys:String x:Key="Str.Main.Osd.LutApplied">影调 · {0}</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutSidecar">同目录 LUT · {0}</sys:String>
-    <sys:String x:Key="Str.Main.Osd.LutOff">调色已关闭</sys:String>
+    <sys:String x:Key="Str.Main.Osd.LutOff">LUT 已关闭</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutFailed">LUT 应用失败</sys:String>
     <sys:String x:Key="Str.Main.Menu.Screenshot">截图</sys:String>
     <sys:String x:Key="Str.Main.Menu.StreamRecord">录制直播…</sys:String>
@@ -839,6 +909,8 @@
     <sys:String x:Key="Str.Main.Playlist.TitleCount">播放列表  {0}/{1}</sys:String>
     <sys:String x:Key="Str.Main.Playlist.ShowTip">隐藏列表 · L</sys:String>
     <sys:String x:Key="Str.Main.Playlist.HideTip">播放列表 · L</sys:String>
+    <sys:String x:Key="Str.Main.Playlist.PrevTip">上一个 · P</sys:String>
+    <sys:String x:Key="Str.Main.Playlist.NextTip">下一个 · N</sys:String>
     <sys:String x:Key="Str.Main.Action.StartPreview">开始原文提取</sys:String>
     <sys:String x:Key="Str.Main.Action.StartPreview.Tip">开始原文提取</sys:String>
     <sys:String x:Key="Str.Main.Action.SwitchToPreview">改用原文提取</sys:String>
@@ -912,7 +984,7 @@
     <sys:String x:Key="Str.Main.Health.Ready">组件就绪</sys:String>
     <sys:String x:Key="Str.Main.Health.Warning">部分组件未就绪</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing">缺少必要组件</sys:String>
-    <sys:String x:Key="Str.Main.Health.Missing.Mpv">缺少 mpv 播放组件</sys:String>
+    <sys:String x:Key="Str.Main.Health.Missing.Mpv">缺少 libmpv 播放组件</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing.Engine">缺少识别模型 whisper turbo</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing.Mt">缺少翻译组件（中文翻译不可用）</sys:String>
     <sys:String x:Key="Str.Main.Health.Fix">点击修复</sys:String>
@@ -932,6 +1004,12 @@
     <sys:String x:Key="Str.Main.Transport.PlayPause">播放/暂停 · Space</sys:String>
     <sys:String x:Key="Str.Main.Transport.Mute">静音 · M</sys:String>
     <sys:String x:Key="Str.Main.Transport.Speed">循环倍速 · [  重置 · ]</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SeekBackTip">快退 5 秒 · ←</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SeekFwdTip">快进 5 秒 · →</sys:String>
+    <sys:String x:Key="Str.Main.Transport.PlayTip">播放/暂停 · Space</sys:String>
+    <sys:String x:Key="Str.Main.Transport.MuteTip">静音 · M</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SpeedTip">循环倍速 · [  重置 · ]</sys:String>
+    <sys:String x:Key="Str.Main.Transport.ScreenshotTip">截图 · S</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip">片源语言与译文语言；自动时按文件名或音频感知片源语</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip.Matched">文件名匹配 · {0}</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip.Sensed">音频感知 · {0}（已记住，可改）</sys:String>
@@ -970,6 +1048,10 @@
     <sys:String x:Key="Str.Main.Status.WaitZhUntil">等待译文至 {0}… 影片已暂停</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitZhUntil">等待译文至 {0}</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitZhSkipped">已跳过等待，开始播放</sys:String>
+    <sys:String x:Key="Str.Main.Osd.WaitZhReady">译文已就绪，开始播放</sys:String>
+    <sys:String x:Key="Str.Main.Osd.WaitZhTimeout">等待译文超时，已开始播放</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PreviewFailedPlay">原文提取启动失败，已开始播放</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PreviewNotStartedPlay">原文提取未启动，已开始播放</sys:String>
     <sys:String x:Key="Str.Main.Osd.FirstSourceCue">原文字幕已出现 · 1译文 / 2原文 / 3双语</sys:String>
     <sys:String x:Key="Str.Main.Osd.FirstZhCue">译文已跟上 · 可切双语对照</sys:String>
     <sys:String x:Key="Str.Main.Osd.SeekGenerating">正在生成当前位置的字幕</sys:String>
@@ -1181,7 +1263,7 @@
     <sys:String x:Key="Str.Settings.HwDec">硬件解码</sys:String>
     <sys:String x:Key="Str.Settings.VideoFit">画面缩放</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance">画质增强</sys:String>
-    <sys:String x:Key="Str.Settings.VideoEnhance.Tip">锐化/去色带。默认关；快捷键 E。卡顿请改回关闭或轻量。</sys:String>
+    <sys:String x:Key="Str.Settings.VideoEnhance.Tip">CAS 锐化+去色带；1:1 时关掉重缩放。默认关；快捷键 E；长按 Y 对比。卡顿请改回关闭或轻量。</sys:String>
     <sys:String x:Key="Str.Settings.Playback.AdvancedHint">改硬件解码后若画面未变，请重开影片。画质增强立即生效。</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.Hint">外观与同步；提取开关在「常用」。</sys:String>
     <sys:String x:Key="Str.Settings.SubDefaultMode">默认显示</sys:String>
@@ -1201,7 +1283,11 @@
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.Auto">自动（国内 GitCode / 海外 GitHub）</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitHub">GitHub</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitCode">GitCode</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">启动时检查更新（约每天一次）</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">启动时检查更新</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency">检查频率</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Daily">每天</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Weekly">每周</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Monthly">每月</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateHint">也可从「帮助 → 检查更新」进入。便携版可一键覆盖；安装版请下安装包。</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TranslateUrl">翻译模型地址</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TransubDir">Transub 安装目录（留空则自动查找）</sys:String>

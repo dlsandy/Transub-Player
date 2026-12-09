@@ -12,12 +12,23 @@ internal sealed class MediaSessionPrefs
     public string? SensedSourceLanguage { get; set; }
     public string? SubtitleMode { get; set; }
     public double? SubDelaySec { get; set; }
+    public bool? SceneToneEnabled { get; set; }
+    public bool? SceneToneFollow { get; set; }
+    public string? SceneTonePreference { get; set; }
+    public string? SceneToneIntensity { get; set; }
+    /// <summary>off | light | enhance — last picture-enhance mode for this title.</summary>
+    public string? VideoEnhance { get; set; }
 
     public bool HasViewPrefs
         => !string.IsNullOrWhiteSpace(SourceLanguage)
            || !string.IsNullOrWhiteSpace(SensedSourceLanguage)
            || !string.IsNullOrWhiteSpace(SubtitleMode)
-           || SubDelaySec is not null;
+           || SubDelaySec is not null
+           || SceneToneEnabled is not null
+           || SceneToneFollow is not null
+           || !string.IsNullOrWhiteSpace(SceneTonePreference)
+           || !string.IsNullOrWhiteSpace(SceneToneIntensity)
+           || !string.IsNullOrWhiteSpace(VideoEnhance);
 
     public bool IsEmpty
         => Position <= 1 && !HasViewPrefs;
@@ -28,6 +39,7 @@ internal sealed class MediaSessionPrefs
 /// </summary>
 internal static class PlaybackPositionStore
 {
+    private static readonly object Gate = new();
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -51,22 +63,35 @@ internal static class PlaybackPositionStore
     public static void Save(string mediaPath, double seconds)
     {
         if (string.IsNullOrWhiteSpace(mediaPath)) return;
-        var prefs = LoadPrefs(mediaPath);
-        if (seconds <= 1 || !double.IsFinite(seconds))
-            prefs.Position = 0;
-        else
-            prefs.Position = Math.Round(seconds, 1);
-        WritePrefs(mediaPath, prefs);
+        lock (Gate)
+        {
+            var map = ReadMapUnlocked();
+            var key = NormalizeKey(mediaPath);
+            if (!map.TryGetValue(key, out var prefs))
+                prefs = new MediaSessionPrefs();
+            if (seconds <= 1 || !double.IsFinite(seconds))
+                prefs.Position = 0;
+            else
+                prefs.Position = Math.Round(seconds, 1);
+            if (prefs.IsEmpty)
+                map.Remove(key);
+            else
+                map[key] = prefs;
+            WriteMapUnlocked(map);
+        }
     }
 
     /// <summary>Drop the whole resume entry for a media path (position + view prefs).</summary>
     public static void Remove(string mediaPath)
     {
         if (string.IsNullOrWhiteSpace(mediaPath)) return;
-        var map = ReadMap();
-        if (!map.Remove(NormalizeKey(mediaPath)))
-            return;
-        WriteMap(map);
+        lock (Gate)
+        {
+            var map = ReadMapUnlocked();
+            if (!map.Remove(NormalizeKey(mediaPath)))
+                return;
+            WriteMapUnlocked(map);
+        }
     }
 
     public static void SavePrefs(string mediaPath, MediaSessionPrefs prefs)
@@ -99,6 +124,50 @@ internal static class PlaybackPositionStore
         }
 
         WritePrefs(mediaPath, prefs);
+    }
+
+    public static void UpdateSceneTonePrefs(
+        string mediaPath,
+        bool enabled,
+        string preference,
+        string intensity,
+        bool follow)
+    {
+        if (string.IsNullOrWhiteSpace(mediaPath)) return;
+        lock (Gate)
+        {
+            var map = ReadMapUnlocked();
+            var key = NormalizeKey(mediaPath);
+            if (!map.TryGetValue(key, out var prefs))
+                prefs = new MediaSessionPrefs();
+            prefs.SceneToneEnabled = enabled;
+            prefs.SceneToneFollow = follow;
+            prefs.SceneTonePreference = SceneToneModes.ToSetting(SceneToneModes.Parse(preference));
+            prefs.SceneToneIntensity = SceneToneIntensities.ToSetting(SceneToneIntensities.Parse(intensity));
+            if (prefs.IsEmpty)
+                map.Remove(key);
+            else
+                map[key] = prefs;
+            WriteMapUnlocked(map);
+        }
+    }
+
+    public static void UpdateVideoEnhancePrefs(string mediaPath, string mode)
+    {
+        if (string.IsNullOrWhiteSpace(mediaPath)) return;
+        lock (Gate)
+        {
+            var map = ReadMapUnlocked();
+            var key = NormalizeKey(mediaPath);
+            if (!map.TryGetValue(key, out var prefs))
+                prefs = new MediaSessionPrefs();
+            prefs.VideoEnhance = VideoEnhanceModes.ToSetting(VideoEnhanceModes.Parse(mode));
+            if (prefs.IsEmpty)
+                map.Remove(key);
+            else
+                map[key] = prefs;
+            WriteMapUnlocked(map);
+        }
     }
 
     /// <summary>
@@ -152,16 +221,25 @@ internal static class PlaybackPositionStore
 
     private static void WritePrefs(string mediaPath, MediaSessionPrefs prefs)
     {
-        var map = ReadMap();
-        var key = NormalizeKey(mediaPath);
-        if (prefs.IsEmpty)
-            map.Remove(key);
-        else
-            map[key] = prefs;
-        WriteMap(map);
+        lock (Gate)
+        {
+            var map = ReadMapUnlocked();
+            var key = NormalizeKey(mediaPath);
+            if (prefs.IsEmpty)
+                map.Remove(key);
+            else
+                map[key] = prefs;
+            WriteMapUnlocked(map);
+        }
     }
 
     private static Dictionary<string, MediaSessionPrefs> ReadMap()
+    {
+        lock (Gate)
+            return ReadMapUnlocked();
+    }
+
+    private static Dictionary<string, MediaSessionPrefs> ReadMapUnlocked()
     {
         try
         {
@@ -203,6 +281,16 @@ internal static class PlaybackPositionStore
                     prefs.SubtitleMode = mode;
                 if (TryGetDouble(prop.Value, "subDelaySec", "SubDelaySec", out var delay))
                     prefs.SubDelaySec = delay;
+                if (TryGetBool(prop.Value, "sceneToneEnabled", "SceneToneEnabled", out var stOn))
+                    prefs.SceneToneEnabled = stOn;
+                if (TryGetBool(prop.Value, "sceneToneFollow", "SceneToneFollow", out var stFollow))
+                    prefs.SceneToneFollow = stFollow;
+                if (TryGetString(prop.Value, "sceneTonePreference", "SceneTonePreference", out var stPref))
+                    prefs.SceneTonePreference = stPref;
+                if (TryGetString(prop.Value, "sceneToneIntensity", "SceneToneIntensity", out var stInten))
+                    prefs.SceneToneIntensity = stInten;
+                if (TryGetString(prop.Value, "videoEnhance", "VideoEnhance", out var enhance))
+                    prefs.VideoEnhance = enhance;
 
                 map[prop.Name] = prefs;
             }
@@ -243,7 +331,31 @@ internal static class PlaybackPositionStore
         return false;
     }
 
+    private static bool TryGetBool(JsonElement obj, string camel, string pascal, out bool value)
+    {
+        value = false;
+        if (obj.TryGetProperty(camel, out var a) && a.ValueKind is JsonValueKind.True or JsonValueKind.False)
+        {
+            value = a.GetBoolean();
+            return true;
+        }
+
+        if (obj.TryGetProperty(pascal, out var b) && b.ValueKind is JsonValueKind.True or JsonValueKind.False)
+        {
+            value = b.GetBoolean();
+            return true;
+        }
+
+        return false;
+    }
+
     private static void WriteMap(Dictionary<string, MediaSessionPrefs> map)
+    {
+        lock (Gate)
+            WriteMapUnlocked(map);
+    }
+
+    private static void WriteMapUnlocked(Dictionary<string, MediaSessionPrefs> map)
     {
         try
         {
@@ -251,7 +363,7 @@ internal static class PlaybackPositionStore
             var dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(dir))
                 Directory.CreateDirectory(dir);
-            var tmp = path + ".tmp";
+            var tmp = path + "." + Environment.ProcessId + "." + Guid.NewGuid().ToString("N") + ".tmp";
             File.WriteAllText(tmp, JsonSerializer.Serialize(map, JsonOptions));
             File.Move(tmp, path, overwrite: true);
         }

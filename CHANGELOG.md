@@ -1,6 +1,31 @@
-﻿# Changelog
+# Changelog
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md)
+
+## [2.0.0-alpha.1] — 2026-12-07
+
+### Added
+
+- **Dark cinema UI:** sole theme for player and Settings (no light / system-follow theme). Subtitle coverage status stays first-class in the chrome.
+- **Latency jump (VOD):** adaptive chunking, playhead-priority coverage, and ASR/MT job queues so readable lines catch the second you’re watching sooner.
+- **Live rolling ASR** for true live / open-ended streams and screen capture (Settings toggle; turn off on weak GPUs). Optional **TEN VAD** skips near-silent windows.
+- **macOS Apple Silicon player** (SwiftUI + Engine sidecar): early shell aligned with the Windows dark-cinema path; Intel / Rosetta not supported.
+- **Import translation runtime from zip:** Settings can install `llama-server` from a local llama.cpp Windows Vulkan zip when auto-download is awkward.
+
+### Improved
+
+- **Windows playback is in-process libmpv** (D3D11 render API) instead of spawning `mpv.exe` + IPC. ASR extract / clip / remux use headless libmpv sessions; the package ships `libmpv-2.dll` only.
+- Stronger ASR hallucination cleanup (soft-silence end-cards / loops) and cue timing polish from token / PCM edges.
+- Shared `TransubPlayer.Core` + headless Engine protocol so Win / Mac keep one source for preview layout, VOD cursor, SRT flush, and numbered MT HTTP.
+
+### Fixed
+
+- Scene tone no longer auto-enables on open; turn it on manually in the grade panel each time (preference / intensity still remembered per title).
+- Live / resolved streams no longer keep the “Opening video” dimmer up after mpv is already playing (dismiss on media surface ready; skip duration probe for known live pages).
+- libmpv: align the D3D11 render device with `d3d11-adapter` on hybrid GPUs; Stop/Start no longer drops property updates via a shared event-drain flag.
+- libmpv: move D3D11 Present off the WPF dispatcher onto a render thread so playback no longer starves clicks and the seek bar.
+
+---
 
 ## [1.8.1] — 2026-11-28
 
@@ -192,6 +217,6 @@
 ### Distribution
 
 - GitHub Release: `dlsandy/Transub-Player` (installer + portable package).
-- GitCode repo: `AndyDai/Transub-Player` (source and release notes; large install binaries hosted on GitHub).
+- GitCode repo: `AndyDai/TransubPlayer` (source and release notes; large install binaries hosted on GitHub).
 
 ---

@@ -273,10 +273,10 @@ internal static class StreamRecord
             TryDelete(output);
         }
 
-        var mpv = MpvLocator.Find();
-        if (mpv is not null)
+        var dll = MpvLocator.Find();
+        if (dll is not null)
         {
-            var mv = await RunMpvRemuxAsync(mpv, input, output, format, ct).ConfigureAwait(false);
+            var mv = await RunLibmpvRemuxAsync(dll, input, output, format, ct).ConfigureAwait(false);
             if (mv.Ok) return mv;
             TryDelete(output);
             return mv;
@@ -284,7 +284,7 @@ internal static class StreamRecord
 
         TryDelete(output);
         return (false, ffmpeg is null
-            ? "未找到 ffmpeg，且 mpv 封装失败。"
+            ? "未找到 ffmpeg，且 libmpv 封装失败。"
             : "封装失败。");
     }
 
@@ -322,30 +322,26 @@ internal static class StreamRecord
         return (false, SummarizeFfmpegError(err) is { Length: > 0 } tip ? tip : "ffmpeg 封装失败。");
     }
 
-    private static async Task<(bool Ok, string? Error)> RunMpvRemuxAsync(
-        string mpv,
+    private static async Task<(bool Ok, string? Error)> RunLibmpvRemuxAsync(
+        string dll,
         string input,
         string output,
         string format,
         CancellationToken ct)
     {
-        // Use a separate mpv process to remux; demux with genpts for broken live dumps.
-        var of = format.Equals("mp4", StringComparison.OrdinalIgnoreCase) ? "mp4"
-            : format.Equals("matroska", StringComparison.OrdinalIgnoreCase) ? "matroska"
-            : "mpegts";
-
-        var args =
-            $"--no-config --idle=no --force-window=no --no-audio-display --really-quiet " +
-            $"--demuxer-lavf-o=fflags=+genpts+discardcorrupt " +
-            $"\"{input}\" " +
-            $"-o \"{output}\" --of={of} --ovc=copy --oac=copy";
-
-        var (code, err) = await RunProcessAsync(mpv, args, ct).ConfigureAwait(false);
-        if (code == 0 && File.Exists(output) && new FileInfo(output).Length > 0)
-            return (true, null);
-
-        // AAC ADTS → MP4 often needs bitstream filter; try mkv-style path already separate.
-        return (false, string.IsNullOrWhiteSpace(err) ? "mpv 封装失败。" : err.Trim().Split('\n')[^1].Trim());
+        try
+        {
+            await TransubPlayer.Core.Libmpv.LibmpvHeadless.RemuxAsync(input, output, format, dll, ct)
+                .ConfigureAwait(false);
+            if (File.Exists(output) && new FileInfo(output).Length > 0)
+                return (true, null);
+            return (false, "libmpv 封装失败。");
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            return (false, string.IsNullOrWhiteSpace(ex.Message) ? "libmpv 封装失败。" : ex.Message.Trim());
+        }
     }
 
     private static async Task<(int ExitCode, string Stderr)> RunProcessAsync(

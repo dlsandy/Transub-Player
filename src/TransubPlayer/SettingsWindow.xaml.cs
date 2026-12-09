@@ -277,6 +277,12 @@ public partial class SettingsWindow : Window
         PopulateUpdateSourceBox();
         SelectComboValue(UpdateSourceBox, AppUpdateEndpoints.Normalize(_settings.UpdateSource), AppUpdateEndpoints.Auto);
         CheckUpdatesOnStartupBox.IsChecked = _settings.CheckUpdatesOnStartup == true;
+        PopulateUpdateCheckFrequencyBox();
+        SelectComboValue(
+            UpdateCheckFrequencyBox,
+            UpdateCheckFrequencies.Normalize(_settings.UpdateCheckFrequency),
+            UpdateCheckFrequencies.Weekly);
+        CheckUpdatesOnStartupBox_Changed(null, null);
         HideDelayLabel.Text = Loc.Format("Settings.HideDelay.Current", HideDelaySlider.Value.ToString("0.#", CultureInfo.CurrentUICulture));
         ModelsPathBox.Text = _settings.ModelsPath;
         AdvancedLlmPathBox.Text = _settings.AdvancedLlmPath;
@@ -432,6 +438,24 @@ public partial class SettingsWindow : Window
         UpdateSourceBox.SelectedValuePath = nameof(LabeledOption.Value);
     }
 
+    private void PopulateUpdateCheckFrequencyBox()
+    {
+        UpdateCheckFrequencyBox.ItemsSource = new List<LabeledOption>
+        {
+            new(Loc.Get("Settings.Advanced.UpdateCheckFrequency.Daily"), UpdateCheckFrequencies.Daily),
+            new(Loc.Get("Settings.Advanced.UpdateCheckFrequency.Weekly"), UpdateCheckFrequencies.Weekly),
+            new(Loc.Get("Settings.Advanced.UpdateCheckFrequency.Monthly"), UpdateCheckFrequencies.Monthly),
+        };
+        UpdateCheckFrequencyBox.DisplayMemberPath = nameof(LabeledOption.Label);
+        UpdateCheckFrequencyBox.SelectedValuePath = nameof(LabeledOption.Value);
+    }
+
+    private void CheckUpdatesOnStartupBox_Changed(object? sender, RoutedEventArgs? e)
+    {
+        if (UpdateCheckFrequencyPanel is not null)
+            UpdateCheckFrequencyPanel.IsEnabled = CheckUpdatesOnStartupBox.IsChecked == true;
+    }
+
     private void RefreshStatus()
     {
         SnapshotEngineFields();
@@ -476,6 +500,8 @@ public partial class SettingsWindow : Window
         _settings.HfEndpoint = HfEndpoints.NormalizeOrDefault(HfBox.Text);
         _settings.UpdateSource = AppUpdateEndpoints.Normalize(UpdateSourceBox.SelectedValue as string);
         _settings.CheckUpdatesOnStartup = CheckUpdatesOnStartupBox.IsChecked == true;
+        _settings.UpdateCheckFrequency = UpdateCheckFrequencies.Normalize(
+            UpdateCheckFrequencyBox.SelectedValue as string);
     }
 
     private void SnapshotAll()

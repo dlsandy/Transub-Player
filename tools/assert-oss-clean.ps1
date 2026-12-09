@@ -53,6 +53,8 @@ $scanGlobs = @('*.cs', '*.xaml', '*.ps1', '*.md', '*.py', '*.json', '*.csproj', 
 $brandRe = [regex]'stripchat\.com|StripchatLiveProbe|_seal_stripchat|LiveCamSeal\.|class LiveCam'
 $softKeyRe = [regex]'(?i)("fc2"|fc2).{0,200}(ssis-|softkeys)'
 $adultPromptRe = [regex]'保留成人语气、拟声与语气词'
+# Public general JA ASR table must stay non-adult (full pairs live in release-only / domain-pack.seal).
+$publicAdultLexRe = [regex]'おちんちん|ちんちん|チンチン'
 
 foreach ($pat in $scanGlobs) {
     Get-ChildItem -Path $Root -Recurse -File -Filter $pat -ErrorAction SilentlyContinue |
@@ -70,6 +72,9 @@ foreach ($pat in $scanGlobs) {
             }
             if ($adultPromptRe.IsMatch($text)) {
                 Add-Fail "Adult MT prompt text in $rel"
+            }
+            if ($rel -match '(?i)Assets\\ja-asr-general-fixes\.json$' -and $publicAdultLexRe.IsMatch($text)) {
+                Add-Fail "Adult JA ASR pairs leaked into public general lexicon: $rel"
             }
         }
 }

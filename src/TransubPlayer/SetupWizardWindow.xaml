@@ -9,21 +9,22 @@
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
         ResizeMode="CanResizeWithGrip"
-        Background="#F3F4F6"
-        Foreground="#111827"
+        Background="#0B0C0E"
+        Foreground="#F3F4F6"
         FontFamily="Segoe UI Variable, Segoe UI"
         FontSize="14"
         FocusVisualStyle="{x:Null}">
     <Window.Resources>
-        <Color x:Key="BgColor">#F3F4F6</Color>
-        <Color x:Key="SurfaceColor">#FFFFFF</Color>
-        <Color x:Key="LineColor">#E5E7EB</Color>
-        <Color x:Key="TextColor">#111827</Color>
-        <Color x:Key="MutedColor">#6B7280</Color>
+        <!-- Align with Tokens.Dark / 2.0 cinema theme -->
+        <Color x:Key="BgColor">#0B0C0E</Color>
+        <Color x:Key="SurfaceColor">#16181C</Color>
+        <Color x:Key="LineColor">#2A2E36</Color>
+        <Color x:Key="TextColor">#F3F4F6</Color>
+        <Color x:Key="MutedColor">#9CA3AF</Color>
         <Color x:Key="AccentColor">#F8B62D</Color>
         <Color x:Key="AccentHoverColor">#E0A020</Color>
-        <Color x:Key="NavHoverColor">#EEF2FF</Color>
-        <Color x:Key="NavSelectedColor">#DBEAFE</Color>
+        <Color x:Key="NavHoverColor">#2A2410</Color>
+        <Color x:Key="NavSelectedColor">#3D2E0A</Color>
         <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}"/>
         <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}"/>
         <SolidColorBrush x:Key="LineBrush" Color="{StaticResource LineColor}"/>
@@ -34,8 +35,8 @@
         <SolidColorBrush x:Key="AccentInkBrush" Color="#14120B"/>
         <SolidColorBrush x:Key="NavHoverBrush" Color="{StaticResource NavHoverColor}"/>
         <SolidColorBrush x:Key="NavSelectedBrush" Color="{StaticResource NavSelectedColor}"/>
-        <SolidColorBrush x:Key="FieldBgBrush" Color="#FAFBFC"/>
-        <SolidColorBrush x:Key="DangerBrush" Color="#DC2626"/>
+        <SolidColorBrush x:Key="FieldBgBrush" Color="#12141A"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#F87171"/>
         <sys:Double x:Key="FieldHeight">36</sys:Double>
         <Thickness x:Key="FieldPadding">10,0</Thickness>
 
@@ -64,11 +65,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#F8FAFC"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#CBD5E1"/>
+                                <Setter TargetName="bd" Property="Background" Value="#1E2126"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#3A404C"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#EEF2F7"/>
+                                <Setter TargetName="bd" Property="Background" Value="#252A32"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
@@ -183,8 +184,8 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#CBD5E1"/>
-                                                <Setter TargetName="Bd" Property="Background" Value="White"/>
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3A404C"/>
+                                                <Setter TargetName="Bd" Property="Background" Value="#1E2126"/>
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
                                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
@@ -206,11 +207,11 @@
                             </DockPanel>
                             <Popup Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
                                    IsOpen="{TemplateBinding IsDropDownOpen}">
-                                <Border Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                <Border Background="#1E2126" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
                                         CornerRadius="8" Margin="0,4,0,0" Padding="4"
                                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
                                     <Border.Effect>
-                                        <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.12" Color="#000000"/>
+                                        <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" Color="#000000"/>
                                     </Border.Effect>
                                     <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" CanContentScroll="True">
                                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
@@ -298,7 +299,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#CBD5E1"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#3A404C"/>
                             </Trigger>
                             <Trigger Property="IsFocused" Value="True">
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
@@ -390,6 +391,8 @@
             <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
                     Background="{StaticResource SurfaceBrush}">
                 <DockPanel Margin="22,12,22,14" LastChildFill="False">
+                    <Button x:Name="SkipButton" DockPanel.Dock="Left" Content="{loc:Loc Wizard.Skip}"
+                            Click="Skip_Click" MinWidth="80" Margin="0,0,12,0"/>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button x:Name="BackButton" Content="{loc:Loc Wizard.Back}" Click="Back_Click"
                                 Margin="0,0,8,0" MinWidth="80" Visibility="Collapsed"/>
@@ -433,68 +436,20 @@
                         </Border>
                     </StackPanel>
 
-                    <!-- Step 0: preferences -->
+                    <!-- Step 0: slim preferences — language + translation only -->
                     <StackPanel x:Name="PrefsPanel">
-                        <Border Style="{StaticResource Card}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Loc Wizard.Preferences.Section.Playback}"/>
-                                <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Wizard.Preferences.Intro}"/>
-                                <CheckBox x:Name="AutoPlayBox" Content="{loc:Loc Wizard.Preferences.AutoPlay}"
-                                          Checked="Pref_Changed" Unchecked="Pref_Changed"/>
-                                <CheckBox x:Name="AutoPreviewBox" Content="{loc:Loc Wizard.Preferences.AutoPreview}"
-                                          Checked="Pref_Changed" Unchecked="Pref_Changed"/>
-                                <CheckBox x:Name="PreferExternalBox" Content="{loc:Loc Wizard.Preferences.PreferExternal}"
-                                          Checked="Pref_Changed" Unchecked="Pref_Changed"/>
-                                <CheckBox x:Name="SubtitleCatBox" Content="{loc:Loc Wizard.Preferences.OnlineSubtitles}"
-                                          Checked="Pref_Changed" Unchecked="Pref_Changed" Margin="0"/>
-                            </StackPanel>
-                        </Border>
-
                         <Border Style="{StaticResource Card}" Margin="0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Loc Wizard.Preferences.Section.Translate}"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Wizard.Preferences.Intro}"/>
                                 <CheckBox x:Name="TranslateBox" Content="{loc:Loc Wizard.Preferences.Translate}"
                                           Checked="Pref_Changed" Unchecked="Pref_Changed"/>
                                 <StackPanel x:Name="TranslateTargetPanel" Style="{StaticResource FieldCell}"
-                                            MaxWidth="320" HorizontalAlignment="Left">
+                                            MaxWidth="320" HorizontalAlignment="Left" Margin="0,0,0,4">
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.TranslateTarget}"/>
                                     <ComboBox x:Name="TranslateTargetBox" SelectionChanged="Pref_Changed"/>
                                 </StackPanel>
-                                <CheckBox x:Name="PlayImmediatelyBox" Content="{loc:Loc Wizard.Preferences.PlayImmediately}"
-                                          Checked="Pref_Changed" Unchecked="Pref_Changed"/>
-                                <CheckBox x:Name="WaitFirstZhBox" Content="{loc:Loc Wizard.Preferences.WaitFirstZh}"
-                                          Checked="Pref_Changed" Unchecked="Pref_Changed"/>
-                                <StackPanel x:Name="WaitZhMinutesPanel" Style="{StaticResource FieldCell}"
-                                            MaxWidth="280" HorizontalAlignment="Left" Margin="0,0,0,4">
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.WaitZhMinutes}"/>
-                                    <ComboBox x:Name="WaitZhMinutesBox" SelectionChanged="Pref_Changed"/>
-                                </StackPanel>
-                                <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Wizard.Preferences.WaitHint}" Margin="0"/>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Loc Wizard.Preferences.Section.Paths}"/>
-                                <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Wizard.Preferences.Paths.Hint}"/>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.Paths.ModelsDir}"/>
-                                <DockPanel LastChildFill="True" Margin="0,0,0,10">
-                                    <Button DockPanel.Dock="Right" Content="{loc:Loc Common.Browse}"
-                                            Margin="8,0,0,0" MinWidth="72" Click="BrowseModelsPath_Click"/>
-                                    <TextBox x:Name="ModelsPathBox" Height="{StaticResource FieldHeight}"
-                                             Padding="{StaticResource FieldPadding}" VerticalContentAlignment="Center"
-                                             Background="{StaticResource FieldBgBrush}"
-                                             BorderBrush="{StaticResource LineBrush}" BorderThickness="1"/>
-                                </DockPanel>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Loc Settings.Paths.RuntimeDir}"/>
-                                <DockPanel LastChildFill="True">
-                                    <Button DockPanel.Dock="Right" Content="{loc:Loc Common.Browse}"
-                                            Margin="8,0,0,0" MinWidth="72" Click="BrowseAdvancedLlmPath_Click"/>
-                                    <TextBox x:Name="AdvancedLlmPathBox" Height="{StaticResource FieldHeight}"
-                                             Padding="{StaticResource FieldPadding}" VerticalContentAlignment="Center"
-                                             Background="{StaticResource FieldBgBrush}"
-                                             BorderBrush="{StaticResource LineBrush}" BorderThickness="1"/>
-                                </DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc Wizard.Preferences.SlimHint}" Margin="0"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

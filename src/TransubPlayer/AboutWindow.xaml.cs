@@ -39,5 +39,8 @@ public partial class AboutWindow : Window
     private void OpenTransub_Click(object sender, RoutedEventArgs e)
         => FirstRunHelp.OpenTransubSite();
 
+    private void Support_Click(object sender, RoutedEventArgs e)
+        => SupportWindow.Show(this);
+
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }

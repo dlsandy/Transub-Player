@@ -1,6 +1,31 @@
-﻿# 변경 기록
+# 변경 기록
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md)
+
+## [2.0.0-alpha.1] — 2026-12-07
+
+### 추가
+
+- **다크 시네마 UI:** 플레이어와 설정을 동일 다크 테마로 통일(라이트/시스템 추종 없음). 자막 커버리지 상태는 계속 1급 표시.
+- **지연 도약(VOD):** 적응형 청크, 재생 위치 우선 커버, ASR/MT 우선순위 큐로 보고 있는 순간에 자막이 더 빨리 따라옴.
+- **라이브 롤링 ASR**(실제 라이브/개방 스트림/화면 캡처; 설정에서 끌 수 있음, 약한 GPU에서는 끄기 권장). 선택적 **TEN VAD**로 거의 무음 창 건너뛰기.
+- **macOS Apple Silicon 플레이어**(SwiftUI + Engine sidecar): 초기 셸을 Windows 다크 시네마 경로에 맞춤; Intel/공식 Rosetta 미지원.
+- **zip에서 번역 런타임 가져오기:** 설정에서 로컬 llama.cpp Windows Vulkan zip으로 `llama-server` 설치 가능(자동 다운로드가 어려울 때).
+
+### 최적화
+
+- **Windows 재생을 프로세스 내 libmpv**(D3D11 render)로 전환. `mpv.exe` + IPC 제거. ASR 추출/클립/remux는 헤드리스 libmpv; 패키지는 `libmpv-2.dll`만 포함.
+- ASR 환각 정리 강화(부드러운 무음 엔드카드/루프) 및 token/PCM 가장자리 기반 큐 타이밍 다듬기.
+- 공유 `TransubPlayer.Core`와 헤드리스 Engine 프로토콜로 Win/Mac 미리보기 레이아웃·VOD 커서·SRT 기록·번호 MT HTTP를 단일 소스로 유지.
+
+### 버그 수정
+
+- 장면 톤: 동영상 열 때 자동으로 켜지지 않음. 매번 패널에서 수동으로 켜기(취향/강도는 작품별로 기억).
+- 라이브/해석된 스트림에서 영상이 이미 재생 중인데도 「동영상 열기」 딤머가 남는 문제 수정(mpv 준비되면 닫음; 알려진 라이브 페이지는 길이 탐지 생략).
+- libmpv: 하이브리드 GPU에서 D3D11 렌더 장치를 `d3d11-adapter`(독립 GPU)에 맞추고, Stop/Start 시 공유 drain 플래그로 속성 업데이트가 빠지던 문제 수정.
+- libmpv: D3D11 Present를 전용 렌더 스레드로 옮겨 재생 중 클릭 불가·시크바 0 고착 문제 수정.
+
+---
 
 ## [1.8.1] — 2026-11-28
 
@@ -191,6 +216,6 @@
 ### 배포
 
 - GitHub Release: `dlsandy/Transub-Player`(설치 프로그램 + 포터블 패키지).
-- GitCode 저장소: `AndyDai/Transub-Player`(소스 및 Release 안내; 대용량 설치 파일은 GitHub에서 제공).
+- GitCode 저장소: `AndyDai/TransubPlayer`(소스 및 Release 안내; 대용량 설치 파일은 GitHub에서 제공).
 
 ---

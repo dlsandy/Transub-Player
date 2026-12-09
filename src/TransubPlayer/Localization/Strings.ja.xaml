@@ -125,14 +125,22 @@
     <sys:String x:Key="Str.Main.WaitZh.Progress">現在 {0}／目標 {1}</sys:String>
     <sys:String x:Key="Str.Main.WaitZh.ProgressFirst">訳文 {0} · 最初のバッチを待機中</sys:String>
     <sys:String x:Key="Str.Main.WaitZh.Hint">準備ができたら自動再生 · Space で今すぐ開始</sys:String>
-    <sys:String x:Key="Str.Main.Status.MpvMissing">mpv が見つかりません。インストールパッケージに含まれているはずです。開発時は tools\fetch-mpv.ps1 を実行してください。</sys:String>
+    <sys:String x:Key="Str.Main.Status.MpvMissing">libmpv が見つかりません。インストールパッケージに含まれているはずです。なければ Releases から再インストールしてください。</sys:String>
     <sys:String x:Key="Str.Main.Status.EngineConnected">認識エンジン接続済み · {0}</sys:String>
     <sys:String x:Key="Str.Main.Status.EngineMissing">音声モデル未ダウンロード · 設定 → モデルで whisper turbo を取得</sys:String>
     <sys:String x:Key="Str.Main.Status.MtMissing">翻訳の準備ができていません · 設定でインストールするか、セットアップウィザードを再実行</sys:String>
-    <sys:String x:Key="Str.Main.EngineMissing.Dialog" xml:space="preserve">Whisper turbo 音声モデルはまだダウンロードされていません（約 1 GB）。
+    <sys:String x:Key="Str.Main.Status.AsrDownloadDeclined">認識モデルのダウンロードをスキップ · 動画は再生できます · 後で設定 → モデルからインストール</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.InstallTip">クリックして不足コンポーネントをインストール</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.RetryTip">クリックして字幕生成を再試行</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.FixMpvTip">クリックして再生コンポーネントを修復</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.OpenModelsTip">クリックして設定 → モデルを開く</sys:String>
+    <sys:String x:Key="Str.Main.EngineMissing.Dialog" xml:space="preserve">Whisper turbo 音声モデルはまだダウンロードされていません（約 1.6 GB）。
 
 設定 → モデルでダウンロードするか、動画を開くと自動ダウンロードされます。
 今すぐ設定を開きますか？</sys:String>
+    <sys:String x:Key="Str.Main.AsrDownload.Confirm" xml:space="preserve">字幕を生成するには認識モデル whisper turbo（約 1.6 GB）のダウンロードが必要です。
+
+今すぐダウンロードしますか？キャンセルしても再生はできますが、字幕は出ません。後で設定 → モデルからインストールできます。</sys:String>
 
     <!-- Context menu -->
     <sys:String x:Key="Str.Main.Menu.OpenFile">ファイルを開く…</sys:String>
@@ -172,7 +180,7 @@
     <sys:String x:Key="Str.Main.Menu.Stop">停止</sys:String>
     <sys:String x:Key="Str.Main.Menu.Fullscreen">動画フルスクリーン</sys:String>
     <sys:String x:Key="Str.Main.Osd.SameFolderAdded">同じフォルダから {0} 件追加</sys:String>
-    <sys:String x:Key="Str.Main.Fullscreen.EnterTip">動画フルスクリーン · Enter / F / Alt+Enter</sys:String>
+    <sys:String x:Key="Str.Main.Fullscreen.EnterTip">動画フルスクリーン · Enter / F / F11</sys:String>
     <sys:String x:Key="Str.Main.Fullscreen.ExitTip">フルスクリーンを終了 · Esc</sys:String>
     <sys:String x:Key="Str.Main.Menu.AlwaysOnTop">常に最前面</sys:String>
     <sys:String x:Key="Str.Main.Menu.FindOnlineSubtitles">オンライン字幕を検索…</sys:String>
@@ -180,6 +188,7 @@
     <sys:String x:Key="Str.Main.Menu.Transub">Transub で高品質字幕を生成…</sys:String>
     <sys:String x:Key="Str.Main.Menu.FileAssociation">ファイルの関連付け…</sys:String>
     <sys:String x:Key="Str.Main.Menu.About">バージョン情報</sys:String>
+    <sys:String x:Key="Str.Main.Menu.Support">プロジェクトを支援…</sys:String>
     <sys:String x:Key="Str.Main.Menu.CheckUpdate">更新を確認</sys:String>
     <sys:String x:Key="Str.Main.Menu.Exit">終了</sys:String>
     <sys:String x:Key="Str.Main.Tray.Show">ウィンドウを表示</sys:String>
@@ -203,6 +212,11 @@
     <sys:String x:Key="Str.Main.About.Copyright">© Transub</sys:String>
     <sys:String x:Key="Str.Main.About.OpenTransub">Transub を開く</sys:String>
     <sys:String x:Key="Str.Main.About.CheckUpdate">更新を確認</sys:String>
+    <sys:String x:Key="Str.Main.About.Support">プロジェクトを支援…</sys:String>
+    <sys:String x:Key="Str.Main.Support.Title">プロジェクトを支援</sys:String>
+    <sys:String x:Key="Str.Main.Support.Body">Transub Player は無料のローカルプレーヤーです。役に立った場合は、愛発電（Afdian）での任意のスポンサーで継続的な保守を支えてください。</sys:String>
+    <sys:String x:Key="Str.Main.Support.Disclaimer">スポンサーは任意です。しなくても機能は制限されず、しても追加機能は付きません。Transub Pro とは別です。</sys:String>
+    <sys:String x:Key="Str.Main.Support.OpenAfdian">愛発電で支援する</sys:String>
 
     <!-- Settings -->
     <sys:String x:Key="Str.Settings.Title">設定</sys:String>
@@ -316,7 +330,7 @@
     <sys:String x:Key="Str.Settings.Models.QualityNeedInstallNamed">認識モデルの準備ができていません。先に {0} をインストールしてください（{1}、GPU が必要）。</sys:String>
     <sys:String x:Key="Str.Settings.Models.OtherWays">その他の方法</sys:String>
     <sys:String x:Key="Str.Settings.Models.OtherWays.Hint">自動ダウンロードに失敗した場合は、ガイドに従ってモデルファイルを手動コピーしてください。</sys:String>
-    <sys:String x:Key="Str.Settings.Models.DeleteTurboConfirm">ローカルの whisper turbo モデル（約 1 GB）を削除します。字幕抽出には再ダウンロードが必要です。</sys:String>
+    <sys:String x:Key="Str.Settings.Models.DeleteTurboConfirm">ローカルの whisper turbo モデル（約 1.6 GB）を削除します。字幕抽出には再ダウンロードが必要です。</sys:String>
     <sys:String x:Key="Str.Settings.Models.DeleteAsrConfirm">ローカル認識モデル {0}（{1}）を削除します。字幕抽出には再ダウンロードが必要です。</sys:String>
     <sys:String x:Key="Str.Settings.Models.DeleteGgufConfirm">ローカルの翻訳モデルを削除します。中国語／その他の翻訳には再ダウンロードが必要です。</sys:String>
     <sys:String x:Key="Str.Settings.Models.NothingToDelete">削除できるローカルコンポーネントはありません</sys:String>
@@ -482,6 +496,8 @@
     <sys:String x:Key="Str.Settings.Section.Window">ウィンドウ</sys:String>
     <sys:String x:Key="Str.Settings.Section.Files">ファイルと履歴</sys:String>
     <sys:String x:Key="Str.Settings.Section.Fullscreen">フルスクリーン</sys:String>
+    <sys:String x:Key="Str.Settings.Section.AsrCatchup">認識と追い付き</sys:String>
+    <sys:String x:Key="Str.Settings.Section.SubtitlePipeline">字幕生成</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.Auto">自動</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.No">オフ（ソフトウェア）</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.D3d11va">D3D11VA</sys:String>
@@ -511,7 +527,7 @@
     <sys:String x:Key="Str.Main.Status.AsrRuntimeLoaded">認識ランタイム：{0} · スレッド {1}</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuNeedsRestart">このプロセスは CPU 認識ライブラリを読み込み済みです · Vulkan（GPU）を使うには再起動してください</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EmbeddedStatus">内蔵 ASR · {0} · モデル {1}</sys:String>
-    <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">音声認識はプレーヤーに内蔵されています。初回使用時に whisper turbo（約 1 GB）をダウンロードします。</sys:String>
+    <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">音声認識はプレーヤーに内蔵されています。初回使用時に whisper turbo（約 1.6 GB）をダウンロードします。</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.AsrReady">音声モデル準備完了</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.AsrMissing">音声モデル未ダウンロード · 下のボタンまたは設定 → モデルを使用</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.DownloadAsr">whisper turbo をダウンロード</sys:String>
@@ -582,14 +598,15 @@
 
     <!-- Setup wizard -->
     <sys:String x:Key="Str.Wizard.Title">初回セットアップ</sys:String>
-    <sys:String x:Key="Str.Wizard.Subtitle">設定を選び、コンポーネントをインストールして再生。</sys:String>
+    <sys:String x:Key="Str.Wizard.Subtitle">言語と翻訳を選び、インストールするかスキップ。</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Preferences">1 · 設定</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Install">2 · インストール</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Done">3 · 完了</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Engine">1 · エンジン</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Mpv">2 · 再生</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Mt">3 · 翻訳</sys:String>
-    <sys:String x:Key="Str.Wizard.Preferences.Intro">後で設定から変更可能。翻訳をオンにすると MT コンポーネントもインストール。</sys:String>
+    <sys:String x:Key="Str.Wizard.Preferences.Intro">翻訳は任意です。必要なら後で設定からインストールできます。</sys:String>
+    <sys:String x:Key="Str.Wizard.Preferences.SlimHint">その他の再生設定は後で設定から変更できます。認識モデルがないときは、動画を開くとダウンロードを案内します。</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Language">インターフェイス言語</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Language.Hint">既定は OS に従い、変更はすぐに適用されます。</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Playback">再生と字幕</sys:String>
@@ -604,20 +621,22 @@
     <sys:String x:Key="Str.Wizard.Preferences.WaitHint">既定では最初のバッチを待機；「すぐに再生」はすぐ開始。</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Paths">インストール先</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Paths.Hint">ASR／翻訳モデルは大きいです（合計数 GB）。システムドライブ以外を推奨。選択フォルダに利用可能なランタイムとモデルがあれば再利用し、再ダウンロードしません。</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.Intro">mpv、whisper turbo、（翻訳オン時）llama-server と TranslateGemma 4B を順にダウンロード。必要なものがすべて揃ってから続行してください。</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.Intro">必要な再生コンポーネント libmpv と認識モデルは、今すぐ、または動画を開くときにダウンロードできます。翻訳は任意です。</sys:String>
     <sys:String x:Key="Str.Wizard.Install.DownloadAll">不足コンポーネントをダウンロード</sys:String>
     <sys:String x:Key="Str.Wizard.Install.DownloadAndNext">ダウンロードして続行</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Downloading">ダウンロードとインストール中…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Ready">必要なコンポーネントはすべて準備完了です。</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Failed">インストール失敗：{0}</sys:String>
     <sys:String x:Key="Str.Wizard.Install.BlockHint">続行する前に、上記の不足項目をダウンロードしてください。</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.MpvReady">再生（mpv）：準備完了</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.MpvMissing">再生（mpv）：不足</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.BlockHintOptional">不足分を今ダウンロードするか、「次へ」を押して動画を開くときにダウンロードできます。</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MpvReady">再生（libmpv）：準備完了</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MpvMissing">再生（libmpv）：不足</sys:String>
     <sys:String x:Key="Str.Wizard.Install.AsrReady">音声モデル（whisper turbo）：準備完了</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.AsrMissing">音声モデル（whisper turbo）：不足（約 1 GB）</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.AsrMissing">音声モデル（whisper turbo）：不足（約 1.6 GB）</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtReady">翻訳：準備完了</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtMissing">翻訳：不足（ランタイム約 32 MB + モデル約 2.5 GB）</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtSkipped">翻訳：オフ（原文のみ）</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MtOptionalHint">翻訳は任意です。スキップしても原文は見られます。訳文が必要になったら設定 → モデルでインストールしてください。</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Mpv">mpv をインストール中…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Asr">whisper turbo をダウンロード中…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Mt">翻訳をインストール中…</sys:String>
@@ -629,6 +648,7 @@
     <sys:String x:Key="Str.Wizard.Mpv.Done">mpv は準備完了です。</sys:String>
     <sys:String x:Key="Str.Wizard.Mpv.Failed">mpv のダウンロードに失敗：{0}</sys:String>
     <sys:String x:Key="Str.Wizard.Mpv.NoScript">tools\fetch-mpv.ps1 が見つからず、mpv も同梱されていません。</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.RepairInstall">インストールに再生コンポーネント libmpv がありません。ダウンロードページを開いて再インストール、または完全なパッケージを取得しますか？</sys:String>
     <sys:String x:Key="Str.Wizard.Mpv.Offer">再生コンポーネント mpv が見つかりません。今すぐダウンロードしますか？</sys:String>
     <sys:String x:Key="Str.Wizard.Mpv.ReopenHint">mpv 準備完了 · メディアを開き直してください</sys:String>
     <sys:String x:Key="Str.Wizard.Mt.Intro">中国語翻訳にはローカル翻訳ランタイム（llama-server）と TranslateGemma 4B が必要です。Transub があれば再利用；なければ TranslateGemma 4B Q4 をここでダウンロード（約 2.5 GB）。llama-server は翻訳が必要なメディアを開いたときだけ起動します。</sys:String>
@@ -675,6 +695,7 @@
 
     <!-- UX improvements -->
     <sys:String x:Key="Str.Main.DropHint.Open">動画をドロップまたは開く</sys:String>
+    <sys:String x:Key="Str.Main.DropHint.Shortcut">ここをクリック、または Ctrl+O で開く</sys:String>
     <sys:String x:Key="Str.Main.Lag.Title">この位置の字幕を生成中</sys:String>
     <sys:String x:Key="Str.Main.Lag.TitleWithReady">この位置を生成中 · {0} まで準備完了</sys:String>
     <sys:String x:Key="Str.Main.Lag.Osd.Sub">字幕がここまで追いついています</sys:String>
@@ -707,10 +728,11 @@
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Light">軽量</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Enhance">強化</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Cycle">切り替え</sys:String>
-    <sys:String x:Key="Str.Main.Menu.VideoEnhance.Tip">リアルタイムのシャープ・デバンド・高品質スケーリング。1:1 でも輪郭がはっきりします。既定はオフ。E で循環。カクつく場合はオフ／軽量へ。</sys:String>
+    <sys:String x:Key="Str.Main.Menu.VideoEnhance.Tip">CAS シャープ+デバンド。1:1 では重いスケーラを使わず、アニメ/低ビットレートは自動調整。既定オフ。E で切替、Y 長押しで比較。</sys:String>
     <sys:String x:Key="Str.Main.Osd.VideoEnhance.Off">画質強化 · オフ</sys:String>
-    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Light">画質強化 · 軽量（シャープ+デバンド）</sys:String>
-    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Enhance">画質強化 · 強化（強シャープ+デバンド）</sys:String>
+    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Light">画質強化 · 軽量（CAS+デバンド）</sys:String>
+    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Enhance">画質強化 · 強化（強 CAS+デバンド）</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PictureCompare">画質比較（離すと復帰）</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGrade">カラー調整</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeCurrent">調整：{0}</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeAdjust">手動調整…</sys:String>
@@ -722,6 +744,10 @@
     <sys:String x:Key="Str.ColorGrade.Hint">スライダーはリアルタイム反映され、自動で記憶されます。名前付きプリセットとしても保存できます。</sys:String>
     <sys:String x:Key="Str.ColorGrade.Tab.Grade">調整</sys:String>
     <sys:String x:Key="Str.ColorGrade.Tab.Lut">LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut">LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Tip">内蔵またはカスタム 3D LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.BrowseShort">参照…</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.FolderShort">フォルダ</sys:String>
     <sys:String x:Key="Str.ColorGrade.Brightness">明るさ</sys:String>
     <sys:String x:Key="Str.ColorGrade.Contrast">コントラスト</sys:String>
     <sys:String x:Key="Str.ColorGrade.Saturation">彩度</sys:String>
@@ -749,6 +775,33 @@
     <sys:String x:Key="Str.Main.Osd.ColorGradeApplied">トーンを調整しました</sys:String>
     <sys:String x:Key="Str.Main.Osd.ColorGradeReset">トーンをリセットしました</sys:String>
     <sys:String x:Key="Str.Main.Osd.ColorGradePreset">トーン · {0}</sys:String>
+    <sys:String x:Key="Str.Main.Osd.SceneToneApplied">シーン調色 · {0}</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone">シーン調色</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Tip">色調を担当。画質強化（E）はシャープ/デバンドで併用可。既定オフ。「起動時に自動オン」で継続可。Y 長押しで比較</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Follow">再生中に追従</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.AutoOnOpen">起動時に自動オン</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.AutoOnOpen.Tip">オンにすると起動・動画を開くたびにシーン調色を自動開始。オフの場合は起動ごとに調色・スライダー・LUT をリセット</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Weak">弱</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Medium">中</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Strong">強</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Compare">比較</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Resume">自動再開</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.SavePreset">プリセット保存</sys:String>
+    <sys:String x:Key="Str.Main.Osd.SceneToneCompare">シーン調色 · 比較</sys:String>
+    <sys:String x:Key="Str.Main.Status.SceneToneBaseline">シーン調色 · 基本設定のみ（サンプリング不可）</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Tip">調色の好み（記憶します）</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Strength">LUT 強度</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Strength.Tip">0 は原画、100 はフル LUT。中間はミックス</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Natural">ナチュラル</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Bright">明るく</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Vivid">鮮やか</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Anime">アニメ</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Warm">暖色</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Cool">寒色</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Cinematic">シネマ</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Film">フィルム</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Atmosphere">ムード</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.EraRefresh">旧作リフレッシュ</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutOff">LUT オフ</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutBrowse">LUT を選択…</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutOpenFolder">LUT フォルダを開く</sys:String>
@@ -762,6 +815,7 @@
     <sys:String x:Key="Str.Lut.Preset.VintageFilm">ヴィンテージ</sys:String>
     <sys:String x:Key="Str.Lut.Preset.ContrastPunch">ハイコントラスト</sys:String>
     <sys:String x:Key="Str.Lut.Preset.SoftPastel">ソフトパステル</sys:String>
+    <sys:String x:Key="Str.Lut.Preset.EraRefresh">旧作リフレッシュ</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutApplied">LUT · {0}</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutSidecar">同ディレクトリ LUT · {0}</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutOff">LUT オフ</sys:String>
@@ -839,6 +893,8 @@
     <sys:String x:Key="Str.Main.Playlist.TitleCount">プレイリスト  {0}/{1}</sys:String>
     <sys:String x:Key="Str.Main.Playlist.ShowTip">リストを隠す · L</sys:String>
     <sys:String x:Key="Str.Main.Playlist.HideTip">プレイリスト · L</sys:String>
+    <sys:String x:Key="Str.Main.Playlist.PrevTip">前へ · P</sys:String>
+    <sys:String x:Key="Str.Main.Playlist.NextTip">次へ · N</sys:String>
     <sys:String x:Key="Str.Main.Action.StartPreview">原文抽出を開始</sys:String>
     <sys:String x:Key="Str.Main.Action.StartPreview.Tip">原文抽出を開始</sys:String>
     <sys:String x:Key="Str.Main.Action.SwitchToPreview">原文抽出を使う</sys:String>
@@ -912,7 +968,7 @@
     <sys:String x:Key="Str.Main.Health.Ready">コンポーネント準備完了</sys:String>
     <sys:String x:Key="Str.Main.Health.Warning">一部コンポーネント不足</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing">必要なコンポーネント不足</sys:String>
-    <sys:String x:Key="Str.Main.Health.Missing.Mpv">mpv 再生コンポーネント不足</sys:String>
+    <sys:String x:Key="Str.Main.Health.Missing.Mpv">libmpv 再生コンポーネント不足</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing.Engine">Whisper turbo 音声モデル不足</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing.Mt">翻訳スタック不足（中国語翻訳は利用不可）</sys:String>
     <sys:String x:Key="Str.Main.Health.Fix">クリックして修正</sys:String>
@@ -932,6 +988,12 @@
     <sys:String x:Key="Str.Main.Transport.PlayPause">再生／一時停止 · Space</sys:String>
     <sys:String x:Key="Str.Main.Transport.Mute">ミュート · M</sys:String>
     <sys:String x:Key="Str.Main.Transport.Speed">速度切替 · [  リセット · ]</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SeekBackTip">5 秒戻る · ←</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SeekFwdTip">5 秒進む · →</sys:String>
+    <sys:String x:Key="Str.Main.Transport.PlayTip">再生／一時停止 · Space</sys:String>
+    <sys:String x:Key="Str.Main.Transport.MuteTip">ミュート · M</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SpeedTip">速度切替 · [  リセット · ]</sys:String>
+    <sys:String x:Key="Str.Main.Transport.ScreenshotTip">スクリーンショット · S</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip">ソース言語と訳文言語；自動はファイル名または短い音声感知を使用</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip.Matched">ファイル名で一致 · {0}</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip.Sensed">聞き取り · {0}（保存済み；いつでも変更可）</sys:String>
@@ -970,6 +1032,10 @@
     <sys:String x:Key="Str.Main.Status.WaitZhUntil">{0} までの訳文を待機中… 再生を一時停止</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitZhUntil">{0} までの訳文を待機中</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitZhSkipped">待機をスキップ · 再生中</sys:String>
+    <sys:String x:Key="Str.Main.Osd.WaitZhReady">訳文の準備完了 · 再生中</sys:String>
+    <sys:String x:Key="Str.Main.Osd.WaitZhTimeout">訳文待機がタイムアウト · 再生中</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PreviewFailedPlay">原文抽出の開始に失敗 · 再生中</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PreviewNotStartedPlay">原文抽出が開始されませんでした · 再生中</sys:String>
     <sys:String x:Key="Str.Main.Osd.FirstSourceCue">原文字幕が表示 · 1 訳文／2 原文／3 二か国語</sys:String>
     <sys:String x:Key="Str.Main.Osd.FirstZhCue">訳文が追いつきました · 二か国語を試す</sys:String>
     <sys:String x:Key="Str.Main.Osd.SeekGenerating">この位置の字幕を生成中</sys:String>
@@ -1181,7 +1247,7 @@
     <sys:String x:Key="Str.Settings.HwDec">ハードウェアデコード</sys:String>
     <sys:String x:Key="Str.Settings.VideoFit">動画スケーリング</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance">画質強化</sys:String>
-    <sys:String x:Key="Str.Settings.VideoEnhance.Tip">リアルタイムのシャープ・デバンド・高品質スケーリング。既定はオフ。右クリックまたは E でも切替可。カクつく場合はオフ／軽量へ。</sys:String>
+    <sys:String x:Key="Str.Settings.VideoEnhance.Tip">CAS+デバンド；拡大時のみ重いスケーラ。既定オフ。E 切替、Y 長押し比較。カクつく場合はオフ／軽量へ。</sys:String>
     <sys:String x:Key="Str.Settings.Playback.AdvancedHint">ハードデコードが切り替わらないときは開き直してください。画質強化は即時反映。</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.Hint">字幕の見た目と同期。原文抽出の切替は「一般」。</sys:String>
     <sys:String x:Key="Str.Settings.SubDefaultMode">既定の表示</sys:String>
@@ -1201,7 +1267,11 @@
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.Auto">自動（中国は GitCode / それ以外は GitHub）</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitHub">GitHub</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitCode">GitCode</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">起動時に更新を確認（おおよそ 1 日 1 回）</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">起動時に更新を確認</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency">確認の頻度</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Daily">毎日</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Weekly">毎週</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Monthly">毎月</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateHint">「ヘルプ → 更新を確認」からも可。ポータブルは上書き、インストール版はセットアップ。</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TranslateUrl">翻訳 URL</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TransubDir">Transub インストールフォルダ（空＝自動）</sys:String>

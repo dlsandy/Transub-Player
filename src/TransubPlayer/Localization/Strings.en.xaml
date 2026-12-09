@@ -125,14 +125,22 @@
     <sys:String x:Key="Str.Main.WaitZh.Progress">Now {0} / target {1}</sys:String>
     <sys:String x:Key="Str.Main.WaitZh.ProgressFirst">Translation at {0} · waiting for first batch</sys:String>
     <sys:String x:Key="Str.Main.WaitZh.Hint">Playback starts automatically when ready · press Space to start now</sys:String>
-    <sys:String x:Key="Str.Main.Status.MpvMissing">mpv not found. The install package should include it; for development run tools\fetch-mpv.ps1.</sys:String>
+    <sys:String x:Key="Str.Main.Status.MpvMissing">libmpv not found. The install package should include it; reinstall from Releases if it is missing.</sys:String>
     <sys:String x:Key="Str.Main.Status.EngineConnected">Recognition engine connected · {0}</sys:String>
     <sys:String x:Key="Str.Main.Status.EngineMissing">Speech model not downloaded · open Settings → Models to get whisper turbo</sys:String>
     <sys:String x:Key="Str.Main.Status.MtMissing">Translation not ready · install under Settings, or run the setup wizard again</sys:String>
-    <sys:String x:Key="Str.Main.EngineMissing.Dialog" xml:space="preserve">Whisper turbo speech model not downloaded yet (~1 GB).
+    <sys:String x:Key="Str.Main.Status.AsrDownloadDeclined">Skipped recognition model download · video can play · install later in Settings → Models</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.InstallTip">Click to install missing components</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.RetryTip">Click to retry subtitle generation</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.FixMpvTip">Click to repair the playback component</sys:String>
+    <sys:String x:Key="Str.Main.Status.Action.OpenModelsTip">Click to open Settings → Models</sys:String>
+    <sys:String x:Key="Str.Main.EngineMissing.Dialog" xml:space="preserve">Whisper turbo speech model not downloaded yet (~1.6 GB).
 
 Download under Settings → Models, or it will download automatically when you open a video.
 Open Settings now?</sys:String>
+    <sys:String x:Key="Str.Main.AsrDownload.Confirm" xml:space="preserve">Download the whisper turbo recognition model (~1.6 GB) to generate subtitles?
+
+Choose Yes to download now. Cancel keeps playback without live subtitles; you can install later in Settings → Models.</sys:String>
 
     <!-- Context menu -->
     <sys:String x:Key="Str.Main.Menu.OpenFile">Open file…</sys:String>
@@ -172,7 +180,7 @@ Open Settings now?</sys:String>
     <sys:String x:Key="Str.Main.Menu.Stop">Stop</sys:String>
     <sys:String x:Key="Str.Main.Menu.Fullscreen">Video fullscreen</sys:String>
     <sys:String x:Key="Str.Main.Osd.SameFolderAdded">{0} file(s) from the same folder added</sys:String>
-    <sys:String x:Key="Str.Main.Fullscreen.EnterTip">Video fullscreen · Enter / F / Alt+Enter</sys:String>
+    <sys:String x:Key="Str.Main.Fullscreen.EnterTip">Video fullscreen · Enter / F / F11</sys:String>
     <sys:String x:Key="Str.Main.Fullscreen.ExitTip">Exit fullscreen · Esc</sys:String>
     <sys:String x:Key="Str.Main.Menu.AlwaysOnTop">Always on top</sys:String>
     <sys:String x:Key="Str.Main.Menu.FindOnlineSubtitles">Find online subtitles…</sys:String>
@@ -180,6 +188,7 @@ Open Settings now?</sys:String>
     <sys:String x:Key="Str.Main.Menu.Transub">Generate high-quality subtitles with Transub…</sys:String>
     <sys:String x:Key="Str.Main.Menu.FileAssociation">File associations…</sys:String>
     <sys:String x:Key="Str.Main.Menu.About">About</sys:String>
+    <sys:String x:Key="Str.Main.Menu.Support">Support the project…</sys:String>
     <sys:String x:Key="Str.Main.Menu.CheckUpdate">Check for updates</sys:String>
     <sys:String x:Key="Str.Main.Menu.Exit">Exit</sys:String>
     <sys:String x:Key="Str.Main.Tray.Show">Show window</sys:String>
@@ -203,6 +212,11 @@ Open Settings now?</sys:String>
     <sys:String x:Key="Str.Main.About.Copyright">© Transub</sys:String>
     <sys:String x:Key="Str.Main.About.OpenTransub">Open Transub</sys:String>
     <sys:String x:Key="Str.Main.About.CheckUpdate">Check for updates</sys:String>
+    <sys:String x:Key="Str.Main.About.Support">Support the project…</sys:String>
+    <sys:String x:Key="Str.Main.Support.Title">Support the project</sys:String>
+    <sys:String x:Key="Str.Main.Support.Body">Transub Player is a free local player. If it helps you, you can sponsor via Afdian to support ongoing maintenance.</sys:String>
+    <sys:String x:Key="Str.Main.Support.Disclaimer">Sponsorship is voluntary: skipping it does not limit any features, and sponsoring unlocks nothing extra. It is separate from Transub Pro.</sys:String>
+    <sys:String x:Key="Str.Main.Support.OpenAfdian">Sponsor on Afdian</sys:String>
 
     <!-- Settings -->
     <sys:String x:Key="Str.Settings.Title">Settings</sys:String>
@@ -316,7 +330,7 @@ Copy to clipboard? The phone must enter this after scanning.</sys:String>
     <sys:String x:Key="Str.Settings.Models.QualityNeedInstallNamed">Recognition model is not ready. Install {0} first ({1}, needs GPU).</sys:String>
     <sys:String x:Key="Str.Settings.Models.OtherWays">Other options</sys:String>
     <sys:String x:Key="Str.Settings.Models.OtherWays.Hint">If automatic download fails, follow the guide to copy model files manually.</sys:String>
-    <sys:String x:Key="Str.Settings.Models.DeleteTurboConfirm">Remove local whisper turbo model (~1 GB). You will need to download it again to extract subtitles.</sys:String>
+    <sys:String x:Key="Str.Settings.Models.DeleteTurboConfirm">Remove local whisper turbo model (~1.6 GB). You will need to download it again to extract subtitles.</sys:String>
     <sys:String x:Key="Str.Settings.Models.DeleteAsrConfirm">Remove local recognition model {0} ({1}). You will need to download it again to extract subtitles.</sys:String>
     <sys:String x:Key="Str.Settings.Models.DeleteGgufConfirm">Remove the local translation model. Chinese/other translation will need a re-download.</sys:String>
     <sys:String x:Key="Str.Settings.Models.NothingToDelete">No removable local components</sys:String>
@@ -482,6 +496,8 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Settings.Section.Window">Window</sys:String>
     <sys:String x:Key="Str.Settings.Section.Files">Files and history</sys:String>
     <sys:String x:Key="Str.Settings.Section.Fullscreen">Fullscreen</sys:String>
+    <sys:String x:Key="Str.Settings.Section.AsrCatchup">Recognition &amp; catch-up</sys:String>
+    <sys:String x:Key="Str.Settings.Section.SubtitlePipeline">Subtitle generation</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.Auto">Auto</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.No">Off (software)</sys:String>
     <sys:String x:Key="Str.Settings.HwDec.D3d11va">D3D11VA</sys:String>
@@ -511,7 +527,7 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrRuntimeLoaded">ASR runtime: {0} · threads {1}</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuNeedsRestart">CPU ASR library already loaded · restart the player to use Vulkan (GPU)</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EmbeddedStatus">Embedded ASR · {0} · models {1}</sys:String>
-    <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">Speech recognition is built into the player. Download whisper turbo (~1 GB) on first use.</sys:String>
+    <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">Speech recognition is built into the player. Download whisper turbo (~1.6 GB) on first use.</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.AsrReady">Speech model ready</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.AsrMissing">Speech model not downloaded · use the button below or Settings → Models</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.DownloadAsr">Download whisper turbo</sys:String>
@@ -582,14 +598,15 @@ Models {2}</sys:String>
 
     <!-- Setup wizard -->
     <sys:String x:Key="Str.Wizard.Title">First-time setup</sys:String>
-    <sys:String x:Key="Str.Wizard.Subtitle">Pick preferences, install components, then play.</sys:String>
+    <sys:String x:Key="Str.Wizard.Subtitle">Choose language and translation, then install or skip.</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Preferences">1 · Preferences</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Install">2 · Install</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Done">3 · Done</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Engine">1 · Engine</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Mpv">2 · Playback</sys:String>
     <sys:String x:Key="Str.Wizard.Step.Mt">3 · Translation</sys:String>
-    <sys:String x:Key="Str.Wizard.Preferences.Intro">Changeable later in Settings. Translation also installs MT components.</sys:String>
+    <sys:String x:Key="Str.Wizard.Preferences.Intro">Translation is optional; install later in Settings if needed.</sys:String>
+    <sys:String x:Key="Str.Wizard.Preferences.SlimHint">Other playback prefs can be changed later in Settings. Opening a video will prompt to download the recognition model if needed.</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Language">Interface language</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Language.Hint">Follows the OS by default; changes apply immediately.</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Playback">Playback &amp; subtitles</sys:String>
@@ -604,33 +621,36 @@ Models {2}</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.WaitHint">Waits for the first batch by default; “Play immediately” starts right away.</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Section.Paths">Install folders</sys:String>
     <sys:String x:Key="Str.Wizard.Preferences.Paths.Hint">ASR and translation models are large (several GB total). Prefer a non-system drive. If the chosen folders already contain usable runtimes and models, they are reused without re-downloading.</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.Intro">Downloads mpv, whisper turbo, and (when translation is on) llama-server plus TranslateGemma 4B in order. Continue only after everything required is ready.</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.Intro">Required libmpv and the recognition model can be downloaded now, or later when you open a video. Translation is optional.</sys:String>
     <sys:String x:Key="Str.Wizard.Install.DownloadAll">Download missing components</sys:String>
     <sys:String x:Key="Str.Wizard.Install.DownloadAndNext">Download and continue</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Downloading">Downloading and installing…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Ready">All required components are ready.</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Failed">Install failed: {0}</sys:String>
     <sys:String x:Key="Str.Wizard.Install.BlockHint">Download the missing items above before continuing.</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.MpvReady">Playback (mpv): ready</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.MpvMissing">Playback (mpv): missing</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.BlockHintOptional">Download missing components now, or tap Next and download when you open a video.</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MpvReady">Playback (libmpv): ready</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MpvMissing">Playback (libmpv): missing</sys:String>
     <sys:String x:Key="Str.Wizard.Install.AsrReady">Speech model (whisper turbo): ready</sys:String>
-    <sys:String x:Key="Str.Wizard.Install.AsrMissing">Speech model (whisper turbo): missing (~1 GB)</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.AsrMissing">Speech model (whisper turbo): missing (~1.6 GB)</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtReady">Translation: ready</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtMissing">Translation: missing (runtime ~32 MB + model ~2.5 GB)</sys:String>
     <sys:String x:Key="Str.Wizard.Install.MtSkipped">Translation: off (source only)</sys:String>
+    <sys:String x:Key="Str.Wizard.Install.MtOptionalHint">Translation is optional. Skip to watch source only; install later in Settings → Models when you need translation.</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Mpv">Installing mpv…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Asr">Downloading whisper turbo…</sys:String>
     <sys:String x:Key="Str.Wizard.Install.Step.Mt">Installing translation…</sys:String>
     <sys:String x:Key="Str.Wizard.OpenSite">Open Transub site</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Ready">Playback component mpv is ready.</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Missing">mpv not found. Packages usually include it; you can download it here in a dev build.</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Download">Download mpv</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Downloading">Downloading mpv…</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Done">mpv is ready.</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Failed">Failed to download mpv: {0}</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.NoScript">tools\fetch-mpv.ps1 not found, and mpv is not bundled.</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.Offer">Playback component mpv was not found. Download it now?</sys:String>
-    <sys:String x:Key="Str.Wizard.Mpv.ReopenHint">mpv is ready — please reopen the media</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Ready">Playback component libmpv is ready.</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Missing">libmpv not found. Packages usually include it; you can download it here in a dev build.</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Download">Download libmpv</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Downloading">Downloading libmpv…</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Done">libmpv is ready.</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Failed">Failed to download libmpv: {0}</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.NoScript">tools\fetch-mpv.ps1 not found, and libmpv is not bundled.</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.RepairInstall">The install is missing the libmpv playback component. Open the download page to reinstall or get a full package?</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.Offer">Playback component libmpv was not found. Download it now?</sys:String>
+    <sys:String x:Key="Str.Wizard.Mpv.ReopenHint">libmpv is ready — please reopen the media</sys:String>
     <sys:String x:Key="Str.Wizard.Mt.Intro">Chinese translation needs the local translation runtime (llama-server) and TranslateGemma 4B. Transub installs are reused when present; otherwise TranslateGemma 4B Q4 downloads here (~2.5 GB). llama-server starts only when you open media that needs translation.</sys:String>
     <sys:String x:Key="Str.Wizard.Mt.RuntimeReady">Translation runtime: ready</sys:String>
     <sys:String x:Key="Str.Wizard.Mt.RuntimeMissing">Translation runtime: missing (~32 MB)</sys:String>
@@ -675,6 +695,7 @@ Models {2}</sys:String>
 
     <!-- UX improvements -->
     <sys:String x:Key="Str.Main.DropHint.Open">Drop or open a video</sys:String>
+    <sys:String x:Key="Str.Main.DropHint.Shortcut">Click here or press Ctrl+O</sys:String>
     <sys:String x:Key="Str.Main.Lag.Title">Generating subtitles for this position</sys:String>
     <sys:String x:Key="Str.Main.Lag.TitleWithReady">Generating for this position · ready through {0}</sys:String>
     <sys:String x:Key="Str.Main.Lag.Osd.Sub">Subtitles are catching up to here</sys:String>
@@ -707,10 +728,11 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Light">Light</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Enhance">Enhance</sys:String>
     <sys:String x:Key="Str.Main.Menu.VideoEnhance.Cycle">Cycle</sys:String>
-    <sys:String x:Key="Str.Main.Menu.VideoEnhance.Tip">Real-time sharpen, deband, and high-quality scaling — visible even at 1:1. Off by default. Press E to cycle. If it stutters, switch back to Off or Light.</sys:String>
+    <sys:String x:Key="Str.Main.Menu.VideoEnhance.Tip">CAS sharpen + deband. Heavy scalers only when upscaling; anime/soft rips auto-tune. Scene tone handles color. Off by default; E to cycle; hold Y to compare.</sys:String>
     <sys:String x:Key="Str.Main.Osd.VideoEnhance.Off">Picture enhance · Off</sys:String>
-    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Light">Picture enhance · Light (sharpen+deband)</sys:String>
-    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Enhance">Picture enhance · Enhance (strong sharpen+deband)</sys:String>
+    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Light">Picture enhance · Light (CAS+deband)</sys:String>
+    <sys:String x:Key="Str.Main.Osd.VideoEnhance.Enhance">Picture enhance · Enhance (strong CAS+deband)</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PictureCompare">Picture compare (release to restore)</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGrade">Color grade</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeCurrent">Grade: {0}</sys:String>
     <sys:String x:Key="Str.Main.Menu.ColorGradeAdjust">Adjust…</sys:String>
@@ -722,6 +744,10 @@ Continue?</sys:String>
     <sys:String x:Key="Str.ColorGrade.Hint">Sliders preview live and are remembered. You can also save a named preset.</sys:String>
     <sys:String x:Key="Str.ColorGrade.Tab.Grade">Grade</sys:String>
     <sys:String x:Key="Str.ColorGrade.Tab.Lut">LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut">LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Tip">Built-in or custom 3D LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.BrowseShort">Browse…</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.FolderShort">Folder</sys:String>
     <sys:String x:Key="Str.ColorGrade.Brightness">Brightness</sys:String>
     <sys:String x:Key="Str.ColorGrade.Contrast">Contrast</sys:String>
     <sys:String x:Key="Str.ColorGrade.Saturation">Saturation</sys:String>
@@ -749,6 +775,49 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Osd.ColorGradeApplied">Tone adjusted</sys:String>
     <sys:String x:Key="Str.Main.Osd.ColorGradeReset">Tone reset</sys:String>
     <sys:String x:Key="Str.Main.Osd.ColorGradePreset">Tone preset · {0}</sys:String>
+    <sys:String x:Key="Str.Main.Osd.SceneToneApplied">Scene tone · {0}</sys:String>
+    <sys:String x:Key="Str.Main.Osd.SceneToneAppliedTagged">Scene tone · {0} · {1}</sys:String>
+    <sys:String x:Key="Str.Main.Osd.SceneToneCompare">Scene tone · compare (bypass)</sys:String>
+    <sys:String x:Key="Str.Main.Status.SceneTone">Scene tone · {0} · {1}</sys:String>
+    <sys:String x:Key="Str.Main.Status.SceneToneBaseline">Scene tone · preference baseline only (could not sample frame)</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone">Scene tone</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Tip">Controls color; Picture enhance (E) handles sharpen/deband — use together. Off by default. Use “Auto-enable on open” to keep it on. Hold Y or Compare for bypass</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Tip">Look preference (per title)</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Follow">Follow while playing</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Follow.Tip">Re-grade on seek or lighting/cast changes; off keeps the open look</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.AutoOnOpen">Auto-enable on open</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.AutoOnOpen.Tip">When checked, scene tone turns on each launch and media open. When unchecked, each launch resets scene tone, grade sliders, and LUT</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Tip">Strength</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Weak">Weak</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Medium">Medium</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Intensity.Strong">Strong</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Compare">Compare</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Compare.Tip">Hold to preview without scene tone (shortcut Y)</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Resume">Resume auto</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Resume.Tip">Resume following the current picture</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.SavePreset">Save preset</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.SavePreset.Tip">Save the current auto look as a named grade</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.SavePreset.DefaultName">Scene tone · {0}</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Off">Scene tone off</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Analyzing">Analyzing…</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Active">Graded</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.ActiveTagged">Graded · {0}</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Following">Following</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.FollowingTagged">Following · {0}</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Paused">Follow paused (tap Resume auto)</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Status.Baseline">Preference baseline only</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Strength">LUT strength</sys:String>
+    <sys:String x:Key="Str.ColorGrade.Lut.Strength.Tip">0 = original, 100 = full LUT; values in between blend</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Natural">Natural</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Bright">Brighten</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Vivid">Vivid</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Anime">Anime</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Warm">Warm</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Cool">Cool</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Cinematic">Cinematic</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Film">Film</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.Atmosphere">Atmosphere</sys:String>
+    <sys:String x:Key="Str.ColorGrade.SceneTone.Pref.EraRefresh">Era refresh</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutOff">LUT off</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutBrowse">Browse LUT…</sys:String>
     <sys:String x:Key="Str.Main.Menu.LutOpenFolder">Open LUT folder</sys:String>
@@ -762,6 +831,7 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Lut.Preset.VintageFilm">Vintage film</sys:String>
     <sys:String x:Key="Str.Lut.Preset.ContrastPunch">Contrast punch</sys:String>
     <sys:String x:Key="Str.Lut.Preset.SoftPastel">Soft pastel</sys:String>
+    <sys:String x:Key="Str.Lut.Preset.EraRefresh">Era refresh</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutApplied">LUT · {0}</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutSidecar">Sidecar LUT · {0}</sys:String>
     <sys:String x:Key="Str.Main.Osd.LutOff">LUT off</sys:String>
@@ -839,6 +909,8 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Playlist.TitleCount">Playlist  {0}/{1}</sys:String>
     <sys:String x:Key="Str.Main.Playlist.ShowTip">Hide list · L</sys:String>
     <sys:String x:Key="Str.Main.Playlist.HideTip">Playlist · L</sys:String>
+    <sys:String x:Key="Str.Main.Playlist.PrevTip">Previous · P</sys:String>
+    <sys:String x:Key="Str.Main.Playlist.NextTip">Next · N</sys:String>
     <sys:String x:Key="Str.Main.Action.StartPreview">Start source extraction</sys:String>
     <sys:String x:Key="Str.Main.Action.StartPreview.Tip">Start source extraction</sys:String>
     <sys:String x:Key="Str.Main.Action.SwitchToPreview">Use source extraction</sys:String>
@@ -912,7 +984,7 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Health.Ready">Components ready</sys:String>
     <sys:String x:Key="Str.Main.Health.Warning">Some components missing</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing">Required components missing</sys:String>
-    <sys:String x:Key="Str.Main.Health.Missing.Mpv">mpv playback component missing</sys:String>
+    <sys:String x:Key="Str.Main.Health.Missing.Mpv">libmpv playback component missing</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing.Engine">Whisper turbo speech model missing</sys:String>
     <sys:String x:Key="Str.Main.Health.Missing.Mt">Translation stack missing (Chinese translation unavailable)</sys:String>
     <sys:String x:Key="Str.Main.Health.Fix">Click to fix</sys:String>
@@ -932,6 +1004,12 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Transport.PlayPause">Play/Pause · Space</sys:String>
     <sys:String x:Key="Str.Main.Transport.Mute">Mute · M</sys:String>
     <sys:String x:Key="Str.Main.Transport.Speed">Cycle speed · [  reset · ]</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SeekBackTip">Seek back 5s · ←</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SeekFwdTip">Seek forward 5s · →</sys:String>
+    <sys:String x:Key="Str.Main.Transport.PlayTip">Play/Pause · Space</sys:String>
+    <sys:String x:Key="Str.Main.Transport.MuteTip">Mute · M</sys:String>
+    <sys:String x:Key="Str.Main.Transport.SpeedTip">Cycle speed · [  Reset · ]</sys:String>
+    <sys:String x:Key="Str.Main.Transport.ScreenshotTip">Screenshot · S</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip">Source and translation languages; Auto uses filename or short audio sense</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip.Matched">Matched by filename · {0}</sys:String>
     <sys:String x:Key="Str.Main.Preset.Tip.Sensed">Heard · {0} (saved; change anytime)</sys:String>
@@ -970,6 +1048,10 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Status.WaitZhUntil">Waiting for translation to {0}… playback paused</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitZhUntil">Waiting for translation to {0}</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitZhSkipped">Skipped wait · playing</sys:String>
+    <sys:String x:Key="Str.Main.Osd.WaitZhReady">Translation ready · playing</sys:String>
+    <sys:String x:Key="Str.Main.Osd.WaitZhTimeout">Wait timed out · playing</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PreviewFailedPlay">Source extraction failed · playing</sys:String>
+    <sys:String x:Key="Str.Main.Osd.PreviewNotStartedPlay">Source extraction did not start · playing</sys:String>
     <sys:String x:Key="Str.Main.Osd.FirstSourceCue">Source subtitles appeared · 1 translation / 2 source / 3 dual</sys:String>
     <sys:String x:Key="Str.Main.Osd.FirstZhCue">Translation caught up · try bilingual</sys:String>
     <sys:String x:Key="Str.Main.Osd.SeekGenerating">Generating subtitles for this position</sys:String>
@@ -1181,7 +1263,7 @@ picture enhance E · stream quality Q · speed [ / ] · fullscreen F/F11/Enter �
     <sys:String x:Key="Str.Settings.HwDec">Hardware decode</sys:String>
     <sys:String x:Key="Str.Settings.VideoFit">Video scaling</sys:String>
     <sys:String x:Key="Str.Settings.VideoEnhance">Picture enhance</sys:String>
-    <sys:String x:Key="Str.Settings.VideoEnhance.Tip">Sharpen/deband. Off by default; press E. If it stutters, use Off or Light.</sys:String>
+    <sys:String x:Key="Str.Settings.VideoEnhance.Tip">CAS + deband; heavy scalers only when upscaling. Off by default; E to cycle; hold Y to compare. If it stutters, use Off or Light.</sys:String>
     <sys:String x:Key="Str.Settings.Playback.AdvancedHint">If hardware decode does not switch, reopen the file. Picture enhance applies immediately.</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.Hint">Subtitle appearance and sync. Source extraction toggles are under General.</sys:String>
     <sys:String x:Key="Str.Settings.SubDefaultMode">Default display</sys:String>
@@ -1201,7 +1283,11 @@ picture enhance E · stream quality Q · speed [ / ] · fullscreen F/F11/Enter �
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.Auto">Auto (GitCode in China / GitHub elsewhere)</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitHub">GitHub</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateSource.GitCode">GitCode</sys:String>
-    <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">Check for updates on startup (about once a day)</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.CheckUpdatesOnStartup">Check for updates on startup</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency">Check frequency</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Daily">Daily</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Weekly">Weekly</sys:String>
+    <sys:String x:Key="Str.Settings.Advanced.UpdateCheckFrequency.Monthly">Monthly</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.UpdateHint">Also via Help → Check for updates. Portable can overwrite; installed builds use the setup.</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TranslateUrl">Translation URL</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.TransubDir">Transub install folder (empty = auto)</sys:String>

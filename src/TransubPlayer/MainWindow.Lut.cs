@@ -22,10 +22,31 @@ public partial class MainWindow
             reset: () => preview.ResetColorGrade(announce: true),
             applyLut: path => preview.SetLutPath(path, persist: true),
             getLutState: () => (preview.ActiveLutPath, preview.LutFromSidecar),
-            setLutAutoSidecar: enabled => preview.SetLutAutoSidecar(enabled));
+            setLutAutoSidecar: enabled => preview.SetLutAutoSidecar(enabled),
+            setSceneToneEnabled: enabled => preview.SetSceneToneEnabled(enabled),
+            setSceneToneFollow: follow => preview.SetSceneToneFollow(follow),
+            setSceneTonePreference: pref => preview.SetSceneTonePreference(pref),
+            setSceneToneIntensity: intensity => preview.SetSceneToneIntensity(intensity),
+            pauseSceneToneFollow: () => preview.PauseSceneToneFollowFromManualEdit(),
+            resumeSceneToneFollow: () => preview.ResumeSceneToneFollow(),
+            setSceneToneCompareHold: hold => preview.SetSceneToneCompareHold(hold),
+            saveSceneTonePreset: () => preview.SaveSceneToneAsPreset(),
+            getSceneToneUi: () => preview.SceneToneUi,
+            setLutStrength: strength => preview.SetLutStrength(strength));
         if (_colorGradePanelBound) return;
         ColorGradePanelHost.Saved += () => Dispatcher.Invoke(RefreshLutMenu);
         ColorGradePanelHost.LutChanged += () => Dispatcher.Invoke(RefreshLutMenu);
+        preview.SceneToneApplied += () => Dispatcher.BeginInvoke(() =>
+        {
+            if (ColorGradePopup is { IsOpen: true })
+                ColorGradePanelHost.ReloadFromSettings();
+            RefreshLutMenu();
+        });
+        preview.SceneToneUiChanged += () => Dispatcher.BeginInvoke(() =>
+        {
+            if (ColorGradePopup is { IsOpen: true })
+                ColorGradePanelHost.RefreshSceneToneStatus();
+        });
         _colorGradePanelBound = true;
     }
 

@@ -47,6 +47,16 @@ public partial class MainWindow
         UpdatePresetHint();
     }
 
+    /// <summary>
+    /// 未打开媒体时可预选。已打开时仅实时字幕路径可改（本地文件、网络点播、已开 Live ASR 的直播）。
+    /// </summary>
+    private bool AreLangBoxesEnabled()
+    {
+        if (!_presetReady) return false;
+        if (!HasMedia || _preview is null) return true;
+        return _preview.ShowPreviewChrome;
+    }
+
     private void RefreshLangBoxes()
     {
         if (!_presetReady) return;
@@ -69,10 +79,10 @@ public partial class MainWindow
             _langBoxSync = false;
         }
 
-        var enabled = _presetReady;
         var onPreview = _preview?.ShowPreviewChrome == true;
-        SourceLangBox.IsEnabled = enabled && onPreview;
-        TranslateTargetBarBox.IsEnabled = enabled && onPreview;
+        var langOn = AreLangBoxesEnabled();
+        SourceLangBox.IsEnabled = langOn;
+        TranslateTargetBarBox.IsEnabled = langOn;
         if (PresetBoxBorder is not null)
         {
             if (!onPreview && _preview is not null && HasMedia)

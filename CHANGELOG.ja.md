@@ -1,6 +1,31 @@
-﻿# 更新履歴
+# 更新履歴
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md)
+
+## [2.0.0-alpha.1] — 2026-12-07
+
+### 追加
+
+- **ダークシネマ UI：** プレーヤーと設定を同一のダークテーマに統一（ライト／システム追従なし）。字幕カバー状況は引き続き第一級の表示。
+- **遅延の躍進（VOD）：** 適応チャンク、再生位置優先のカバー、ASR/MT 優先キューで、見ている瞬間へ字幕がより早く追いつく。
+- **ライブ向けローリング ASR**（本格ライブ／開放ストリーム／画面キャプチャ；設定でオフ可、弱い GPU では推奨オフ）。任意の **TEN VAD** でほぼ無音の窓をスキップ。
+- **macOS Apple Silicon プレーヤー**（SwiftUI + Engine sidecar）：初期シェルを Windows のダークシネマ経路に揃える；Intel／公式 Rosetta 非対応。
+- **zip から翻訳ランタイムをインポート：** 設定で本機の llama.cpp Windows Vulkan zip から `llama-server` を導入可能（自動ダウンロードが難しい場合）。
+
+### 最適化
+
+- **Windows 再生をプロセス内 libmpv**（D3D11 render）へ。`mpv.exe` + IPC 起動は廃止。ASR 抽出／クリップ／remux はヘッドレス libmpv；配布は `libmpv-2.dll` のみ。
+- ASR 幻覚の掃除を強化（軟無音のエンドカード／ループ）し、token／PCM エッジに基づくキュー時刻の研磨を改善。
+- 共有 `TransubPlayer.Core` とヘッドレス Engine プロトコルで、Win／Mac のプレビュー配置・VOD カーソル・SRT 書き出し・番号付き MT HTTP を単一ソースに。
+
+### バグ修正
+
+- シーン調色：動画を開いても自動オンにしない。毎回パネルで手動オン（好み／強度は作品ごとに記憶）。
+- ライブ／解決済み配信で、映像がすでに再生中なのに「動画を開いています」オーバーレイが残る問題を修正（mpv 準備完了で閉じる；既知のライブページは長さ検出をスキップ）。
+- libmpv：ハイブリッド GPU で D3D11 レンダーデバイスを `d3d11-adapter`（独显）に揃え、Stop/Start 時の共有 drain フラグによるプロパティ更新欠落を修正。
+- libmpv：D3D11 Present を専用レンダースレッドへ移し、再生中にクリック不能・シークバーが 0 のままになる問題を修正。
+
+---
 
 ## [1.8.1] — 2026-11-28
 
@@ -191,6 +216,6 @@
 ### 配布
 
 - GitHub Release：`dlsandy/Transub-Player`（インストーラー + ポータブルパッケージ）。
-- GitCode リポジトリ：`AndyDai/Transub-Player`（ソースと Release 説明；大容量インストールファイルは GitHub で配布）。
+- GitCode リポジトリ：`AndyDai/TransubPlayer`（ソースと Release 説明；大容量インストールファイルは GitHub で配布）。
 
 ---

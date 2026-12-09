@@ -2,17 +2,21 @@ namespace TransubPlayer.Services;
 
 /// <summary>
 /// Release-check mirrors: GitHub (global) and GitCode (mainland).
-/// Repo name is shared; owners differ per host.
+/// Owners and repo slugs differ per host.
 /// </summary>
 internal static class AppUpdateEndpoints
 {
     public const string GitHubOwner = "dlsandy";
+    public const string GitHubRepo = "Transub-Player";
     public const string GitCodeOwner = "AndyDai";
-    public const string Repo = "Transub-Player";
+    public const string GitCodeRepo = "TransubPlayer";
 
     public const string Auto = "auto";
     public const string GitHub = "github";
     public const string GitCode = "gitcode";
+
+    /// <summary>Canonical project page on GitCode (no trailing slash).</summary>
+    public const string GitCodeProjectUrl = $"https://gitcode.com/{GitCodeOwner}/{GitCodeRepo}";
 
     public static string Default()
         => HfEndpoints.IsMainlandChina() ? GitCode : GitHub;
@@ -51,13 +55,13 @@ internal static class AppUpdateEndpoints
             ? new AppUpdateSource(
                 GitCode,
                 "GitCode",
-                $"https://api.gitcode.com/api/v5/repos/{GitCodeOwner}/{Repo}/releases/latest",
-                $"https://gitcode.com/{GitCodeOwner}/{Repo}/releases")
+                $"https://api.gitcode.com/api/v5/repos/{GitCodeOwner}/{GitCodeRepo}/releases/latest",
+                $"{GitCodeProjectUrl}/releases")
             : new AppUpdateSource(
                 GitHub,
                 "GitHub",
-                $"https://api.github.com/repos/{GitHubOwner}/{Repo}/releases/latest",
-                $"https://github.com/{GitHubOwner}/{Repo}/releases");
+                $"https://api.github.com/repos/{GitHubOwner}/{GitHubRepo}/releases/latest",
+                $"https://github.com/{GitHubOwner}/{GitHubRepo}/releases");
     }
 }
 

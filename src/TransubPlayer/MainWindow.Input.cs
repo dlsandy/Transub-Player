@@ -59,6 +59,9 @@ public partial class MainWindow
         {
             if (isRepeat && key == Key.Space)
                 return;
+            // mpv HWND often misses KeyUp — clear compare hold on any other key.
+            if (key != Key.Y)
+                _preview?.SetSceneToneCompareHold(false);
             HandlePlaybackKey(key, isRepeat);
         };
     }
@@ -75,6 +78,13 @@ public partial class MainWindow
         menu.PlacementTarget = VideoArea;
         menu.IsOpen = true;
         BumpChrome();
+    }
+
+    private void Window_PreviewKeyUp(object sender, KeyEventArgs e)
+    {
+        var key = ResolvePhysicalKey(e);
+        if (key == Key.Y)
+            _preview?.SetSceneToneCompareHold(false);
     }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -266,15 +276,19 @@ public partial class MainWindow
                 _ = ToggleStreamRecordAsync();
                 return true;
             case Key.D1:
+            case Key.NumPad1:
                 if (!liveOnly) SetMode(SubtitleDisplayMode.Zh);
                 return true;
             case Key.D2:
+            case Key.NumPad2:
                 if (!liveOnly) SetMode(SubtitleDisplayMode.Source);
                 return true;
             case Key.D3:
+            case Key.NumPad3:
                 if (!liveOnly) SetMode(SubtitleDisplayMode.Dual);
                 return true;
             case Key.D0:
+            case Key.NumPad0:
                 if (!liveOnly)
                 {
                     _preview?.ToggleSubVisible();
@@ -284,18 +298,23 @@ public partial class MainWindow
             case Key.E when !ctrl && !shift:
                 CycleVideoEnhanceFromUi();
                 return true;
+            case Key.Y when !ctrl && !shift:
+                // Hold Y: bypass scene tone + picture enhance for A/B compare (PreviewKeyUp).
+                if (!isRepeat && _preview is { CanPictureCompare: true })
+                    _preview.SetSceneToneCompareHold(true);
+                return true;
             case Key.Q when !ctrl && !shift:
                 if (stream)
                     CycleStreamQualityFromUi();
                 return true;
             case Key.L:
-                if (!stream) TogglePlaylist_Click(this, new RoutedEventArgs());
+                TogglePlaylist_Click(this, new RoutedEventArgs());
                 return true;
             case Key.N:
-                if (!stream) PlaylistNext_Click(this, new RoutedEventArgs());
+                PlaylistNext_Click(this, new RoutedEventArgs());
                 return true;
             case Key.P:
-                if (!stream) PlaylistPrev_Click(this, new RoutedEventArgs());
+                PlaylistPrev_Click(this, new RoutedEventArgs());
                 return true;
             case Key.Z:
                 if (!liveOnly) _preview?.NudgeSubDelay(0.5);
@@ -317,9 +336,26 @@ public partial class MainWindow
         }
     }
 
+    private void DropHint_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (HasMedia) return;
+        // Recent-file buttons handle their own clicks; ignore bubbling from them.
+        if (e.OriginalSource is DependencyObject src
+            && FindAncestor<Button>(src) is not null)
+            return;
+        Open_Click(this, new RoutedEventArgs());
+        e.Handled = true;
+    }
+
     private void Video_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (!HasMedia) return;
+        if (!HasMedia)
+        {
+            Open_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+            return;
+        }
+
         HandleVideoSurfaceClick(e.ClickCount >= 2);
         e.Handled = true;
     }

@@ -18,6 +18,7 @@
         Drop="Window_Drop"
         DragOver="Window_DragOver"
         PreviewKeyDown="Window_PreviewKeyDown"
+        PreviewKeyUp="Window_PreviewKeyUp"
         MouseMove="Window_MouseMove"
         MouseLeave="Window_MouseLeave"
         StateChanged="Window_StateChanged"
@@ -72,6 +73,7 @@
                                             <MenuItem Header="{loc:Loc Main.Menu.Shortcuts}" Click="ShortcutsHelp_Click" InputGestureText="F1"/>
                                             <MenuItem Header="{loc:Loc Main.Menu.SubSourceHelp}" Click="SubSourceHelp_Click"/>
                                             <MenuItem Header="{loc:Loc Main.Menu.CheckUpdate}" Click="CheckUpdate_Click"/>
+                                            <MenuItem Header="{loc:Loc Main.Menu.Support}" Click="Support_Click"/>
                                             <MenuItem Header="{loc:Loc Main.Menu.About}" Click="About_Click"/>
                                         </MenuItem>
                                         <Separator/>
@@ -221,18 +223,18 @@
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button x:Name="SeekBackButton" Style="{StaticResource TransportIconButton}" Content="⏮"
-                                        Click="SeekBack_Click" ToolTip="快退 5 秒 · ←" Margin="0,0,2,0" IsEnabled="False"/>
+                                        Click="SeekBack_Click" ToolTip="{loc:Loc Main.Transport.SeekBackTip}" Margin="0,0,2,0" IsEnabled="False"/>
                                 <Button x:Name="PlayButton" Style="{StaticResource TransportIconButton}" Content="▶" Width="40"
-                                        Click="Play_Click" ToolTip="播放/暂停 · Space" Margin="0,0,2,0" IsEnabled="False"/>
+                                        Click="Play_Click" ToolTip="{loc:Loc Main.Transport.PlayTip}" Margin="0,0,2,0" IsEnabled="False"/>
                                 <Button x:Name="StopButton" Style="{StaticResource TransportIconButton}" Content="⏹"
                                         Click="Stop_Click" ToolTip="{loc:Loc Main.Menu.Stop}" Margin="0,0,2,0" IsEnabled="False"/>
                                 <Button x:Name="SeekFwdButton" Style="{StaticResource TransportIconButton}" Content="⏭"
-                                        Click="SeekFwd_Click" ToolTip="快进 5 秒 · →" Margin="0,0,6,0" IsEnabled="False"/>
+                                        Click="SeekFwd_Click" ToolTip="{loc:Loc Main.Transport.SeekFwdTip}" Margin="0,0,6,0" IsEnabled="False"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
                                 <Button x:Name="MuteButton" Content="🔊" Width="32" Height="28" Padding="0" FontSize="12"
-                                        Click="Mute_Click" ToolTip="静音 · M" Margin="0,0,4,0" IsEnabled="False"/>
+                                        Click="Mute_Click" ToolTip="{loc:Loc Main.Transport.MuteTip}" Margin="0,0,4,0" IsEnabled="False"/>
                                 <Slider x:Name="VolumeBar" Style="{StaticResource VolumeSlider}"
                                         Width="72" Minimum="0" Maximum="130" Value="50"
                                         IsEnabled="False"
@@ -241,7 +243,7 @@
                                            VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"/>
                                 <Button x:Name="SpeedButton" Content="1.0x" MinWidth="44" Padding="8,4" Margin="8,0,0,0"
                                         FontSize="12" Click="CycleSpeed_Click"
-                                        ToolTip="循环倍速 · [  重置 · ]" IsEnabled="False"/>
+                                        ToolTip="{loc:Loc Main.Transport.SpeedTip}" IsEnabled="False"/>
                             </StackPanel>
 
                             <DockPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,8,0" LastChildFill="True">
@@ -265,7 +267,7 @@
                                         Padding="8,3" FontSize="11" Margin="6,0,0,0"
                                         Visibility="Collapsed" Click="RetryPreview_Click"
                                         ToolTip="{loc:Loc Main.RetryPreview.Tip}"/>
-                                <Border Background="Transparent" Cursor="Hand"
+                                <Border x:Name="StatusAreaBorder" Background="Transparent" Cursor="Hand"
                                         MouseLeftButtonUp="StatusArea_Click"
                                         ToolTip="{loc:Loc Main.Status.ViewLogTip}">
                                     <TextBlock x:Name="StatusLabel" Text="{loc:Loc Main.Status.Ready}"
@@ -375,22 +377,22 @@
                             <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button x:Name="PlaylistPrevButton" Style="{StaticResource TransportIconButton}"
                                         Content="&#xE892;" FontFamily="Segoe MDL2 Assets"
-                                        Click="PlaylistPrev_Click" ToolTip="上一个 · P" Margin="0,0,2,0"
+                                        Click="PlaylistPrev_Click" ToolTip="{loc:Loc Main.Playlist.PrevTip}" Margin="0,0,2,0"
                                         IsEnabled="False" Visibility="Collapsed"/>
                                 <Button x:Name="PlaylistNextButton" Style="{StaticResource TransportIconButton}"
                                         Content="&#xE893;" FontFamily="Segoe MDL2 Assets"
-                                        Click="PlaylistNext_Click" ToolTip="下一个 · N" Margin="0,0,2,0"
+                                        Click="PlaylistNext_Click" ToolTip="{loc:Loc Main.Playlist.NextTip}" Margin="0,0,2,0"
                                         IsEnabled="False" Visibility="Collapsed"/>
                                 <Button x:Name="PlaylistButton" Style="{StaticResource TransportIconButton}"
                                         Content="&#xE8FD;" FontFamily="Segoe MDL2 Assets"
-                                        Click="TogglePlaylist_Click" ToolTip="播放列表 · L" Margin="0,0,2,0"/>
+                                        Click="TogglePlaylist_Click" ToolTip="{loc:Loc Main.Playlist.HideTip}" Margin="0,0,2,0"/>
                                 <Button x:Name="LanShareButton" Style="{StaticResource TransportIconButton}"
                                         Content="&#xE8EA;" FontFamily="Segoe MDL2 Assets"
                                         Click="LanShare_Click" ToolTip="{loc:Loc Main.LanShare.Tip}"
                                         Margin="0,0,2,0"/>
                                 <Button x:Name="ScreenshotButton" Style="{StaticResource TransportIconButton}"
                                         Content="&#xE722;" FontFamily="Segoe MDL2 Assets"
-                                        Click="Screenshot_Click" ToolTip="截图 · S" Margin="0,0,2,0" IsEnabled="False"/>
+                                        Click="Screenshot_Click" ToolTip="{loc:Loc Main.Transport.ScreenshotTip}" Margin="0,0,2,0" IsEnabled="False"/>
                                 <Border x:Name="ClipActivePanel" Background="#2A2410" BorderBrush="{StaticResource AccentBrush}"
                                         BorderThickness="1" CornerRadius="6" Padding="6,2,4,2" Margin="0,0,2,0"
                                         VerticalAlignment="Center" Visibility="Collapsed">
@@ -447,7 +449,8 @@
                           MouseLeftButtonDown="Video_MouseLeftButtonDown"
                           MouseWheel="Video_MouseWheel"
                           SizeChanged="VideoArea_SizeChanged"
-                          Background="Black">
+                          Background="Black"
+                          ClipToBounds="True">
                         <Grid.ContextMenu>
                             <ContextMenu x:Name="PlayerContextMenu">
                                 <MenuItem Header="{loc:Loc Main.Menu.OpenFile}" Click="Open_Click" InputGestureText="Ctrl+O"/>
@@ -533,13 +536,18 @@
                             </ContextMenu>
                         </Grid.ContextMenu>
                         <controls:MpvHost x:Name="PlayerHost" Visibility="Collapsed"/>
-                        <Border x:Name="DropHint" Background="#CC0A0A0A">
+                        <Border x:Name="DropHint" Background="#CC0A0A0A" Cursor="Hand"
+                                MouseLeftButtonUp="DropHint_Click">
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
                                 <Image Source="pack://application:,,,/Assets/brand-wordmark.png" Width="280"
                                        Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,0,10"
                                        IsHitTestVisible="False"/>
                                 <TextBlock Text="{loc:Loc Main.DropHint.Open}"
                                            Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0" HorizontalAlignment="Center"
+                                           IsHitTestVisible="False"/>
+                                <TextBlock Text="{loc:Loc Main.DropHint.Shortcut}"
+                                           Foreground="{StaticResource MutedBrush}" Opacity="0.75" FontSize="12"
+                                           Margin="0,6,0,0" HorizontalAlignment="Center"
                                            IsHitTestVisible="False"/>
                                 <StackPanel x:Name="RecentHintPanel" Margin="0,18,0,0" HorizontalAlignment="Center"/>
                             </StackPanel>
@@ -595,24 +603,21 @@
                                 </StackPanel>
                             </Border>
                         </Popup>
-                        <Popup x:Name="OpeningPopup" PlacementTarget="{Binding ElementName=VideoArea}"
-                               Placement="Relative" HorizontalOffset="0" VerticalOffset="0"
-                               AllowsTransparency="True" StaysOpen="True" Focusable="False"
-                               IsHitTestVisible="False">
-                            <Border x:Name="OpeningDimmer" Background="#99000000" IsHitTestVisible="False">
-                                <Border Background="#EE1A1A1A" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
-                                        CornerRadius="10" Padding="28,22" VerticalAlignment="Center" HorizontalAlignment="Center"
-                                        MaxWidth="420">
-                                    <StackPanel>
-                                        <TextBlock x:Name="OpeningTitleLabel" Text="{loc:Loc Main.Opening.Title}" FontSize="20" FontWeight="SemiBold"
-                                                   HorizontalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
-                                        <TextBlock x:Name="OpeningDetailLabel" FontSize="13" Margin="0,10,0,0"
-                                                   HorizontalAlignment="Center" Foreground="{StaticResource AccentBrush}"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Border>
+                        <!-- In-tree overlay (not Popup): Popup + HwndHost airspace caused the dimmer to spill past the window edge. -->
+                        <Border x:Name="OpeningDimmer" Background="#99000000" Visibility="Collapsed"
+                                IsHitTestVisible="False" ClipToBounds="True">
+                            <Border Background="#EE1A1A1A" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                    CornerRadius="10" Padding="28,22" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    MaxWidth="420">
+                                <StackPanel>
+                                    <TextBlock x:Name="OpeningTitleLabel" Text="{loc:Loc Main.Opening.Title}" FontSize="20" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
+                                    <TextBlock x:Name="OpeningDetailLabel" FontSize="13" Margin="0,10,0,0"
+                                               HorizontalAlignment="Center" Foreground="{StaticResource AccentBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
                             </Border>
-                        </Popup>
+                        </Border>
                         <Popup x:Name="WaitZhPopup" PlacementTarget="{Binding ElementName=VideoArea}"
                                Placement="Relative" HorizontalOffset="0" VerticalOffset="0"
                                AllowsTransparency="True" StaysOpen="True" Focusable="False">

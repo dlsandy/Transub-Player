@@ -153,8 +153,12 @@ internal static class PreviewTextSanitize
         cur = PreviewSanitizeNames.StripUnjustifiedPollutionNames(cur, src);
         if (cur.Length == 0 || IsPlaceholderText(cur)) return "";
         cur = PreviewSanitizeNames.FixKinshipAndAddress(cur, src);
+        // Prefer fixed ZH names while kana may still remain (e.g. キラ→吉良).
+        cur = JaNameZhLexicon.Apply(cur, src);
         cur = StripResidualJaInZh(cur);
         cur = ReleaseFeatures.Lexicon.ApplyMtRemap(cur, src, contentProfile);
+        // Remap again after domain remap in case aliases resurfaced.
+        cur = JaNameZhLexicon.Apply(cur, src);
         cur = ReleaseFeatures.Lexicon.ApplyAvGlossary(cur, contentProfile);
         cur = MultiWs.Replace(cur, " ").Trim();
 

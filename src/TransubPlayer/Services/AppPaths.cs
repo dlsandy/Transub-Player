@@ -101,8 +101,8 @@ internal static class AppPaths
         {
             var nextToExe = Path.Combine(AppContext.BaseDirectory, "mpv");
             var repoNative = Path.Combine(NativeRoot, "mpv");
-            if (File.Exists(Path.Combine(nextToExe, "mpv.exe"))) return nextToExe;
-            if (File.Exists(Path.Combine(repoNative, "mpv.exe"))) return repoNative;
+            if (File.Exists(Path.Combine(nextToExe, "libmpv-2.dll"))) return nextToExe;
+            if (File.Exists(Path.Combine(repoNative, "libmpv-2.dll"))) return repoNative;
             return nextToExe;
         }
     }

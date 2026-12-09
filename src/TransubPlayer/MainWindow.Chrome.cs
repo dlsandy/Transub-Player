@@ -270,26 +270,27 @@ public partial class MainWindow
             TranslateModelMenu.IsEnabled = !stream && _presetReady;
             TranslateModelMenu.Visibility = stream ? Visibility.Collapsed : Visibility.Visible;
         }
+        // 流媒体不等于禁用语言：实时字幕（网络点播 / 已开 Live ASR 的直播）仍要能改片源语和译文语。
+        // 外挂/本地字幕会把 ShowPreviewChrome 关掉，下拉随之禁用；未打开媒体时保持可预选。
+        var langOn = AreLangBoxesEnabled();
         if (SourceLangBox is not null)
-            SourceLangBox.IsEnabled = !stream && _presetReady;
+            SourceLangBox.IsEnabled = langOn;
         if (TranslateTargetBarBox is not null)
-            TranslateTargetBarBox.IsEnabled = !stream && _presetReady;
+            TranslateTargetBarBox.IsEnabled = langOn;
         if (PlaylistMenu is not null)
         {
-            PlaylistMenu.IsEnabled = !stream;
-            PlaylistMenu.Visibility = stream ? Visibility.Collapsed : Visibility.Visible;
+            PlaylistMenu.IsEnabled = true;
+            PlaylistMenu.Visibility = Visibility.Visible;
         }
         if (PlaylistToggleMenu is not null)
         {
-            PlaylistToggleMenu.IsEnabled = !stream;
-            PlaylistToggleMenu.Visibility = stream ? Visibility.Collapsed : Visibility.Visible;
+            PlaylistToggleMenu.IsEnabled = true;
+            PlaylistToggleMenu.Visibility = Visibility.Visible;
         }
         if (PlaylistButton is not null)
         {
-            PlaylistButton.Visibility = stream ? Visibility.Collapsed : Visibility.Visible;
-            PlaylistButton.IsEnabled = !stream;
-            if (stream && PlaylistPanel.Visibility == Visibility.Visible)
-                ShowPlaylist(false);
+            PlaylistButton.Visibility = Visibility.Visible;
+            PlaylistButton.IsEnabled = true;
         }
         SpeedMenu.IsEnabled = on;
         if (ColorGradeMenu is not null)
@@ -631,8 +632,7 @@ public partial class MainWindow
 
     private void HideFloatingPopups()
     {
-        if (OpeningPopup.IsOpen)
-            OpeningPopup.IsOpen = false;
+        SetOpeningDimmerVisible(false);
         if (WaitZhPopup.IsOpen)
             WaitZhPopup.IsOpen = false;
         if (LagActionPopup.IsOpen)
@@ -658,17 +658,20 @@ public partial class MainWindow
     private void HideOpeningOverlay()
     {
         _openingPath = null;
-        if (OpeningPopup.IsOpen)
-            OpeningPopup.IsOpen = false;
+        SetOpeningDimmerVisible(false);
     }
 
     private void UpdateOpeningOverlay()
     {
+        // Live / network often plays while OpenMediaAsync still probes duration — drop the
+        // file-open dimmer as soon as mpv has accepted the media.
+        if (!string.IsNullOrWhiteSpace(_openingPath) && _preview?.MediaSurfaceReady == true)
+            _openingPath = null;
+
         var showBootstrap = _preview?.ShowOpeningBootstrap == true;
         if (string.IsNullOrWhiteSpace(_openingPath) && !showBootstrap)
         {
-            if (OpeningPopup.IsOpen)
-                OpeningPopup.IsOpen = false;
+            SetOpeningDimmerVisible(false);
             return;
         }
 
@@ -687,32 +690,19 @@ public partial class MainWindow
 
         if (!ShouldShowFloatingPopups())
         {
-            if (OpeningPopup.IsOpen)
-                OpeningPopup.IsOpen = false;
+            SetOpeningDimmerVisible(false);
             return;
         }
 
-        SyncOpeningPopupLayout();
-        if (!OpeningPopup.IsOpen)
-            OpeningPopup.IsOpen = true;
-        else
-            NudgeOpeningPopup();
+        SetOpeningDimmerVisible(true);
     }
 
-    private void SyncOpeningPopupLayout()
+    private void SetOpeningDimmerVisible(bool visible)
     {
-        var w = Math.Max(1, VideoArea.ActualWidth);
-        var h = Math.Max(1, VideoArea.ActualHeight);
-        OpeningDimmer.Width = w;
-        OpeningDimmer.Height = h;
-    }
-
-    private void NudgeOpeningPopup()
-    {
-        if (!OpeningPopup.IsOpen) return;
-        var x = OpeningPopup.HorizontalOffset;
-        OpeningPopup.HorizontalOffset = x + 0.1;
-        OpeningPopup.HorizontalOffset = x;
+        // In-tree dimmer only — never Collapse PlayerHost here. Hiding the HwndHost destroys the
+        // HWND that libmpv's D3D swapchain is bound to and can freeze Present on the UI thread
+        // (whole window stops accepting clicks; seek bar never moves).
+        OpeningDimmer.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void SyncWaitZhPopupLayout()
@@ -738,12 +728,6 @@ public partial class MainWindow
             SyncBottomBarPopupLayout();
         if (FullscreenHitPopup.IsOpen)
             SyncFullscreenHitPopupLayout();
-
-        if (OpeningPopup.IsOpen)
-        {
-            SyncOpeningPopupLayout();
-            NudgeOpeningPopup();
-        }
 
         if (WaitZhPopup.IsOpen)
         {
@@ -889,6 +873,7 @@ public partial class MainWindow
             return;
         }
 
+        // Quiet OSD only slows the toast; keep the lag action bar so fullscreen viewers can self-rescue.
         var quiet = _isFullscreen && _settings.FullscreenQuietOsd;
         var interval = quiet ? 90 : 45;
         var now = DateTime.UtcNow;
@@ -900,12 +885,6 @@ public partial class MainWindow
             _preview.ShowOsd(Loc.Get(lagOsdKey), 1800);
             MaybeOfferWaitFirstZh();
             MaybeOfferSubDelayHint();
-        }
-
-        if (quiet)
-        {
-            HideLagActionBar();
-            return;
         }
 
         if (!_lagBarDismissed)
@@ -1059,8 +1038,7 @@ public partial class MainWindow
                 SetStatus(Loc.Get("Main.Status.SeekNoSubtitleYetPlain"));
             }
 
-            if (!(_isFullscreen && _settings.FullscreenQuietOsd))
-                ShowLagActionBar(0);
+            ShowLagActionBar(0);
             return;
         }
 
@@ -1078,8 +1056,7 @@ public partial class MainWindow
             SetStatus(Loc.Format("Main.Status.SeekGenerating", readyLabel));
         }
 
-        if (!(_isFullscreen && _settings.FullscreenQuietOsd))
-            ShowLagActionBar(ready);
+        ShowLagActionBar(ready);
     }
 
     private void RefreshModeButtons()
@@ -1106,13 +1083,15 @@ public partial class MainWindow
 
         var zhLabel = TranslateTargetUi.ModeTranslationLabel(_settings);
         var dualLabel = TranslateTargetUi.ModeDualLabel(_settings);
+        var srcLabel = Loc.Get("Main.Mode.Src");
         // Pending: ellipsis so「暂显原文」is visible on the chip, not only in the tooltip.
-        ModeZhButton.Content = content == SubtitleDisplayMode.Zh && pending ? zhLabel + "…" : zhLabel;
-        ModeDualButton.Content = content == SubtitleDisplayMode.Dual && pending ? dualLabel + "…" : dualLabel;
-        ModeSrcButton.Content = Loc.Get("Main.Mode.Src");
-        ModeZhMenu.Header = zhLabel;
-        ModeDualMenu.Header = dualLabel;
-        ModeSrcMenu.Header = Loc.Get("Main.Mode.Src");
+        // Prefix 1/2/3 so mode keys stay discoverable on the chip itself.
+        ModeZhButton.Content = "1 " + (content == SubtitleDisplayMode.Zh && pending ? zhLabel + "…" : zhLabel);
+        ModeSrcButton.Content = "2 " + srcLabel;
+        ModeDualButton.Content = "3 " + (content == SubtitleDisplayMode.Dual && pending ? dualLabel + "…" : dualLabel);
+        ModeZhMenu.Header = "1  " + zhLabel;
+        ModeSrcMenu.Header = "2  " + srcLabel;
+        ModeDualMenu.Header = "3  " + dualLabel;
 
         var hidePreviewChrome = _preview?.ShowPreviewChrome != true;
         // 原文提取路径即显示版式芯片；本地字幕/成片外挂与预设一并隐藏

@@ -13,7 +13,7 @@ internal static class SetupWizard
         if (!UserTips.ShouldShow(settings, UserTips.StartupChecklist))
             return false;
 
-        if (IsReady(settings))
+        if (IsCoreReady(settings))
             return false;
 
         return true;
@@ -28,25 +28,31 @@ internal static class SetupWizard
         return AsrModelStore.IsTurboInstalled(modelsRoot);
     }
 
+    /// <summary>Ready to leave the wizard install step: only playback + ASR are required.</summary>
     public static bool IsReady(AppSettings settings)
-        => IsCoreReady(settings) && (!settings.TranslateEnabled || IsTranslationReady(settings));
+        => IsCoreReady(settings);
 
     public static bool IsTranslationReady(AppSettings settings)
         => ManagedLlmInstaller.HasLlamaRuntime(settings)
            && ManagedLlmInstaller.HasPreferredGguf(settings);
 
+    /// <summary>Missing components that block play-with-subs (mpv / ASR). Translation is optional.</summary>
     public static bool NeedsInstall(AppSettings settings)
     {
         var detect = Detect(settings);
-        if (!detect.HasMpv || !detect.HasAsrModel)
-            return true;
-        if (settings.TranslateEnabled && (!detect.HasLlamaRuntime || !detect.HasGguf))
-            return true;
-        return false;
+        return !detect.HasMpv || !detect.HasAsrModel;
+    }
+
+    public static bool NeedsOptionalMtInstall(AppSettings settings)
+    {
+        if (!settings.TranslateEnabled)
+            return false;
+        var detect = Detect(settings);
+        return !detect.HasLlamaRuntime || !detect.HasGguf;
     }
 
     public static bool CanProceedFromInstall(AppSettings settings)
-        => IsReady(settings);
+        => true;
 
     public static SetupDetectResult Detect(AppSettings settings)
     {

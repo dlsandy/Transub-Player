@@ -1,4 +1,4 @@
-﻿# Transub Player
+# Transub Player
 
 <p>
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/v/release/dlsandy/Transub-Player?display_name=tag&logo=github" alt="Release"></a>
@@ -10,6 +10,7 @@
 </p>
 
 <p>
+  <img src="https://img.shields.io/badge/2.x-ff6b35" alt="2.x">
   <img src="https://img.shields.io/badge/%EC%83%81%ED%98%B8%20%EB%B2%88%EC%97%AD-5%20%EC%96%B8%EC%96%B4-ff6b35" alt="5개 언어 상호 번역">
   <img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-zh-DE2910" alt="中文">
   <img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-ja-BC002D" alt="日本語">
@@ -20,49 +21,57 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-**영상을 열면, 자막이 따라옵니다.**
+**이해하기만 하지 마세요. 더 멋지게 보세요.**
 
-외국 영화, 드라마, 애니——자막 파일이 없어도 먼저 볼 수 있습니다.  
-열면 화면이 바로 나오고, 읽기 쉬운 자막이 곧 따라붙습니다. 자막 사이트를 헤매지 않아도 시청을 이어갈 수 있습니다.
+지금 보고 있는 그 초에 맞춰 따라오는 실시간 자막 번역, 화면을 끌어올리는 장면 톤과 LUT.  
+외국 영화, 드라마, 애니——자막 파일이 없어도 먼저 볼 수 있습니다. 열면 화면이 바로 나오고, 읽기 쉬운 자막이 곧 따라붙습니다.
 
 <p align="center">
   <img src="docs/images/cover.jpg" alt="Transub Player — 시청 중 실시간 이중 언어 자막" width="900">
 </p>
 
-> Windows 데스크톱 플레이어 · 현재 버전 1.8.1  
-> [GitHub](https://github.com/dlsandy/Transub-Player/releases) 또는 [GitCode](https://gitcode.com/AndyDai/Transub-Player/releases)에서 설치 프로그램이나 포터블 패키지를 받으세요. 앱 안의「업데이트 확인」으로도 업그레이드할 수 있습니다.
+> Transub Player 자막 플레이어 · **2.x** (현재 [2.0.0-alpha.1](CHANGELOG.ko.md)) · Windows  
+
+> [GitHub](https://github.com/dlsandy/Transub-Player/releases) 또는 [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases)에서 설치 프로그램이나 포터블 패키지를 받으세요. 앱 안의「업데이트 확인」으로도 업그레이드할 수 있습니다.
+
+---
+
+## 2.x 하이라이트
+
+| 기능 | 체감 |
+| --- | --- |
+| **지연 점프** | 적응형 창 + 재생 위치 우선 ASR/MT로, 보고 있는 그 초에 자막이 더 빨리 따라옴 |
+| **실시간 자막 번역** | 중 / 일 / 한 / 영 / 스 상호 번역; 번역 · 원문 · 이중 언어 한 번에 전환; 번역이 안 돼도 원문은 계속 |
+| **장면 톤** | 현재 화면에서 자동 추정(재생 중 따라가기 가능); 취향·강도 기억; 수동 슬라이더 + 3D LUT |
+| **화질 향상** | `E`로 끄기 / 가볍게 / 향상(샤픈·디밴드·고품질 스케일); 장면 톤과 함께 사용 |
+| **진짜 라이브 인식** | 라이브 / 개방 스트림 / 화면 캡처 롤링 ASR(끌 수 있음); 선택적 TEN VAD |
+| **프로세스 내 libmpv** | Windows는 D3D11 프로세스 내 렌더, `mpv.exe` 없음; 종료하면 깨끗 |
+| **macOS (곧 출시)** | Apple Silicon 빌드 개발이 막바지이며 이후 버전에서 출시 예정; Intel / Rosetta 미지원 |
 
 ---
 
 ## 왜 Transub Player인가
 
 **보면서 자막이 생성됩니다**  
-내장 음성 인식으로 자막을 실시간 생성합니다. 진행 상태가 보이므로, 멈춘 건지 돌아가는 건지 헷갈리지 않습니다.
+내장 Whisper로 실시간 생성. 진행 상태가 보입니다. 많이 처지면 재생 위치부터 다시 인식할 수 있습니다(수동 「여기서 인식」도 가능).
 
 **번역 · 원문 · 이중 언어, 한 번에 전환**  
-편하게 볼 때는 번역, 학습할 때는 이중 언어. 번역이 아직 준비되지 않아도 원문 자막으로 재생은 이어지고, 시청은 끊기지 않습니다.
+편하게 볼 때는 번역, 학습할 때는 이중 언어. 번역이 아직 없어도 원문 자막으로 재생은 이어지고, 시청은 끊기지 않습니다. 단축키 `1` / `2` / `3`.
 
 **중 / 일 / 한 / 영 / 스 상호 번역**  
-재생 중 소스 언어와 번역 언어를 바꿀 수 있고, 스페인어 UI도 지원합니다. 파일 이름으로 소스 언어를 추정하기도 합니다. 기본은 「빨리 이해하기」이며, 필요할 때 강화할 수 있습니다.  
-앞으로 더 많은 언어를 지원할 예정입니다.
+재생 중 소스 언어와 번역 언어를 바꿀 수 있고, 스페인어 UI도 지원합니다. 파일 이름으로 소스 언어를 추정하고, 「자동」은 다중 창 탐지로 보정할 수 있습니다.
+
+**장면 톤 · LUT · 화질**  
+우클릭「조색」: 장면 톤(화면에서 추정, 따라가기 가능) + 밝기 / 대비 / 채도 + 내장 / 사용자 3D LUT(`.cube` / `.3dl` / `.hald`). 화질 향상은 톤과 겹칠 수 있습니다. 끊기면 향상을 끄기나 가볍게로.
 
 **스트리밍 재생과 녹화**  
-일반적인 네트워크 스트림 URL을 바로 재생합니다. 나중에 다시 보고 싶다면 한 번에 로컬로 녹화할 수 있습니다.
+일반적인 네트워크 스트림 URL을 바로 재생합니다. 나중에 다시 보고 싶다면 한 번에 로컬로 녹화. 총 길이를 아는 VOD 스트림은 시크 바를 지원합니다.
 
 **휴대폰 스캔 재생**  
-컨트롤 바 Wi‑Fi 진입과 공유 폴더. 휴대폰 브라우저에서 영상을 고르면, 실시간 자막은 PC Whisper/번역이 만듭니다. 웹에서 번역/원문/이중/끄기를 전환할 수 있고, 트레이로 최소화해도 LAN과 인식은 계속됩니다.
+컨트롤 바 Wi‑Fi 진입과 공유 폴더. 실시간 자막은 PC Whisper/번역이 만듭니다. 웹에서 번역/원문/이중/끄기를 전환할 수 있고, 트레이로 최소화해도 LAN과 인식은 계속됩니다.
 
-**컬러 그레이딩 & LUT**  
-우클릭「조색」: 밝기/대비/채도 등을 실시간 조정하고 이름 있는 프리셋으로 저장. 내장 3D LUT, 사용자 `.cube`/`.3dl`, 영상과 같은 이름의 옆 폴더 LUT 자동 적용을 지원합니다.
-
-**화질 향상**  
-우클릭「화질 향상」, 또는 `E`로 끄기 / 가볍게 / 향상 순환(샤픈, 디밴드, 고품질 스케일). 기본은 끄기. 끊기면 끄기나 가볍게로 되돌리세요.
-
-**시크 썸네일**  
-진행 바에 마우스를 올리면 해당 시점 화면을 미리 볼 수 있어 위치를 잡기 쉽습니다.
-
-**Transub 자막 생성기와 깊이 연동**  
-Transub로 고품질 자막을 만들면, 준비된 뒤 플레이어가 재생을 안내합니다.
+**Transub와 깊이 연동**  
+[Transub](https://www.transub.cc)로 고품질 자막을 만들면, 준비된 뒤 플레이어가 재생을 안내합니다. 배포급 정제·품질 검사는 Transub 쪽입니다.
 
 ---
 
@@ -70,6 +79,7 @@ Transub로 고품질 자막을 만들면, 준비된 뒤 플레이어가 재생�
 
 - 외국어 콘텐츠를 당장 이해하고 싶지만, 자막 사이트를 헤매고 싶지 않은 분  
 - 자막이 없고, 「한 편 보려고」 무거운 작업을 하고 싶지 않은 분  
+- 자막이 따라오면서, 화면도 더 편하게(장면 톤 / LUT / 향상) 보고 싶은 분  
 - 「배포용 완성 자막인가」보다 「계속 볼 수 있는가」가 더 중요한 분  
 
 배포 가능한 중국어 자막, 본격 정제·품질 검사가 필요하면 연계 제품 [Transub](https://www.transub.cc)를 사용하세요.
@@ -78,7 +88,7 @@ Transub로 고품질 자막을 만들면, 준비된 뒤 플레이어가 재생�
 
 ## 다운로드와 시작
 
-1. [GitHub Releases](https://github.com/dlsandy/Transub-Player/releases) 또는 [GitCode Releases](https://gitcode.com/AndyDai/Transub-Player/releases)에서 받기 (앱 안 「업데이트 확인」도 가능):
+1. [GitHub Releases](https://github.com/dlsandy/Transub-Player/releases) 또는 [GitCode Releases](https://gitcode.com/AndyDai/TransubPlayer/releases)에서 받기 (앱 안 「업데이트 확인」도 가능):
    - **설치 프로그램** (권장): `TransubPlayer-*-win-x64-setup.exe` — 다음만 누르면 완료
    - **포터블**: `TransubPlayer-*-win-x64.zip` — 압축 해제 후 `TransubPlayer.exe` 실행
 2. SmartScreen이 「PC를 보호했습니다」라고 하면 「추가 정보」→「실행」
@@ -91,8 +101,8 @@ Transub로 고품질 자막을 만들면, 준비된 뒤 플레이어가 재생�
 ### 세 단계
 
 1. 로컬 영상을 열거나 끌어다 놓기 (또는 스트림 URL 열기)
-2. 자막이 나오면 화면에 맞춰 시청
-3. 필요 시 전환: 번역 / 원문 / 이중 언어 (단축키 `1` / `2` / `3`)
+2. 자막이 나오면 화면에 맞춰 시청; 필요하면 「조색」으로 화면을 다듬기
+3. 필요 시 전환: 번역 / 원문 / 이중 언어 (`1` / `2` / `3`)
 
 ---
 
@@ -116,7 +126,7 @@ Transub로 고품질 자막을 만들면, 준비된 뒤 플레이어가 재생�
 | 전체 화면 종료 | Esc |
 
 
-더 많은 옵션은 우클릭 메뉴와 설정(UI 언어, 파일 연결, 자막 모양, 모델 설치 등)에 있습니다.
+더 많은 옵션은 우클릭 메뉴와 설정(UI 언어, 파일 연결, 자막 모양, 모델 설치, 장면 톤 취향 등)에 있습니다.
 
 ---
 
@@ -125,26 +135,30 @@ Transub로 고품질 자막을 만들면, 준비된 뒤 플레이어가 재생�
 
 | 계층 | 기술 |
 | --- | --- |
-| 셸 / UI | WPF |
-| 영상 렌더링 | mpv |
+| 셸 | Windows: WPF (macOS SwiftUI 셸은 이후 버전에서 출시) |
+| 영상 렌더링 | 프로세스 내 libmpv (Windows D3D11) |
 | 음성 인식 | 내장 Whisper (whisper.cpp / GGML turbo, 필요 시 다운로드) |
 | 번역 | llama-server + Hy-MT GGUF (필요 시) |
+| 공유 코어 | `TransubPlayer.Core` (창 분할, 커버리지, SRT, 번호 MT…) |
 
 
-핵심 경로: **로컬 영상 열기 → 가능한 한 빨리 읽을 수 있는 자막 → 번역은 내려갈 수 있음 → 종료하면 깨끗하게.**
+핵심 경로: **로컬 영상 열기 → 가능한 한 빨리 읽을 수 있는 자막 → 번역은 내려갈 수 있음 → 톤은 선택 → 종료하면 깨끗하게.**
 
 ---
 
 ## 소스에서 빌드
 
-요구 사항: Windows + .NET SDK. 최초에는 mpv와 모델 수신을 위해 네트워크가 필요합니다.
+요구 사항: Windows + .NET SDK. 최초에는 libmpv와 모델 수신을 위해 네트워크가 필요합니다.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\fetch-mpv.ps1
+powershell -ExecutionPolicy Bypass -File tools\fetch-ten-vad.ps1
 dotnet run --project src\TransubPlayer\TransubPlayer.csproj
 ```
 
-릴리스 패키징 (Player + mpv + 내장 Whisper, 모델 가중치 미포함). 출력은 `artifacts\pack\` (setup + 포터블 zip. setup 생성에는 [Inno Setup 6](https://jrsoftware.org/isinfo.php) 필요):
+공개 트리는 일부 정식판 모듈(사이트 전용 라이브 해석, 동봉 AV 도메인 어휘)을 의도적으로 빼 둡니다. 경계는 [docs/oss-boundary.md](docs/oss-boundary.md). 공식 패키지는 유지자 환경의 비공개 `release-only/` 오버레이로 빌드합니다.
+
+릴리스 패키징 (Player + libmpv + 내장 Whisper, 모델 가중치 미포함). 출력은 `artifacts\pack\` (setup + 포터블 zip. setup 생성에는 [Inno Setup 6](https://jrsoftware.org/isinfo.php) 필요):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
@@ -154,6 +168,13 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 ```
 
 최초 인식: 설정 → 모델 → whisper turbo 다운로드.
+
+---
+
+## macOS (이후 버전에서 출시)
+
+Apple Silicon(`osx-arm64`) 빌드 개발이 막바지이며, 이후 버전에서 정식 출시 예정입니다. Intel Mac / Rosetta는 지원하지 않습니다.  
+개발·셀프 테스트: [apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [DEV.md](apps/TransubPlayerMac/DEV.md).
 
 ---
 
@@ -167,9 +188,10 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 
 ## 팁
 
-- 자막은 화면보다 **조금 늦게** 나옵니다 — 실시간 생성에서는 정상입니다. 많이 처지면 재생 위치부터 자동 재인식할 수 있습니다(수동 「여기서 인식」도 가능)
+- 자막은 화면보다 **조금 늦게** 나옵니다 — 실시간 생성에서는 정상입니다. 많이 처지면 재생 위치부터 자동 재인식할 수 있습니다
 - 목표는 「이해하고 따라갈 수 있음」이며, 배포급 완성 자막이 아닙니다
 - 번역 모델이 없어도 원문 자막으로 시청을 이어갈 수 있습니다
+- 장면 톤은 기본 끔; 조색 패널에서 수동으로 켬(선택 「열 때 자동 켜기」); 취향 / 강도는 작품별로 기억 가능
 - 종료하면 플레이어가 띄운 관련 프로세스도 함께 종료되어, 백그라운드에 남지 않습니다
 
 ---
@@ -178,8 +200,10 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 
 [CHANGELOG.ko.md](CHANGELOG.ko.md) · [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) · [CHANGELOG.md](CHANGELOG.md) · [CHANGELOG.ja.md](CHANGELOG.ja.md)
 
+제품 명제: [docs/player-2.0-north-star.md](docs/player-2.0-north-star.md)
+
 ---
 
 ## 한 줄로
 
-> 열면 바로 보고, 자막은 뒤따라옵니다.
+> 이해하기만 하지 마세요. 더 멋지게 보세요 —— 자막은 그 초에 따라오고, 장면 톤은 그 장면을 끌어올립니다.

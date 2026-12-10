@@ -206,7 +206,7 @@ public partial class SettingsWindow : Window
         SeekStepBox.SelectedItem = PickClosest(SeekStepBox.Items.Cast<int>(), _settings.SeekStepSeconds);
         SeekFineBox.SelectedItem = PickClosest(SeekFineBox.Items.Cast<int>(), _settings.SeekStepFineSeconds);
         SeekLargeBox.SelectedItem = PickClosest(SeekLargeBox.Items.Cast<int>(), _settings.SeekStepLargeSeconds);
-        SelectComboValue(HwDecBox, NormalizeHwDec(_settings.HwDec), "auto");
+        SelectComboValue(HwDecBox, MpvPlayer.NormalizeHwDec(_settings.HwDec), "auto");
         SelectComboValue(VideoFitBox, NormalizeVideoFit(_settings.VideoFit), "window");
         SelectComboValue(
             VideoEnhanceBox,
@@ -217,6 +217,7 @@ public partial class SettingsWindow : Window
         if (!string.Equals(subMode, "off", StringComparison.OrdinalIgnoreCase))
             _lastContentSubMode = subMode;
         PreferExternalBox.IsChecked = _settings.PreferExternalSubtitle;
+        SaveBesideVideoBox.IsChecked = _settings.SaveSubtitleBesideVideo;
         SubtitleCatBox.IsChecked = _settings.FetchSubtitleFromSubtitleCat;
         AutoPreviewBox.IsChecked = _settings.AutoStartPreview;
         TranslateBox.IsChecked = _settings.TranslateEnabled;
@@ -252,7 +253,7 @@ public partial class SettingsWindow : Window
             AppSettings.NormalizeAsrTimingPolish(_settings.AsrTimingPolish),
             "auto");
         AutoLoadFinishedSubBox.IsChecked = _settings.AutoLoadFinishedSubtitle;
-        SelectComboValue(WaitZhMinutesBox, NormalizeWaitZhMinutes(_settings.WaitForZhMinutes), "1");
+        SelectComboValue(WaitZhMinutesBox, NormalizeWaitZhMinutes(_settings.WaitForZhMinutes), "0");
         FullscreenQuietOsdBox.IsChecked = _settings.FullscreenQuietOsd;
         ApplySubModeToUi(subMode);
         RefreshDependencyGates();
@@ -541,6 +542,7 @@ public partial class SettingsWindow : Window
         _settings.SubtitleMode = subMode;
         _settings.SubVisibleOnStart = !string.Equals(subMode, "off", StringComparison.OrdinalIgnoreCase);
         _settings.PreferExternalSubtitle = PreferExternalBox.IsChecked != false;
+        _settings.SaveSubtitleBesideVideo = SaveBesideVideoBox.IsChecked != false;
         _settings.FetchSubtitleFromSubtitleCat = SubtitleCatBox.IsChecked == true;
         _settings.AutoStartPreview = AutoPreviewBox.IsChecked != false;
         _settings.TranslateEnabled = TranslateBox.IsChecked == true;
@@ -1380,16 +1382,10 @@ public partial class SettingsWindow : Window
 
     private static double ParseWaitZhMinutes(string? raw)
     {
-        if (string.IsNullOrWhiteSpace(raw)) return 1;
+        if (string.IsNullOrWhiteSpace(raw)) return 0;
         return double.TryParse(raw.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v)
             ? Math.Clamp(v, 0, 30)
-            : 1;
-    }
-
-    private static string NormalizeHwDec(string? raw)
-    {
-        var key = (raw ?? "auto").Trim().ToLowerInvariant();
-        return key is "no" or "off" ? "no" : key;
+            : 0;
     }
 
     private static string NormalizeVideoFit(string? raw)

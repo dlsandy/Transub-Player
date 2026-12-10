@@ -30,7 +30,7 @@
   <img src="docs/images/cover.jpg" alt="Transub Player — 边看边出双语字幕" width="900">
 </p>
 
-> Transub Player字幕播放器 · **2.x**（当前 [2.0.0-alpha.1](CHANGELOG.zh-CN.md)）· Windows  
+> Transub Player字幕播放器 · **2.x**（当前 [2.0.0](CHANGELOG.zh-CN.md)）· Windows  
 
 > 从 [GitHub](https://github.com/dlsandy/Transub-Player/releases) 或 [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases) 下载安装程序或便携包。软件内也可「检查更新」。
 
@@ -46,7 +46,6 @@
 | **画质增强** | `E` 在关 / 轻量 / 增强间循环（锐化、去色带、高质量缩放）；与影调叠加使用 |
 | **真直播识别** | 直播 / 开放流 / 屏幕捕获滚动 ASR（可关）；可选 TEN VAD 跳过近乎静音窗 |
 | **进程内 libmpv** | Windows 用 D3D11 进程内渲染，不再拉起 `mpv.exe`；更干净，更快速 |
-| **macOS（即将推出）** | Apple Silicon 版开发已进入尾声，将在后续版本发布；暂不支持 Intel / Rosetta |
 
 ---
 
@@ -135,7 +134,7 @@
 
 | 层 | 技术 |
 | --- | --- |
-| 外壳 / 界面 | Windows：WPF（macOS SwiftUI 壳将在后续版本推出） |
+| 外壳 / 界面 | Windows：WPF |
 | 画面渲染 | 进程内 libmpv（Windows D3D11） |
 | 语音识别 | 内嵌 Whisper（whisper.cpp / GGML turbo，按需下载） |
 | 翻译 | llama-server + Hy-MT GGUF（按需） |
@@ -171,13 +170,6 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 
 ---
 
-## macOS（后续版本推出）
-
-Apple Silicon（`osx-arm64`）版开发已进入尾声，将在后续版本正式推出；不支持 Intel Mac / Rosetta。  
-开发与自测说明见 [apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [DEV.md](apps/TransubPlayerMac/DEV.md)。
-
----
-
 ## 系统要求
 
 - Windows 10 / 11（64 位）
@@ -193,6 +185,17 @@ Apple Silicon（`osx-arm64`）版开发已进入尾声，将在后续版本正�
 - 没有翻译模型时，仍可先看原文字幕继续播放
 - 场景影调默认关闭；在影调面板手动开启（可选「打开时启用」）；偏好 / 强度可按片记忆
 - 关掉程序后，播放器拉起的相关进程会一起退出，不在后台偷偷占资源
+
+---
+
+## 支持本项目
+
+Transub Player 是免费的本地播放器。若它帮到了你，可通过以下方式支持持续维护与更新：
+
+- **[爱发电赞助](https://afdian.com/order/create?user_id=67555ba68b0411f1839e5254001e7c00&remark=&affiliate_code=)**（自愿）——也可在应用菜单「支持本项目…」打开同一入口
+- 给仓库点 [Star](https://github.com/dlsandy/Transub-Player)、提交 Issue / PR，或把本项目分享给需要的人
+
+赞助完全自愿：不赞助不影响任何功能；赞助后也不会解锁额外能力。与 [Transub](https://www.transub.cc) Pro 许可无关。
 
 ---
 

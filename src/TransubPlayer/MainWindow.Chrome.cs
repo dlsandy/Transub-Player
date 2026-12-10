@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using TransubPlayer.Core;
 using TransubPlayer.Localization;
 using TransubPlayer.Services;
 
@@ -976,8 +977,10 @@ public partial class MainWindow
         if (result != MessageBoxResult.Yes) return;
 
         _settings.WaitForFirstZhBeforePlay = true;
-        if (_settings.WaitForZhMinutes <= 0)
-            _settings.WaitForZhMinutes = 1;
+        _settings.PlayImmediatelyOnOpen = false;
+        _settings.WatchStrategy = WatchStrategies.WaitForTranslation;
+        // First ZH batch (0) — not a full minute of coverage — matches wait-translation product.
+        _settings.WaitForZhMinutes = 0;
         _settings.Save();
         SetStatus(Loc.Get("Main.Status.WaitFirstZhEnabled"));
     }

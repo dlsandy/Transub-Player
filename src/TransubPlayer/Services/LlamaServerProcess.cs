@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
 using System.Text.Json;
+using TransubPlayer.Localization;
 
 namespace TransubPlayer.Services;
 
@@ -101,12 +102,14 @@ internal sealed class LlamaServerProcess : IDisposable
         Action<string>? log,
         CancellationToken ct,
         IReadOnlyList<string>? preferredModels = null,
-        bool preferCpu = false)
+        bool preferCpu = false,
+        Action<string>? status = null)
     {
         await StartGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            await EnsureRunningLockedAsync(settings, log, ct, preferredModels, preferCpu).ConfigureAwait(false);
+            await EnsureRunningLockedAsync(settings, log, ct, preferredModels, preferCpu, status)
+                .ConfigureAwait(false);
         }
         finally
         {
@@ -119,7 +122,8 @@ internal sealed class LlamaServerProcess : IDisposable
         Action<string>? log,
         CancellationToken ct,
         IReadOnlyList<string>? preferredModels,
-        bool preferCpu)
+        bool preferCpu,
+        Action<string>? status = null)
     {
         var modelId = TranslateModels.Normalize(settings.TranslateModelId);
         var preferred = preferredModels is { Count: > 0 }
@@ -213,12 +217,16 @@ internal sealed class LlamaServerProcess : IDisposable
             Stop();
             try
             {
+                status?.Invoke(preferCpu
+                    ? Loc.Get("Main.Status.StartingMt.GpuBusy")
+                    : Loc.Get("Main.Status.PreparingMt"));
+                log?.Invoke($"翻译模型 · 启动中 · {Path.GetFileName(model)} · ngl={ngl}");
                 StartOnce(exe, model, port, ngl, log);
                 // Shorter waits when we already know GPU is contended.
                 var timeoutSec = preferCpu
                     ? (ngl == 0 ? 120 : 45)
                     : (ngl > 0 ? 90 : 180);
-                var ok = await WaitHealthyAsync(url, timeoutSec, ct, log).ConfigureAwait(false);
+                var ok = await WaitHealthyAsync(url, timeoutSec, ct, log, status).ConfigureAwait(false);
                 if (ok)
                 {
                     Spawned = true;
@@ -314,9 +322,16 @@ internal sealed class LlamaServerProcess : IDisposable
         _process.BeginErrorReadLine();
     }
 
-    private async Task<bool> WaitHealthyAsync(string url, int timeoutSec, CancellationToken ct, Action<string>? log)
+    private async Task<bool> WaitHealthyAsync(
+        string url,
+        int timeoutSec,
+        CancellationToken ct,
+        Action<string>? log,
+        Action<string>? status = null)
     {
         var deadline = DateTime.UtcNow.AddSeconds(timeoutSec);
+        var started = DateTime.UtcNow;
+        var lastAnnounce = TimeSpan.Zero;
         while (DateTime.UtcNow < deadline)
         {
             ct.ThrowIfCancellationRequested();
@@ -339,6 +354,17 @@ internal sealed class LlamaServerProcess : IDisposable
 
             if (await IsHealthyAsync(url, ct).ConfigureAwait(false))
                 return true;
+
+            var waited = DateTime.UtcNow - started;
+            if (waited - lastAnnounce >= TimeSpan.FromSeconds(10))
+            {
+                lastAnnounce = waited;
+                var sec = (int)Math.Floor(waited.TotalSeconds);
+                var tip = Loc.Format("Main.Status.MtWaitingHealthy", sec);
+                status?.Invoke(tip);
+                log?.Invoke(tip);
+            }
+
             await Task.Delay(500, ct).ConfigureAwait(false);
         }
 

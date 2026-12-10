@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using TransubPlayer.Localization;
@@ -227,7 +226,7 @@ public partial class MainWindow
                 Header = entry.Name,
                 Tag = entry.Path,
                 IsCheckable = true,
-                IsChecked = IsSamePath(active, entry.Path),
+                IsChecked = AppPaths.SamePath(active, entry.Path),
                 ToolTip = entry.Path,
             };
             item.Click += LocalSidecarMenu_Click;
@@ -271,7 +270,7 @@ public partial class MainWindow
         var active = _preview.ActiveSubPath;
         foreach (var e in entries)
         {
-            if (IsSamePath(active, e.Path))
+            if (AppPaths.SamePath(active, e.Path))
                 return e.Id;
         }
 
@@ -279,18 +278,5 @@ public partial class MainWindow
     }
 
     private bool IsActiveLocalSidecar(string path)
-        => IsSamePath(_preview?.ActiveSubPath, path) && _preview?.UsingExistingSub == true;
-
-    private static bool IsSamePath(string? a, string? b)
-    {
-        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b)) return false;
-        try
-        {
-            return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
-        }
-        catch
-        {
-            return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-        }
-    }
+        => AppPaths.SamePath(_preview?.ActiveSubPath, path) && _preview?.UsingExistingSub == true;
 }

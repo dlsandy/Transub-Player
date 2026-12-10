@@ -2,28 +2,29 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md)
 
-## [2.0.0-alpha.1] — 2026-12-07
+## [2.0.0] — 2026-12-10
+
+Versus 1.8.x: not only “I can understand it,” but “subtitles catch this second, and the picture looks better.” Dark-cinema chrome, faster playhead-following ASR/MT, and a fuller grade toolkit.
 
 ### Added
 
-- **Dark cinema UI:** sole theme for player and Settings (no light / system-follow theme). Subtitle coverage status stays first-class in the chrome.
-- **Latency jump (VOD):** adaptive chunking, playhead-priority coverage, and ASR/MT job queues so readable lines catch the second you’re watching sooner.
-- **Live rolling ASR** for true live / open-ended streams and screen capture (Settings toggle; turn off on weak GPUs). Optional **TEN VAD** skips near-silent windows.
-- **macOS Apple Silicon player** (SwiftUI + Engine sidecar): early shell aligned with the Windows dark-cinema path; Intel / Rosetta not supported.
-- **Import translation runtime from zip:** Settings can install `llama-server` from a local llama.cpp Windows Vulkan zip when auto-download is awkward.
+- **Scene tone (2.0 highlight):** right-click → Color grade → Scene tone — auto-grade from the current frame. Optional **Follow while playing** (re-grade on seek or lighting / cast shifts). Looks: Natural / Brighten / Vivid / Anime / Warm / Cool / Cinematic / Film / Atmosphere / Era refresh; strength Weak / Medium / Strong; remembered per title. Hold `Y` or **Compare** for the original picture. Off by default so open doesn’t surprise you; check **Auto-enable on open** if you want it every time. Save the auto look as a named preset for one-tap reuse.
+- **Richer manual grade:** beyond brightness / contrast / saturation / gamma / hue — temperature, shadows, highlights, and sharpness. Still stacks with built-in or custom 3D LUTs (`.cube` / `.3dl` / `.hald`) and Picture enhance (`E`): tone owns color; enhance owns sharpen / deband.
+- **Latency leap:** VOD recognition uses playhead-aware windows and prioritizes the moment you’re watching; translation catches up near the playhead too. Seek into a blank stretch and auto / **Restart from here** re-covers. Versus 1.8, lines are less likely to lag far behind where you’ve already moved on.
+- **True live ASR:** short rolling windows for live / open streams / screen capture (toggle in Settings; off on weak GPUs). Optional TEN VAD skips near-silent stretches.
+- **Dark cinema UI:** player and Settings share one dark theme (no light / system-follow) for a more immersive watch; subtitle progress stays visible.
+- **Import translation runtime from zip:** when auto-download is awkward, Settings can install the runtime from a local llama.cpp Windows Vulkan zip.
 
 ### Improved
 
-- **Windows playback is in-process libmpv** (D3D11 render API) instead of spawning `mpv.exe` + IPC. ASR extract / clip / remux use headless libmpv sessions; the package ships `libmpv-2.dll` only.
-- Stronger ASR hallucination cleanup (soft-silence end-cards / loops) and cue timing polish from token / PCM edges.
-- Shared `TransubPlayer.Core` + headless Engine protocol so Win / Mac keep one source for preview layout, VOD cursor, SRT flush, and numbered MT HTTP.
+- **Smoother, cleaner playback:** in-process libmpv (D3D11) instead of a separate `mpv.exe`; quit releases with the app. ASR extract prefers a separate ffmpeg path so “watch + recognize” fights the playing demux less (falls back if ffmpeg is missing).
+- **Less waiting on open:** “wait for translation” still waits for ZH, but first auto-play usually releases after the first batch / about one short window — not a full dry minute. Status spells out engine start, model load, GPU warm-up, and preparing recognition audio.
+- **Cleaner, tighter subtitles:** stronger hallucination cleanup (soft-silence end-card loops, etc.) and timing closer to speech; restart-from-playhead skips already-covered lines.
 
 ### Fixed
 
-- Scene tone no longer auto-enables on open; turn it on manually in the grade panel each time (preference / intensity still remembered per title).
-- Live / resolved streams no longer keep the “Opening video” dimmer up after mpv is already playing (dismiss on media surface ready; skip duration probe for known live pages).
-- libmpv: align the D3D11 render device with `d3d11-adapter` on hybrid GPUs; Stop/Start no longer drops property updates via a shared event-drain flag.
-- libmpv: move D3D11 Present off the WPF dispatcher onto a render thread so playback no longer starves clicks and the seek bar.
+- Live streams that are already showing picture dismiss the “Opening video” dimmer so it no longer blocks the frame.
+- Hybrid GPUs and long sessions are more stable: render pins to the discrete adapter and Present no longer starves the UI (stuck clicks / seek bar frozen at 0).
 
 ---
 

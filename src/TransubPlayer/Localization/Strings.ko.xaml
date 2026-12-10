@@ -104,7 +104,6 @@
     <sys:String x:Key="Str.FavoriteName.NameRequired">표시 이름을 입력하세요</sys:String>
     <sys:String x:Key="Str.FavoriteName.RenameTitle">즐겨찾기 이름 바꾸기</sys:String>
     <sys:String x:Key="Str.Main.Status.Ready">동영상을 끌어다 놓거나 열어 재생하세요. 자막이 따라옵니다</sys:String>
-    <sys:String x:Key="Str.Main.Status.ViewLogTip">클릭하면 엔진 로그를 봅니다</sys:String>
     <sys:String x:Key="Str.Main.Status.Opening">동영상 여는 중…</sys:String>
     <sys:String x:Key="Str.Main.Opening.Title">동영상 열기</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.ConnectingEngine">인식 엔진 연결 중</sys:String>
@@ -114,6 +113,8 @@
     <sys:String x:Key="Str.Main.Bootstrap.PreparingTranslate">번역 모델 준비 중</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.LoadingCache">자막 불러오는 중</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.StartingAsr">원문 추출 시작 중</sys:String>
+    <sys:String x:Key="Str.Main.Bootstrap.LoadingAsrModel">음성 모델 로드 중</sys:String>
+    <sys:String x:Key="Str.Main.Bootstrap.PreparingAudio">인식용 오디오 준비 중</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.GeneratingSource">원문 자막 생성 중</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.SourceProgress">{0}까지 준비됨</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.FirstCueEta">첫 자막 약 {0}초 후</sys:String>
@@ -189,6 +190,7 @@
     <sys:String x:Key="Str.Main.Menu.FileAssociation">파일 연결…</sys:String>
     <sys:String x:Key="Str.Main.Menu.About">정보</sys:String>
     <sys:String x:Key="Str.Main.Menu.Support">프로젝트 지원…</sys:String>
+    <sys:String x:Key="Str.Main.Menu.EngineLog">엔진 로그</sys:String>
     <sys:String x:Key="Str.Main.Menu.CheckUpdate">업데이트 확인</sys:String>
     <sys:String x:Key="Str.Main.Menu.Exit">종료</sys:String>
     <sys:String x:Key="Str.Main.Tray.Show">창 표시</sys:String>
@@ -525,6 +527,15 @@
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceRestart">인식 GPU 변경 · 다시 추출 중…</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceSaved">인식 GPU 저장됨 · 파일을 열면 적용</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrRuntimeLoaded">인식 런타임: {0} · 스레드 {1}</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrGpuWarming">첫 인식용 GPU 준비 중…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrLoadingModel">음성 모델을 GPU/메모리에 로드 중…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrModelLoaded">음성 모델 로드 완료 · {0} · {1} ms</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrModelCached">음성 모델 준비됨</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrPreparingAudio">인식용 오디오 준비 중（재생과 분리）…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrAudioReady">인식용 오디오 준비 완료 · {0} ms</sys:String>
+    <sys:String x:Key="Str.Main.Status.EngineStarting">인식 엔진 시작 중…</sys:String>
+    <sys:String x:Key="Str.Main.Status.EngineReady">인식 엔진 준비됨</sys:String>
+    <sys:String x:Key="Str.Main.Status.MtWaitingHealthy">번역 모델 준비 대기 중… {0}초</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuNeedsRestart">이 프로세스에 CPU 인식 라이브러리가 이미 로드됨 · Vulkan(GPU)을 쓰려면 플레이어를 다시 시작하세요</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EmbeddedStatus">내장 인식 · {0} · 모델 {1}</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">음성 인식은 플레이어에 내장되어 있습니다. 처음 사용할 때 whisper turbo(약 1.6 GB)를 받으세요.</sys:String>
@@ -927,7 +938,7 @@
     <sys:String x:Key="Str.Main.Status.SessionSensed">감지 {0}</sys:String>
     <sys:String x:Key="Str.Main.Status.FallbackSource.Mt">원문 표시 · 번역 실패 또는 미준비 (1로 레이아웃 다시 시도)</sys:String>
     <sys:String x:Key="Str.Main.Status.SwitchToSource">원문 표시 · 번역은 백그라운드에서 계속</sys:String>
-    <sys:String x:Key="Str.Main.Status.WaitFirstZhEnabled">사용: 다음에 열 때 번역 약 1분을 기다린 뒤 재생</sys:String>
+    <sys:String x:Key="Str.Main.Status.WaitFirstZhEnabled">사용: 다음에 열 때 첫 번역 배치를 기다린 뒤 재생</sys:String>
     <sys:String x:Key="Str.Main.Status.SubDelayHint">어긋나면 Z / X로 ±0.5초 조절</sys:String>
     <sys:String x:Key="Str.Main.Osd.StartPreview">원문 추출을 시작합니다</sys:String>
     <sys:String x:Key="Str.Main.Osd.PresetMatched">원문 언어: {0}</sys:String>
@@ -1059,7 +1070,7 @@
     <sys:String x:Key="Str.Main.Osd.SubDelayHint">Z / X로 자막 ±0.5초 조절</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitFirstZhOffer" xml:space="preserve">자막이 영상보다 늦습니다.
 
-다음에 열 때 번역이 약 1분 쌓일 때까지 기다렸다가 자동 재생할까요?
+다음에 열 때 첫 번역 배치를 기다렸다가 자동 재생할까요?
 (설정 → 일반에서 바꿀 수 있습니다)</sys:String>
     <sys:String x:Key="Str.Main.Osd.ExternalSubTip">외부 자막을 불러옴 · 「원문 추출 사용」을 누르세요</sys:String>
     <sys:String x:Key="Str.Main.Status.Build.OffExisting">자막 끔 · 메뉴에서 원문 추출로 전환</sys:String>
@@ -1144,6 +1155,8 @@
     <sys:String x:Key="Str.Settings.Subtitle.PreviewSample">예시 자막 Sample subtitle</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.PreviewHint">크기, 외곽선, 여백을 조절할 때의 대략적인 모습입니다 (실제 출력은 mpv가 그립니다).</sys:String>
     <sys:String x:Key="Str.Settings.PreferExternal">같은 폴더 자막(.srt / .ass) 우선, 자동 인식 건너뛰기</sys:String>
+    <sys:String x:Key="Str.Settings.SaveSubtitleBesideVideo">인식 완료 후 자막을 영상 폴더에 저장</sys:String>
+    <sys:String x:Key="Str.Settings.SaveSubtitleBesideVideo.Hint">원문/번역 .srt를 미디어와 같은 폴더에 저장합니다. 끄면 미리보기 캐시만 유지합니다.</sys:String>
     <sys:String x:Key="Str.Settings.AutoPreview">외부 자막이 없으면 자동으로 인식 시작</sys:String>
     <sys:String x:Key="Str.Settings.Translate">번역: 로컬 모델이 있으면 사용, 없으면 원문부터</sys:String>
     <sys:String x:Key="Str.Settings.TranslateTarget">번역 언어</sys:String>
@@ -1218,6 +1231,7 @@
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging">많이 늦으면 재생 위치부터 자동 재인식</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging.Hint">아직 없는 구간으로 이동해 몇 초 머물면, 선형 추격을 기다리지 않고 재생 위치부터 다시 인식합니다.</sys:String>
     <sys:String x:Key="Str.Settings.WaitZhMinutes">번역이 닿아야 하는 시간 (분)</sys:String>
+    <sys:String x:Key="Str.Settings.WaitZhMinutes.Hint">「첫 배치」= 번역이 오면 재생. 긴 값은 버퍼 상한이며, 열 때 해제는 짧은 창 정도입니다.</sys:String>
     <sys:String x:Key="Str.Settings.WaitZh.DepHint">번역·자동 추출·자동 재생, 그리고 번역/이중 모드가 필요합니다.</sys:String>
     <sys:String x:Key="Str.Settings.FullscreenQuietOsd">전체 화면에서 지연 안내를 줄임</sys:String>
     <sys:String x:Key="Str.Settings.RememberBounds">창 크기와 위치 기억</sys:String>

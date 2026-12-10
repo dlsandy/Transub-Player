@@ -334,6 +334,7 @@ internal sealed class PlaylistPrefetch
             }
         }
 
+        SubtitleBesideVideo.TrySaveFromPreview(mediaPath, _settings, _log);
         _status($"列表预生成完成 · {name}");
         _log($"列表预生成完成 · {name}");
     }

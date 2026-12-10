@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TransubPlayer.Engine</RootNamespace>
     <AssemblyName>TransubPlayer.Engine</AssemblyName>
-    <Version>2.0.0-alpha.1</Version>
+    <Version>2.0.0</Version>
     <Description>Headless Player Engine host (CLI/IPC). Mac ships osx-arm64 only.</Description>
     <RuntimeIdentifiers>win-x64;osx-arm64</RuntimeIdentifiers>
   </PropertyGroup>

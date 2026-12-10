@@ -30,7 +30,7 @@ Foreign films, dramas, anime — watch first, even without a subtitle file. Open
   <img src="docs/images/cover.jpg" alt="Transub Player — live dual subtitles while watching" width="900">
 </p>
 
-> Transub Player subtitle player · **2.x** (current [2.0.0-alpha.1](CHANGELOG.md)) · Windows  
+> Transub Player subtitle player · **2.x** (current [2.0.0](CHANGELOG.md)) · Windows  
 
 > Download the installer or portable zip from [GitHub](https://github.com/dlsandy/Transub-Player/releases) or [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases). You can also use **Check for updates** inside the app.
 
@@ -46,7 +46,6 @@ Foreign films, dramas, anime — watch first, even without a subtitle file. Open
 | **Picture enhance** | `E` cycles Off / Light / Enhance (sharpen, deband, HQ scale); stacks with scene tone |
 | **True live ASR** | Rolling recognition for live / open streams / screen capture (can disable); optional TEN VAD skips near-silence |
 | **In-process libmpv** | Windows D3D11 render in-process — no more `mpv.exe` + IPC; quit clean |
-| **macOS (coming soon)** | Apple Silicon build is wrapping up and will ship in a later release; Intel / Rosetta not supported |
 
 ---
 
@@ -135,7 +134,7 @@ More options live in the context menu and Settings (UI language, file associatio
 
 | Layer | Tech |
 | --- | --- |
-| Shell | Windows: WPF (macOS SwiftUI shell in a later release) |
+| Shell | Windows: WPF |
 | Video | In-process libmpv (Windows D3D11) |
 | Speech recognition | Built-in Whisper (whisper.cpp / GGML turbo, download on demand) |
 | Translation | llama-server + Hy-MT GGUF (on demand) |
@@ -171,13 +170,6 @@ First recognition: Settings → Models → download whisper turbo.
 
 ---
 
-## macOS (later release)
-
-The Apple Silicon (`osx-arm64`) build is wrapping up and will ship in a later version; Intel Mac / Rosetta are not supported.  
-Dev / self-test notes: [apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [DEV.md](apps/TransubPlayerMac/DEV.md).
-
----
-
 ## System requirements
 
 - Windows 10 / 11 (64-bit)
@@ -193,6 +185,17 @@ Dev / self-test notes: [apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/R
 - Without a translation model, source subtitles still work
 - Scene tone is off by default; turn it on in the Color grade panel (optional **Enable on open**); preference / intensity can be remembered per title
 - On quit, processes started by the player exit together — nothing left running in the background
+
+---
+
+## Support the project
+
+Transub Player is a free local player. If it helps you, you can support ongoing maintenance:
+
+- **[Sponsor on Afdian](https://afdian.com/order/create?user_id=67555ba68b0411f1839e5254001e7c00&remark=&affiliate_code=)** (voluntary) — same link as **Support the project…** in the app menu
+- [Star](https://github.com/dlsandy/Transub-Player) the repo, open Issues / PRs, or share it with someone who needs it
+
+Sponsorship is voluntary: skipping it does not limit any features, and sponsoring unlocks nothing extra. It is separate from [Transub](https://www.transub.cc) Pro.
 
 ---
 

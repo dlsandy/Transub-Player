@@ -57,7 +57,7 @@ public partial class ColorGradePanel
 
             foreach (var (preset, path) in LutPresets.ListInstalled())
             {
-                if (!fromSidecar && PathsEqual(active, path))
+                if (!fromSidecar && AppPaths.SamePath(active, path))
                     selectedIndex = LutBox.Items.Count;
                 LutBox.Items.Add(new ComboBoxItem
                 {
@@ -69,9 +69,9 @@ public partial class ColorGradePanel
             if (!string.IsNullOrWhiteSpace(_settings.LutPath)
                 && File.Exists(_settings.LutPath)
                 && LutPresets.IdForPath(_settings.LutPath) is null
-                && !(fromSidecar && PathsEqual(active, _settings.LutPath)))
+                && !(fromSidecar && AppPaths.SamePath(active, _settings.LutPath)))
             {
-                if (!fromSidecar && PathsEqual(active, _settings.LutPath))
+                if (!fromSidecar && AppPaths.SamePath(active, _settings.LutPath))
                     selectedIndex = LutBox.Items.Count;
                 LutBox.Items.Add(new ComboBoxItem
                 {
@@ -215,23 +215,6 @@ public partial class ColorGradePanel
                 Loc.Get("ColorGrade.Title"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
-        }
-    }
-
-    private static bool PathsEqual(string? a, string? b)
-    {
-        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b))
-            return false;
-        try
-        {
-            return string.Equals(
-                Path.GetFullPath(a),
-                Path.GetFullPath(b),
-                StringComparison.OrdinalIgnoreCase);
-        }
-        catch
-        {
-            return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

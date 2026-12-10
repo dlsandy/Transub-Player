@@ -104,7 +104,6 @@
     <sys:String x:Key="Str.FavoriteName.NameRequired">请输入显示名称</sys:String>
     <sys:String x:Key="Str.FavoriteName.RenameTitle">重命名收藏</sys:String>
     <sys:String x:Key="Str.Main.Status.Ready">拖入或打开影片即可播放；字幕会陆续跟上</sys:String>
-    <sys:String x:Key="Str.Main.Status.ViewLogTip">点击查看引擎日志</sys:String>
     <sys:String x:Key="Str.Main.Status.Opening">正在打开视频…</sys:String>
     <sys:String x:Key="Str.Main.Opening.Title">正在打开视频</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.ConnectingEngine">正在连接识别引擎</sys:String>
@@ -114,6 +113,8 @@
     <sys:String x:Key="Str.Main.Bootstrap.PreparingTranslate">正在准备翻译模型</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.LoadingCache">正在加载字幕</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.StartingAsr">正在启动原文提取</sys:String>
+    <sys:String x:Key="Str.Main.Bootstrap.LoadingAsrModel">正在加载识别模型</sys:String>
+    <sys:String x:Key="Str.Main.Bootstrap.PreparingAudio">正在准备识别音频</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.GeneratingSource">正在生成原文字幕</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.SourceProgress">已生成到 {0}</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.FirstCueEta">约 {0} 秒出现第一句字幕</sys:String>
@@ -189,6 +190,7 @@
     <sys:String x:Key="Str.Main.Menu.FileAssociation">文件关联…</sys:String>
     <sys:String x:Key="Str.Main.Menu.About">关于</sys:String>
     <sys:String x:Key="Str.Main.Menu.Support">支持本项目…</sys:String>
+    <sys:String x:Key="Str.Main.Menu.EngineLog">引擎日志</sys:String>
     <sys:String x:Key="Str.Main.Menu.CheckUpdate">检查更新</sys:String>
     <sys:String x:Key="Str.Main.Menu.Exit">退出</sys:String>
     <sys:String x:Key="Str.Main.Tray.Show">显示主窗口</sys:String>
@@ -525,6 +527,15 @@
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceRestart">识别 GPU 已更改 · 重新提取中…</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceSaved">识别 GPU 已保存 · 打开文件后生效</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrRuntimeLoaded">识别运行库：{0} · 线程 {1}</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrGpuWarming">首次识别准备 GPU…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrLoadingModel">正在加载识别模型到显存/内存…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrModelLoaded">识别模型已加载 · {0} · {1} ms</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrModelCached">识别模型已就绪</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrPreparingAudio">正在准备识别音频（与播放解耦）…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrAudioReady">识别音频已就绪 · {0} ms</sys:String>
+    <sys:String x:Key="Str.Main.Status.EngineStarting">正在启动识别引擎…</sys:String>
+    <sys:String x:Key="Str.Main.Status.EngineReady">识别引擎已就绪</sys:String>
+    <sys:String x:Key="Str.Main.Status.MtWaitingHealthy">等待翻译模型就绪… 已等待 {0} 秒</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuNeedsRestart">当前进程已加载 CPU 识别库 · 请重启播放器后再用 Vulkan（GPU）</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EmbeddedStatus">内嵌识别 · {0} · 模型目录 {1}</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">识别已内嵌在播放器中。首次使用需下载 whisper turbo 模型（约 1.6 GB）。</sys:String>
@@ -943,7 +954,7 @@
     <sys:String x:Key="Str.Main.Status.SessionSensed">感知 {0}</sys:String>
     <sys:String x:Key="Str.Main.Status.FallbackSource.Mt">已改用原文 · 翻译失败或未就绪（可再按 1 切回译文）</sys:String>
     <sys:String x:Key="Str.Main.Status.SwitchToSource">已切原文继续 · 译文仍在后台生成</sys:String>
-    <sys:String x:Key="Str.Main.Status.WaitFirstZhEnabled">已开启：下次打开先攒约 1 分钟译文再播</sys:String>
+    <sys:String x:Key="Str.Main.Status.WaitFirstZhEnabled">已开启：下次打开先等首批译文再播</sys:String>
     <sys:String x:Key="Str.Main.Status.SubDelayHint">字幕不同步时可用 Z / X 微调 ±0.5 秒</sys:String>
     <sys:String x:Key="Str.Main.Osd.StartPreview">开始原文提取</sys:String>
     <sys:String x:Key="Str.Main.Osd.PresetMatched">识别语言：{0}</sys:String>
@@ -1075,7 +1086,7 @@
     <sys:String x:Key="Str.Main.Osd.SubDelayHint">Z / X 可微调字幕 ±0.5 秒</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitFirstZhOffer" xml:space="preserve">字幕会落后画面。
 
-下次打开影片时，要不要先攒约 1 分钟译文再自动播放？
+下次打开影片时，要不要先等首批译文再自动播放？
 （也可随时在设置 · 常用里开关）</sys:String>
     <sys:String x:Key="Str.Main.Osd.ExternalSubTip">已加载外挂字幕 · 可点「改用原文提取」</sys:String>
     <sys:String x:Key="Str.Main.Status.Build.OffExisting">字幕已关闭 · 右键可改用原文提取</sys:String>
@@ -1160,6 +1171,8 @@
     <sys:String x:Key="Str.Settings.Subtitle.PreviewSample">示例字幕 Sample subtitle</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.PreviewHint">示意效果；实际以画面为准。</sys:String>
     <sys:String x:Key="Str.Settings.PreferExternal">优先同目录外挂字幕（.srt / .ass）</sys:String>
+    <sys:String x:Key="Str.Settings.SaveSubtitleBesideVideo">识别完成后保存字幕到视频目录</sys:String>
+    <sys:String x:Key="Str.Settings.SaveSubtitleBesideVideo.Hint">原文与译文 .srt 写入影片同目录；关闭后仅保留应用内预览缓存。</sys:String>
     <sys:String x:Key="Str.Settings.AutoPreview">无外挂时自动原文提取</sys:String>
     <sys:String x:Key="Str.Settings.Translate">开启翻译（无模型时先显示原文）</sys:String>
     <sys:String x:Key="Str.Settings.TranslateTarget">译文语言</sys:String>
@@ -1234,6 +1247,7 @@
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging">字幕落后时从当前位置重识别</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging.Hint">快进到未生成处并稍停后，从播放头重跑识别。</sys:String>
     <sys:String x:Key="Str.Settings.WaitZhMinutes">译文至少覆盖到（分钟）</sys:String>
+    <sys:String x:Key="Str.Settings.WaitZhMinutes.Hint">「首批」= 有译文即播。选更长仅作缓冲上限；开片放行仍按约一个短窗，避免干等满分钟。</sys:String>
     <sys:String x:Key="Str.Settings.WaitZh.DepHint">需开翻译、自动提取、自动播放，且字幕为译文/双语。</sys:String>
     <sys:String x:Key="Str.Settings.FullscreenQuietOsd">全屏时减少字幕追赶提示（少打扰）</sys:String>
     <sys:String x:Key="Str.Settings.RememberBounds">记住窗口大小和位置</sys:String>

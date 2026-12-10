@@ -104,7 +104,6 @@
     <sys:String x:Key="Str.FavoriteName.NameRequired">Escriba un nombre para mostrar</sys:String>
     <sys:String x:Key="Str.FavoriteName.RenameTitle">Renombrar favorito</sys:String>
     <sys:String x:Key="Str.Main.Status.Ready">Arrastre o abra un video; los subtítulos se pondrán al día</sys:String>
-    <sys:String x:Key="Str.Main.Status.ViewLogTip">Clic para ver el registro del motor</sys:String>
     <sys:String x:Key="Str.Main.Status.Opening">Abriendo video…</sys:String>
     <sys:String x:Key="Str.Main.Opening.Title">Abriendo video</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.ConnectingEngine">Conectando motor de reconocimiento</sys:String>
@@ -114,6 +113,8 @@
     <sys:String x:Key="Str.Main.Bootstrap.PreparingTranslate">Preparando modelo de traducción</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.LoadingCache">Cargando subtítulos</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.StartingAsr">Iniciando extracción del original</sys:String>
+    <sys:String x:Key="Str.Main.Bootstrap.LoadingAsrModel">Cargando modelo de reconocimiento</sys:String>
+    <sys:String x:Key="Str.Main.Bootstrap.PreparingAudio">Preparando audio para reconocimiento</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.GeneratingSource">Generando subtítulos del original</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.SourceProgress">Listo hasta {0}</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.FirstCueEta">Primer subtítulo en unos {0} s</sys:String>
@@ -190,6 +191,7 @@ Descárguelo en Configuración → Modelos, o se descargará al abrir un video.
     <sys:String x:Key="Str.Main.Menu.FileAssociation">Asociaciones de archivos…</sys:String>
     <sys:String x:Key="Str.Main.Menu.About">Acerca de</sys:String>
     <sys:String x:Key="Str.Main.Menu.Support">Apoyar el proyecto…</sys:String>
+    <sys:String x:Key="Str.Main.Menu.EngineLog">Registro del motor</sys:String>
     <sys:String x:Key="Str.Main.Menu.CheckUpdate">Buscar actualizaciones</sys:String>
     <sys:String x:Key="Str.Main.Menu.Exit">Salir</sys:String>
     <sys:String x:Key="Str.Main.Tray.Show">Mostrar ventana</sys:String>
@@ -520,6 +522,15 @@ Descárguelo en Configuración → Modelos, o se descargará al abrir un video.
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceRestart">GPU de reconocimiento cambiada · reextrayendo…</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceSaved">GPU de reconocimiento guardada · aplica al abrir un archivo</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrRuntimeLoaded">Runtime ASR: {0} · hilos {1}</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrGpuWarming">Preparando GPU para reconocimiento…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrLoadingModel">Cargando modelo de voz en GPU/RAM…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrModelLoaded">Modelo de voz cargado · {0} · {1} ms</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrModelCached">Modelo de voz listo</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrPreparingAudio">Preparando audio de reconocimiento (aislado de la reproducción)…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrAudioReady">Audio de reconocimiento listo · {0} ms</sys:String>
+    <sys:String x:Key="Str.Main.Status.EngineStarting">Iniciando motor de reconocimiento…</sys:String>
+    <sys:String x:Key="Str.Main.Status.EngineReady">Motor de reconocimiento listo</sys:String>
+    <sys:String x:Key="Str.Main.Status.MtWaitingHealthy">Esperando modelo de traducción… {0} s</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuNeedsRestart">Biblioteca ASR en CPU ya cargada · reinicie el reproductor para usar Vulkan (GPU)</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EmbeddedStatus">ASR integrado · {0} · modelos {1}</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">El reconocimiento de voz está integrado en el reproductor. Descargue whisper turbo (~1.6 GB) en el primer uso.</sys:String>
@@ -923,7 +934,7 @@ Modelos {2}
     <sys:String x:Key="Str.Main.Status.SessionSensed">sensed {0}</sys:String>
     <sys:String x:Key="Str.Main.Status.FallbackSource.Mt">Mostrando original · traducción fallida o no lista (pulse 1 para reintentar el diseño)</sys:String>
     <sys:String x:Key="Str.Main.Status.SwitchToSource">Mostrando original · la traducción continúa en segundo plano</sys:String>
-    <sys:String x:Key="Str.Main.Status.WaitFirstZhEnabled">Activado: esperar ~1 minuto de traducción antes de reproducir la próxima vez</sys:String>
+    <sys:String x:Key="Str.Main.Status.WaitFirstZhEnabled">Activado: esperar el primer lote de traducción antes de reproducir la próxima vez</sys:String>
     <sys:String x:Key="Str.Main.Status.SubDelayHint">¿Desfasados? Use Z / X para ajustar ±0,5 s</sys:String>
     <sys:String x:Key="Str.Main.Osd.StartPreview">Start extracción del original</sys:String>
     <sys:String x:Key="Str.Main.Osd.PresetMatched">Idioma del original: {0}</sys:String>
@@ -1051,7 +1062,7 @@ Modelos {2}
     <sys:String x:Key="Str.Main.Osd.SubVisibleOn">Subtítulos: on</sys:String>
     <sys:String x:Key="Str.Main.Osd.SubVisibleOff">Subtítulos: off</sys:String>
     <sys:String x:Key="Str.Main.Osd.SubDelayHint">Z / X ajustan subtítulos ±0,5 s</sys:String>
-    <sys:String x:Key="Str.Main.Osd.WaitFirstZhOffer" xml:space="preserve">Los subtítulos van detrás del video. ¿Esperar alrededor de 1 minuto de traducción antes de la reproducción automática la próxima vez?</sys:String>
+    <sys:String x:Key="Str.Main.Osd.WaitFirstZhOffer" xml:space="preserve">Los subtítulos van detrás del video. ¿Esperar el primer lote de traducción antes de la reproducción automática la próxima vez?</sys:String>
     <sys:String x:Key="Str.Main.Osd.ExternalSubTip">Local loaded · tap 「Use extracción del original」</sys:String>
     <sys:String x:Key="Str.Main.Status.Build.OffExisting">Subtítulos desactivados · cambie a extracción del original desde el menú</sys:String>
     <sys:String x:Key="Str.Main.Status.Build.OffPreview">Subtítulos desactivados · still generating in background</sys:String>
@@ -1137,6 +1148,8 @@ mejora de imagen E · calidad de stream Q · velocidad [ / ] · pantalla complet
     <sys:String x:Key="Str.Settings.Subtitle.PreviewSample">Subtítulo de ejemplo 示例字幕</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.PreviewHint">Aspecto aproximado al ajustar tamaño, contorno y margen (mpv renderiza la salida real).</sys:String>
     <sys:String x:Key="Str.Settings.PreferExternal">Preferir subtítulos locales (.srt / .ass); omitir ASR automático</sys:String>
+    <sys:String x:Key="Str.Settings.SaveSubtitleBesideVideo">Guardar subtítulos junto al vídeo al terminar el reconocimiento</sys:String>
+    <sys:String x:Key="Str.Settings.SaveSubtitleBesideVideo.Hint">Escribe .srt de origen/traducción junto al medio; desactivado solo mantiene la caché de vista previa.</sys:String>
     <sys:String x:Key="Str.Settings.AutoPreview">Auto-start ASR when no local exists</sys:String>
     <sys:String x:Key="Str.Settings.Translate">Traducción: usar modelo local si está disponible; si no, primero el original</sys:String>
     <sys:String x:Key="Str.Settings.TranslateTarget">Idioma de traducción</sys:String>
@@ -1211,6 +1224,7 @@ mejora de imagen E · calidad de stream Q · velocidad [ / ] · pantalla complet
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging">Reconocer automáticamente desde el cabezal cuando va muy atrás</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging.Hint">Tras saltar a zona no generada y permanecer unos segundos, reinicia el reconocimiento desde el cabezal en lugar de esperar un alcance lineal.</sys:String>
     <sys:String x:Key="Str.Settings.WaitZhMinutes">La traducción debe llegar a (minutos)</sys:String>
+    <sys:String x:Key="Str.Settings.WaitZhMinutes.Hint">«Primer lote» = reproducir al llegar la traducción. Valores largos son tope de búfer; al abrir se libera tras una ventana corta.</sys:String>
     <sys:String x:Key="Str.Settings.WaitZh.DepHint">Requiere traducción, ASR automático, reproducción al abrir y modo Traducción/Bilingüe.</sys:String>
     <sys:String x:Key="Str.Settings.FullscreenQuietOsd">Menos avisos de retraso en pantalla completa</sys:String>
     <sys:String x:Key="Str.Settings.RememberBounds">Recordar tamaño y posición de la ventana</sys:String>

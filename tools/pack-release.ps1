@@ -90,6 +90,19 @@ function Ensure-Native {
     else {
         Write-Host "TEN VAD: OK ($tenVadDll)"
     }
+
+    # Optional: ASR hitch isolation. Missing ffmpeg → libmpv extract fallback (may hitch).
+    $ffmpegExe = Join-Path $root "native\ffmpeg\ffmpeg.exe"
+    if (-not (Test-Path $ffmpegExe)) {
+        Write-Host "未找到 ffmpeg，正在拉取 essentials（ASR 旁路抽音）…"
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "tools\fetch-ffmpeg.ps1")
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "警告: fetch-ffmpeg.ps1 失败 — 安装包将不带 ffmpeg，ASR 回退 libmpv"
+        }
+    }
+    else {
+        Write-Host "ffmpeg: OK ($ffmpegExe)"
+    }
 }
 
 function Publish-App {
@@ -179,6 +192,23 @@ function Assemble-Stage {
         }
     }
     Write-Host "TEN VAD: staged OK"
+
+    $srcFfmpeg = Join-Path $root "native\ffmpeg\ffmpeg.exe"
+    if (Test-Path $srcFfmpeg) {
+        $stagedFfmpegDir = Join-Path $stageDir "ffmpeg"
+        New-Item -ItemType Directory -Force -Path $stagedFfmpegDir | Out-Null
+        Copy-Item $srcFfmpeg (Join-Path $stagedFfmpegDir "ffmpeg.exe") -Force
+        foreach ($extra in @("ffprobe.exe", "README.txt")) {
+            $srcExtra = Join-Path $root "native\ffmpeg\$extra"
+            if (Test-Path $srcExtra) {
+                Copy-Item $srcExtra (Join-Path $stagedFfmpegDir $extra) -Force
+            }
+        }
+        Write-Host "ffmpeg: staged OK"
+    }
+    else {
+        Write-Host "ffmpeg: not staged (ASR will fall back to libmpv extract)"
+    }
 
     Get-ChildItem $stageDir -File -Filter "*.pdb" -ErrorAction SilentlyContinue | Remove-Item -Force
 

@@ -1,6 +1,7 @@
 using System.IO;
 using TransubPlayer.Controls;
 using TransubPlayer.Core;
+using TransubPlayer.Core.Asr;
 using TransubPlayer.Core.Engines;
 using TransubPlayer.Localization;
 
@@ -41,6 +42,10 @@ internal sealed class PreviewController : IDisposable
     private DateTime? _lagPastReadySinceUtc;
     private DateTime _lastAutoRestartUtc;
     private int _autoRestartBusy;
+    private CancellationTokenSource? _userSeekRestartCts;
+    private int _userSeekRestartBusy;
+    private double _lastAsrRestartPlayhead = -1;
+    private DateTime _lastAsrRestartArmedUtc = DateTime.MinValue;
     private CoverageWaitReason _coverageWaitReason = CoverageWaitReason.None;
     private CancellationTokenSource? _waitZhCts;
     private PlaylistPrefetch? _prefetch;
@@ -114,6 +119,8 @@ internal sealed class PreviewController : IDisposable
         PreparingTranslate,
         LoadingCache,
         StartingAsr,
+        LoadingAsrModel,
+        PreparingAudio,
         GeneratingSource,
         GeneratingZh,
     }
@@ -378,7 +385,6 @@ internal sealed class PreviewController : IDisposable
             () => _displayMode,
             () => Position,
             ApplySub,
-            () => _mpv.ReloadSubtitle(),
             () => BuildStatusLine(),
             OnZhFrontierProgress,
             OnZhTranslationFailed);
@@ -390,7 +396,8 @@ internal sealed class PreviewController : IDisposable
             getPosition: () => Position,
             isPaused: () => Paused,
             followPaused: () => _sceneToneFollowPaused || _sceneToneCompareHold,
-            isSeekQuiet: IsPictureSeekQuiet,
+            // Seek quiet + active ASR: file-sample ffmpeg must not open the playing path mid-recognition.
+            isSeekQuiet: () => IsPictureSeekQuiet() || _engine.HasActiveJob,
             apply: (grade, lut, pref, announce, gen) =>
                 ApplySceneToneResult(grade, lut, pref, announce, persist: false, expectedMediaGen: gen),
             status: OnSceneToneUiStatus);
@@ -1623,12 +1630,16 @@ internal sealed class PreviewController : IDisposable
     private void ArmPartialAsrFromPlayhead(double pos, bool announce = true)
     {
         var mediaPath = MediaPath!;
-        var startFrom = ComputeAsrChunkStart(pos);
+        // Raw playhead. VodAsrSessionCursor steps back one overlap. Passing an
+        // already-stepped value steps back again, so keep the raw clock here.
+        var aligned = ComputeAsrChunkStart(pos);
+        _lastAsrRestartPlayhead = pos;
+        _lastAsrRestartArmedUtc = DateTime.UtcNow;
         PreviewPaths.ClearAsrDone(mediaPath);
         _subs.TruncateAfter(pos, PreviewPaths.SourceSrt(mediaPath));
         _subs.WatchSource();
 
-        _nextPreviewStartFrom = startFrom;
+        _nextPreviewStartFrom = Math.Max(0, pos);
         _nextPreviewSeedCues = _subs.SnapshotCues();
         _previewRetryAvailable = false;
         _announcedFirstSourceCue = _subs.CueCount > 0;
@@ -1642,7 +1653,7 @@ internal sealed class PreviewController : IDisposable
             ShowOsd(Loc.Format("Main.Osd.RestartFromPlayhead", MediaTimeFormat.Format(pos)), 2800);
         }
 
-        _log($"从播放头重新识别 · {MediaTimeFormat.Format(pos)} · chunk {MediaTimeFormat.Format(startFrom)}");
+        _log($"从播放头重新识别 · {MediaTimeFormat.Format(pos)} · chunk {MediaTimeFormat.Format(aligned)}");
     }
 
     public Task StartPreviewAsync(CancellationToken ct)
@@ -1664,7 +1675,9 @@ internal sealed class PreviewController : IDisposable
         var seedCues = _nextPreviewSeedCues;
         _nextPreviewStartFrom = 0;
         _nextPreviewSeedCues = null;
-        var partialRestart = startFrom > 0.5;
+        // Seed is set only by ArmPartialAsrFromPlayhead. Aligned start can be 0
+        // (playhead still inside the first steady step) — that must stay a partial run.
+        var partialRestart = seedCues is not null;
         var jobStarted = false;
         try
         {
@@ -1672,11 +1685,16 @@ internal sealed class PreviewController : IDisposable
             ThrowIfStaleMedia(gen);
 
             SetBootstrapPhase(BootstrapPhase.ConnectingEngine);
+            PublishStatus(Loc.Get("Main.Status.EngineStarting"));
+            _log("识别引擎 · 正在启动");
             await _engine.EnsureReadyAsync(ct).ConfigureAwait(false);
             ThrowIfStaleMedia(gen);
+            PublishStatus(Loc.Get("Main.Status.EngineReady"));
+            _log("识别引擎 · 已就绪");
 
             SetBootstrapPhase(BootstrapPhase.CheckingModels);
-            _status(Loc.Get("Main.Status.CheckingAsr"));
+            PublishStatus(Loc.Get("Main.Status.CheckingAsr"));
+            _log("识别模型 · 正在检查");
             var needsAsrDownload = false;
             try
             {
@@ -1833,8 +1851,13 @@ internal sealed class PreviewController : IDisposable
             SetBootstrapPhase(BootstrapPhase.StartingAsr);
             PublishStatus(WantsPreviewMt ? Loc.Get("Main.Status.StartingAsrMt") : Loc.Get("Main.Status.StartingAsr"));
 
-            // Prefetch / prior media may have left llama on Vulkan — free GPU before Whisper.
-            await DemoteTranslateGpuForAsrAsync(ct).ConfigureAwait(false);
+            // Cold GPU (weights not loaded, pipelines not compiled): free Vulkan before Whisper.
+            // A warm factory can keep an already-running GPU translator through the WAV extract;
+            // ProcessAsync demotes it and does not bring it back until this job ends.
+            var mtOnCpu = _engine.WhisperHoldsGpu
+                || (AsrRuntime.PreferGpu(_settings) && !_engine.GpuReady);
+            if (AsrRuntime.PreferGpu(_settings) && !_engine.GpuReady)
+                await DemoteTranslateGpuForAsrAsync(ct).ConfigureAwait(false);
             ThrowIfStaleMedia(gen);
 
             // DurationChanged may lag OpenMedia; wait so KnownDuration is not 0.
@@ -1861,7 +1884,9 @@ internal sealed class PreviewController : IDisposable
                 SeedCues: seedCues,
                 GetLiveDurationSec: () => Duration,
                 ExtractMediaPath: extractPath,
-                HttpHeaders: _mpvPlayHeaders);
+                HttpHeaders: _mpvPlayHeaders,
+                GetPlayheadSec: () => Position,
+                OnWhisperGpuHold: OnWhisperGpuHoldAsync);
             await _engine.StartJobAsync(
                 body,
                 ct,
@@ -1880,6 +1905,7 @@ internal sealed class PreviewController : IDisposable
                     _subs.PersistTranslatedSidecars();
                     _subs.PersistTranslationCache(mediaPath);
                     PreviewPaths.MarkAsrDone(mediaPath);
+                    SubtitleBesideVideo.TrySave(mediaPath, _settings, _subs.SnapshotCues(), _log);
                     _previewRetryAvailable = false;
                     PublishStatus(BuildStatusLine() + Loc.Get("Main.Status.AsrDone"));
                     MaybeOfferQualityHandoffTip();
@@ -1906,7 +1932,14 @@ internal sealed class PreviewController : IDisposable
                 onSourceFlushed: () =>
                 {
                     if (!IsCurrentMedia(gen, mediaPath)) return Task.CompletedTask;
+                    // Ingest + kick MT immediately so wait-translation can release on first ZH.
                     _subs.OnSourceChanged();
+                    if (WantsPreviewMt)
+                    {
+                        KickEnsureTranslate(preferCpu: _engine.WhisperHoldsGpu);
+                        _ = _subs.TryTranslatePendingAsync();
+                    }
+
                     return Task.CompletedTask;
                 }).ConfigureAwait(false);
             jobStarted = true;
@@ -1927,7 +1960,7 @@ internal sealed class PreviewController : IDisposable
             if (WantsPreviewMt)
             {
                 PublishStatus(Loc.Get("Main.Status.AsrStartedMt"));
-                KickEnsureTranslate();
+                KickEnsureTranslate(preferCpu: mtOnCpu);
                 _ = _subs.TryTranslatePendingAsync();
             }
         }
@@ -2364,9 +2397,9 @@ internal sealed class PreviewController : IDisposable
     }
 
     /// <summary>
-    /// After a user seek: apply deferred subtitle reload and re-kick MT so the queue
-    /// prefers cues near the new playhead. ASR stays on its current job unless the user
-    /// (or auto-lag policy) triggers <see cref="RestartPreviewFromPlayheadAsync"/>.
+    /// After a user seek: reload subtitles, prefer MT near the new playhead, and if the
+    /// playhead is more than a few seconds past the source frontier, restart ASR there.
+    /// Scrubbing coalesces to the position after the drag settles.
     /// </summary>
     private void OnUserSeek()
     {
@@ -2376,7 +2409,74 @@ internal sealed class PreviewController : IDisposable
         _subs.FlushPendingSubReload();
         // Fire-and-forget is safe: TryTranslatePendingAsync is single-flight via _translateBusy.
         _ = _subs.TryTranslatePendingAsync();
+        ScheduleUserSeekAsrRestart();
         StateChanged?.Invoke();
+    }
+
+    private void ScheduleUserSeekAsrRestart()
+    {
+        var prev = _userSeekRestartCts;
+        var cts = new CancellationTokenSource();
+        _userSeekRestartCts = cts;
+        if (prev is not null)
+        {
+            try { prev.Cancel(); } catch { /* ignore */ }
+            DisposeCtsDeferred(prev);
+        }
+
+        var token = cts.Token;
+        _ = RunUserSeekAsrRestartAsync(token);
+    }
+
+    private async Task RunUserSeekAsrRestartAsync(CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(400, ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (_disposed != 0 || ct.IsCancellationRequested)
+            return;
+
+        var pos = Position;
+        if (!PlayheadAsrRestart.ShouldRestart(pos, SubFrontier, CanRestartFromPlayhead))
+            return;
+        // Resume seeks and then restarts immediately; the debounced seek must not start a second job.
+        // The window is short so a later nudge near the same time can still retry.
+        if ((DateTime.UtcNow - _lastAsrRestartArmedUtc).TotalSeconds < 1.5
+            && Math.Abs(pos - _lastAsrRestartPlayhead) < PlayheadAsrRestart.ContinueWithinSec)
+            return;
+        if (Interlocked.CompareExchange(ref _userSeekRestartBusy, 1, 0) != 0)
+            return;
+
+        try
+        {
+            _log($"拖动后从播放头识别 · {MediaTimeFormat.Format(pos)} · frontier={SubFrontier:0.#}s");
+            await RestartPreviewFromPlayheadAsync(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            // superseded seek or shutdown
+        }
+        catch (Exception ex)
+        {
+            _log("从播放头重开失败：" + ex.Message);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _userSeekRestartBusy, 0);
+        }
+    }
+
+    private Task OnWhisperGpuHoldAsync(bool hold, CancellationToken ct)
+    {
+        if (!hold || _disposed != 0)
+            return Task.CompletedTask;
+        return DemoteTranslateGpuForAsrAsync(ct);
     }
 
     private void NotePictureSeekQuiet(int milliseconds)
@@ -4166,6 +4266,7 @@ internal sealed class PreviewController : IDisposable
         _coverageScheduler.Clear();
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         try { _lifetimeCts.Cancel(); } catch { /* ignore */ }
+        try { _userSeekRestartCts?.Cancel(); } catch { /* ignore */ }
         try { _sceneTone.Dispose(); } catch { /* ignore */ }
         try { SavePlaybackPosition(); } catch { /* ignore */ }
         try { await StopStreamRecordSilentlyAsync().ConfigureAwait(false); } catch { /* ignore */ }
@@ -4209,6 +4310,7 @@ internal sealed class PreviewController : IDisposable
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         try { _lifetimeCts.Cancel(); } catch { /* ignore */ }
+        try { _userSeekRestartCts?.Cancel(); } catch { /* ignore */ }
         try { _sceneTone.Dispose(); } catch { /* ignore */ }
         try { SavePlaybackPosition(); } catch { /* ignore */ }
         CancelWaitForFirstZh();
@@ -4251,15 +4353,9 @@ internal sealed class PreviewController : IDisposable
     /// <summary>Translation timeline (seconds) required before unpausing on open.</summary>
     private double EffectiveWaitZhTargetSeconds()
     {
-        var minutes = _settings.WaitForFirstZhBeforePlay
-            ? Math.Clamp(_settings.WaitForZhMinutes, 0, 30)
-            : 0;
-        var baseTarget = minutes <= 0 ? 0.05 : minutes * 60.0;
-        // Mid-file resume: need coverage at the playhead, not only from t=0.
-        var pos = Math.Max(0, Position);
-        if (pos > 1.5)
-            return Math.Max(baseTarget, pos);
-        return baseTarget;
+        if (!_settings.WaitForFirstZhBeforePlay)
+            return 0.05;
+        return WaitZhRelease.TargetSeconds(_settings.WaitForZhMinutes, Position);
     }
 
     private double WaitZhTargetSeconds => EffectiveWaitZhTargetSeconds();
@@ -4276,8 +4372,9 @@ internal sealed class PreviewController : IDisposable
         var until = MediaTimeFormat.Format(WaitZhTargetSeconds);
         PublishStatus(Loc.Format("Main.Status.WaitZhUntil", until));
         ShowOsd(Loc.Format("Main.Osd.WaitZhUntil", until), 2200);
+        // Warm MT on CPU — GPU llama here races Demote and can freeze Whisper Vulkan.
         if (WantsPreviewMt)
-            KickEnsureTranslate();
+            KickEnsureTranslate(preferCpu: true);
         StartWaitZhTimeout();
         StateChanged?.Invoke();
     }
@@ -4391,6 +4488,10 @@ internal sealed class PreviewController : IDisposable
             BootstrapPhase.StartingAsr => string.IsNullOrWhiteSpace(AsrModel)
                 ? Loc.Get("Main.Bootstrap.PleaseWait")
                 : AsrDisplayName(AsrModel),
+            BootstrapPhase.LoadingAsrModel => string.IsNullOrWhiteSpace(AsrModel)
+                ? Loc.Get("Main.Bootstrap.PleaseWait")
+                : AsrDisplayName(AsrModel),
+            BootstrapPhase.PreparingAudio => Loc.Get("Main.Bootstrap.PleaseWait"),
             BootstrapPhase.GeneratingSource => FormatGeneratingSourceDetail(),
             BootstrapPhase.GeneratingZh => BuildWaitZhDetail(),
             _ => _bootstrapPhaseDetail,
@@ -4413,6 +4514,8 @@ internal sealed class PreviewController : IDisposable
             BootstrapPhase.PreparingTranslate => Loc.Get("Main.Bootstrap.PreparingTranslate"),
             BootstrapPhase.LoadingCache => Loc.Get("Main.Bootstrap.LoadingCache"),
             BootstrapPhase.StartingAsr => Loc.Get("Main.Bootstrap.StartingAsr"),
+            BootstrapPhase.LoadingAsrModel => Loc.Get("Main.Bootstrap.LoadingAsrModel"),
+            BootstrapPhase.PreparingAudio => Loc.Get("Main.Bootstrap.PreparingAudio"),
             BootstrapPhase.GeneratingSource => Loc.Get("Main.Bootstrap.GeneratingSource"),
             BootstrapPhase.GeneratingZh => Loc.Get("Main.WaitZh.Title"),
             _ => "",
@@ -5057,14 +5160,14 @@ internal sealed class PreviewController : IDisposable
     private IReadOnlyList<string> PreferredGgufs
         => TranslateModels.PreferredFilenamesFor(_settings.TranslateModelId);
 
-    private void KickEnsureTranslate()
+    private void KickEnsureTranslate(bool preferCpu = false)
     {
         if (_disposed != 0) return;
         CancellationToken ct;
         try { ct = _lifetimeCts.Token; }
         catch (ObjectDisposedException) { return; }
 
-        _ = EnsureTranslateFireAndForgetAsync(ct);
+        _ = EnsureTranslateFireAndForgetAsync(ct, preferCpu);
     }
 
     private void KickEnsureTranslateGpuUpgrade()
@@ -5080,15 +5183,14 @@ internal sealed class PreviewController : IDisposable
     /// <summary>Stop GPU-resident llama so Whisper Vulkan can own the device exclusively.</summary>
     private async Task DemoteTranslateGpuForAsrAsync(CancellationToken ct)
     {
-        if (_disposed != 0 || _llama is null) return;
-        // OpenMedia clears _translateReady without Stop — demote by process state, not readiness flag.
-        if (_translateRunningOnCpu) return;
-        if (_llama.Spawned != true && _translateReady != true) return;
-
+        if (_disposed != 0) return;
+        // Always take the gate first — BeginWaitForFirstZh may still be spawning llama;
+        // returning on `_llama is null` without waiting lets ngl=99 land after Demote.
         await _translateGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             if (_disposed != 0 || _llama is null) return;
+            // OpenMedia clears _translateReady without Stop — demote by process state, not readiness flag.
             if (_translateRunningOnCpu) return;
             if (_llama.Spawned != true && _translateReady != true) return;
             _log("识别占用 GPU · 停止翻译模型 GPU 实例");
@@ -5130,12 +5232,12 @@ internal sealed class PreviewController : IDisposable
         }
     }
 
-    private async Task EnsureTranslateFireAndForgetAsync(CancellationToken ct)
+    private async Task EnsureTranslateFireAndForgetAsync(CancellationToken ct, bool preferCpu = false)
     {
         try
         {
             if (_disposed != 0) return;
-            await EnsureTranslateAsync(ct).ConfigureAwait(false);
+            await EnsureTranslateAsync(ct, preferCpu: preferCpu).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -5165,9 +5267,16 @@ internal sealed class PreviewController : IDisposable
 
             try
             {
-                // Keep Whisper VRAM while a job is active/winding down, or when prefetch
-                // asks for CPU-only MT so Vulkan ASR is not contested by llama ngl=99.
-                var asrHoldsGpu = _engine.HasActiveJob || preferCpu;
+                // Whisper inference, or the caller asked for CPU.
+                // An ASR job that is only extracting may keep a llama that is already on GPU.
+                // Do not start a new GPU llama beside that job — loading it races the next ProcessAsync
+                // and the demote then waits out the whole startup.
+                var llamaAlreadyOnGpu = _translateReady == true
+                    && !_translateRunningOnCpu
+                    && _llama?.Spawned == true;
+                var asrHoldsGpu = preferCpu
+                    || _engine.WhisperHoldsGpu
+                    || (_engine.HasActiveJob && !llamaAlreadyOnGpu);
                 if (forceGpuRestart && _translateRunningOnCpu && !asrHoldsGpu)
                 {
                     _llama?.Stop();
@@ -5185,9 +5294,10 @@ internal sealed class PreviewController : IDisposable
                         _llama.Stop();
                         _translateReady = null;
                     }
-                    // Prefetch may have left llama on GPU — demote before overlapping Whisper.
-                    else if (preferCpu && !_translateRunningOnCpu && _llama?.Spawned == true)
+                    // GPU llama must not overlap Whisper — use asrHoldsGpu (not only preferCpu arg).
+                    else if (asrHoldsGpu && !_translateRunningOnCpu && _llama?.Spawned == true)
                     {
+                        _log("识别占用 GPU · 将翻译模型切到 CPU");
                         _llama.Stop();
                         _translateReady = null;
                     }
@@ -5211,7 +5321,8 @@ internal sealed class PreviewController : IDisposable
                         _log,
                         ct,
                         PreferredGgufs,
-                        preferCpu: asrHoldsGpu && !forceGpuRestart)
+                        preferCpu: asrHoldsGpu && !forceGpuRestart,
+                        status: PublishStatusWithCoverage)
                     .ConfigureAwait(false);
                 // Shutdown may have Stop()'d under a gate timeout while we were starting —
                 // never leave a freshly spawned llama after dispose won.
@@ -5262,6 +5373,60 @@ internal sealed class PreviewController : IDisposable
         }
 
         _status(line);
+        MirrorBootstrapWaitHint(line);
+    }
+
+    /// <summary>
+    /// Keep the wait overlay in sync while ASR loads the engine / model / audio sidecar.
+    /// </summary>
+    private void MirrorBootstrapWaitHint(string line)
+    {
+        if (!_bootstrapActive || string.IsNullOrWhiteSpace(line))
+            return;
+        if (_bootstrapPhase is not (BootstrapPhase.ConnectingEngine
+            or BootstrapPhase.CheckingModels
+            or BootstrapPhase.DownloadingModel
+            or BootstrapPhase.StartingAsr
+            or BootstrapPhase.LoadingAsrModel
+            or BootstrapPhase.PreparingAudio
+            or BootstrapPhase.PreparingTranslate))
+            return;
+
+        if (line.Contains(Loc.Get("Main.Status.AsrLoadingModel"), StringComparison.Ordinal)
+            || line.Contains("加载识别模型", StringComparison.Ordinal)
+            || line.Contains("Loading speech model", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_bootstrapPhase != BootstrapPhase.LoadingAsrModel)
+                SetBootstrapPhase(BootstrapPhase.LoadingAsrModel, line);
+            else
+            {
+                _bootstrapPhaseDetail = line;
+                RefreshWaitZhOverlay();
+                StateChanged?.Invoke();
+            }
+
+            return;
+        }
+
+        if (line.Contains(Loc.Get("Main.Status.AsrPreparingAudio"), StringComparison.Ordinal)
+            || line.Contains("准备识别音频", StringComparison.Ordinal)
+            || line.Contains("Preparing recognition audio", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_bootstrapPhase != BootstrapPhase.PreparingAudio)
+                SetBootstrapPhase(BootstrapPhase.PreparingAudio, line);
+            else
+            {
+                _bootstrapPhaseDetail = line;
+                RefreshWaitZhOverlay();
+                StateChanged?.Invoke();
+            }
+
+            return;
+        }
+
+        _bootstrapPhaseDetail = line;
+        RefreshWaitZhOverlay();
+        StateChanged?.Invoke();
     }
 
     private void PublishStatus(string user, string? detail = null)
@@ -5521,6 +5686,22 @@ internal sealed class PreviewController : IDisposable
 
     private void ApplySub(string path, bool reloadIfSame = true)
     {
+        // ASR/MT flush and FSW timers are off the UI thread — marshal so we never
+        // contend the libmpv lock against the render/clock path from a worker.
+        if (!_host.Dispatcher.CheckAccess())
+        {
+            try
+            {
+                _host.Dispatcher.BeginInvoke(() => ApplySub(path, reloadIfSame));
+            }
+            catch
+            {
+                // host closing
+            }
+
+            return;
+        }
+
         ActiveSubPath = path;
         _mpv.SetSubtitle(path, reloadIfSame);
         ApplyDisplayVisibility();

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.IO;
+using TransubPlayer.Core.Mt;
 using TransubPlayer.Localization;
 
 namespace TransubPlayer.Services;
@@ -21,9 +22,8 @@ internal sealed class PreviewSubtitleSync : IDisposable
     private readonly Func<CancellationToken, Task> _ensureTranslate;
     private readonly Func<SubtitleDisplayMode> _getDisplayMode;
     private readonly Func<double> _getPosition;
-    /// <summary>path, reloadIfSame — see <see cref="MpvPlayer.SetSubtitle"/>.</summary>
+    /// <summary>path, reloadIfSame — see <see cref="MpvPlayer.SetSubtitle"/>. Must marshal off the UI thread.</summary>
     private readonly Action<string, bool> _applySub;
-    private readonly Action _reloadSub;
     private readonly Func<string> _buildStatusLine;
     private readonly Action? _onZhFrontierProgress;
     private readonly Action? _onZhTranslationFailed;
@@ -45,6 +45,15 @@ internal sealed class PreviewSubtitleSync : IDisposable
     private string? _loadedDisplayPath;
     private List<Cue> _syncedCues = [];
     private bool _reloadPending;
+    /// <summary>Coalesce force reloads while ASR/MT rewrites display.srt in a burst.</summary>
+    private long _lastForceReloadTicks;
+    private System.Timers.Timer? _forceReloadCoalesce;
+    private List<Cue>? _forceReloadSnapshot;
+    /// <summary>
+    /// Minimum gap between forced mpv sub-reloads. ASR flushes every ~0.75–2s; tighter than this
+    /// contends the libmpv lock with D3D11 Present and reads as intermittent hitch.
+    /// </summary>
+    private const int ForceReloadMinGapMs = 1500;
 
     private string? _sourceSrt;
     private string? _zhSrt;
@@ -72,7 +81,6 @@ internal sealed class PreviewSubtitleSync : IDisposable
         Func<SubtitleDisplayMode> getDisplayMode,
         Func<double> getPosition,
         Action<string, bool> applySub,
-        Action reloadSub,
         Func<string> buildStatusLine,
         Action? onZhFrontierProgress = null,
         Action? onZhTranslationFailed = null)
@@ -90,7 +98,6 @@ internal sealed class PreviewSubtitleSync : IDisposable
         _getDisplayMode = getDisplayMode;
         _getPosition = getPosition;
         _applySub = applySub;
-        _reloadSub = reloadSub;
         _buildStatusLine = buildStatusLine;
         _onZhFrontierProgress = onZhFrontierProgress;
         _onZhTranslationFailed = onZhTranslationFailed;
@@ -120,6 +127,8 @@ internal sealed class PreviewSubtitleSync : IDisposable
     {
         StopWatching();
         CancelDeferredReload();
+        CancelForceReloadCoalesce(keepSnapshot: false);
+        _lastForceReloadTicks = 0;
         ReplaceMtCts();
         Interlocked.Exchange(ref _translateBusy, 0);
         Interlocked.Exchange(ref _mtKickPending, 0);
@@ -432,7 +441,7 @@ internal sealed class PreviewSubtitleSync : IDisposable
         List<Cue> pending;
         lock (_cueLock)
         {
-            pending = SelectPendingForMt(batchSize: 8);
+            pending = SelectPendingForMt(ResolveMtBatchSize());
         }
 
         if (pending.Count == 0)
@@ -579,6 +588,7 @@ internal sealed class PreviewSubtitleSync : IDisposable
         _disposed = true;
         try { _mtCts.Cancel(); } catch { /* ignore */ }
         CancelDeferredReload();
+        CancelForceReloadCoalesce(keepSnapshot: false);
         StopWatching();
         _mtCts.Dispose();
     }
@@ -592,17 +602,46 @@ internal sealed class PreviewSubtitleSync : IDisposable
         var onScreenUnchanged = string.Equals(prevText, nextText, StringComparison.Ordinal);
         var pathReady = string.Equals(_loadedDisplayPath, _displaySrt, StringComparison.OrdinalIgnoreCase);
 
-        // In a gap there is nothing to flicker — reload immediately so mpv picks up newly
-        // appended cues. Deferring here used wall-clock timers (breaks on pause / speed)
-        // and left playback stuck on the first loaded cue while display.srt already grew.
-        if (active is null || !onScreenUnchanged || !pathReady)
+        // Gap / catch-up: ASR rewrites the file often while nothing is on screen.
+        // Forcing sub-reload every flush contends Present — defer until a cue is about to show.
+        if (active is null)
+        {
+            Cue? next = null;
+            foreach (var c in snapshot)
+            {
+                if (c.Start > pos + 0.02)
+                {
+                    next = c;
+                    break;
+                }
+            }
+
+            _applySub(_displaySrt!, false);
+            if (next is null)
+            {
+                // All cues are behind the playhead — display stays empty until ASR catches up.
+                CancelDeferredReload();
+                _reloadPending = false;
+                return;
+            }
+
+            if (next.Start - pos > 0.9)
+            {
+                ScheduleDeferredReload(next.Start - pos - 0.08, snapshot);
+                return;
+            }
+
+            CancelDeferredReload();
+            _reloadPending = false;
+            ForceApplyDisplayCoalesced(snapshot);
+            return;
+        }
+
+        if (!onScreenUnchanged || !pathReady)
         {
             CancelDeferredReload();
             _reloadPending = false;
-            _applySub(_displaySrt!, true);
-            _loadedDisplayPath = _displaySrt;
-            lock (_cueLock)
-                _syncedCues = snapshot;
+            ForceApplyDisplayCoalesced(snapshot);
             return;
         }
 
@@ -666,15 +705,74 @@ internal sealed class PreviewSubtitleSync : IDisposable
                     .ToList();
             }
 
-            _applySub(_displaySrt, true);
-            _loadedDisplayPath = _displaySrt;
-            lock (_cueLock)
-                _syncedCues = snapshot;
+            ForceApplyDisplayNow(snapshot);
             return;
         }
 
         if (flushDeferred)
             FlushPendingSubReload();
+    }
+
+    private void ForceApplyDisplayCoalesced(List<Cue> snapshot)
+    {
+        var now = Environment.TickCount64;
+        var gap = now - _lastForceReloadTicks;
+        if (gap >= ForceReloadMinGapMs || _lastForceReloadTicks == 0)
+        {
+            ForceApplyDisplayNow(snapshot);
+            return;
+        }
+
+        _forceReloadSnapshot = snapshot;
+        if (_forceReloadCoalesce is not null)
+            return;
+
+        var waitMs = Math.Clamp(ForceReloadMinGapMs - gap, 50, ForceReloadMinGapMs);
+        var timer = new System.Timers.Timer(waitMs) { AutoReset = false };
+        _forceReloadCoalesce = timer;
+        timer.Elapsed += (_, _) =>
+        {
+            try
+            {
+                if (_disposed) return;
+                var pending = _forceReloadSnapshot;
+                _forceReloadSnapshot = null;
+                if (pending is not null)
+                    ForceApplyDisplayNow(pending);
+            }
+            catch (Exception ex)
+            {
+                _log(ex.Message);
+            }
+            finally
+            {
+                try { timer.Dispose(); } catch { /* ignore */ }
+                if (ReferenceEquals(_forceReloadCoalesce, timer))
+                    _forceReloadCoalesce = null;
+            }
+        };
+        timer.Start();
+    }
+
+    private void ForceApplyDisplayNow(List<Cue> snapshot)
+    {
+        CancelForceReloadCoalesce(keepSnapshot: false);
+        _lastForceReloadTicks = Environment.TickCount64;
+        _applySub(_displaySrt!, true);
+        _loadedDisplayPath = _displaySrt;
+        lock (_cueLock)
+            _syncedCues = snapshot;
+    }
+
+    private void CancelForceReloadCoalesce(bool keepSnapshot)
+    {
+        var timer = _forceReloadCoalesce;
+        _forceReloadCoalesce = null;
+        if (!keepSnapshot)
+            _forceReloadSnapshot = null;
+        if (timer is null) return;
+        try { timer.Stop(); } catch { /* ignore */ }
+        try { timer.Dispose(); } catch { /* ignore */ }
     }
 
     private void ScheduleDeferredReload(double delaySec, List<Cue> snapshotForSync)
@@ -688,9 +786,11 @@ internal sealed class PreviewSubtitleSync : IDisposable
         {
             try
             {
-                if (_disposed || !_reloadPending) return;
+                if (_disposed || !_reloadPending || _displaySrt is null) return;
                 _reloadPending = false;
-                _reloadSub();
+                // Prefer ApplySub (Dispatcher) over raw ReloadSubtitle — timer threads must not
+                // take the libmpv lock beside the D3D11 render thread.
+                _applySub(_displaySrt, true);
                 _loadedDisplayPath = _displaySrt;
                 lock (_cueLock)
                     _syncedCues = snapshotForSync;
@@ -718,6 +818,24 @@ internal sealed class PreviewSubtitleSync : IDisposable
         if (timer is null) return;
         try { timer.Stop(); } catch { /* ignore */ }
         try { timer.Dispose(); } catch { /* ignore */ }
+    }
+
+    /// <summary>Must be called under <see cref="_cueLock"/>.</summary>
+    private int ResolveMtBatchSize()
+    {
+        var pos = _getPosition();
+        var gap = double.PositiveInfinity;
+        foreach (var c in _cues)
+        {
+            var key = Key(c);
+            if (_translated.ContainsKey(key) || _mtSkip.ContainsKey(key)) continue;
+            if (string.IsNullOrWhiteSpace(c.Text)) continue;
+            var delta = c.Start - pos;
+            if (delta < gap)
+                gap = delta;
+        }
+
+        return MtBatchPolicy.BatchSizeForGap(gap);
     }
 
     /// <summary>

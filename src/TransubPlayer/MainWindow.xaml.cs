@@ -1643,10 +1643,19 @@ public partial class MainWindow : Window
     private void RefreshStatusAreaTip()
     {
         if (StatusAreaBorder is null) return;
-        StatusAreaBorder.ToolTip = Loc.Get(ResolveStatusActionTipKey());
+        var tipKey = ResolveStatusActionTipKey();
+        if (tipKey is null)
+        {
+            StatusAreaBorder.ToolTip = null;
+            StatusAreaBorder.Cursor = Cursors.Arrow;
+            return;
+        }
+
+        StatusAreaBorder.ToolTip = Loc.Get(tipKey);
+        StatusAreaBorder.Cursor = Cursors.Hand;
     }
 
-    private string ResolveStatusActionTipKey()
+    private string? ResolveStatusActionTipKey()
     {
         if (_preview?.PresetInstallAvailable == true)
             return "Main.Status.Action.InstallTip";
@@ -1656,12 +1665,12 @@ public partial class MainWindow : Window
             return "Main.Status.Action.FixMpvTip";
         if (EngineLocator.Find(_settings) is null)
             return "Main.Status.Action.OpenModelsTip";
-        return "Main.Status.ViewLogTip";
+        return null;
     }
 
     private async void StatusArea_Click(object sender, MouseButtonEventArgs e)
     {
-        // Prefer actionable recovery over dumping the engine log.
+        // Only actionable recovery; engine log is under Help → Engine log.
         if (_preview?.PresetInstallAvailable == true)
         {
             await InstallPresetAction_ClickAsync();
@@ -1681,11 +1690,14 @@ public partial class MainWindow : Window
         }
 
         if (EngineLocator.Find(_settings) is null)
-        {
             OpenSettings(SettingsWindow.TabModels);
-            return;
-        }
+    }
 
+    private void EngineLog_Click(object sender, RoutedEventArgs e)
+        => ShowEngineLogWindow();
+
+    private void ShowEngineLogWindow()
+    {
         if (_engineLogWindow is { IsLoaded: true })
         {
             _engineLogWindow.Refresh();

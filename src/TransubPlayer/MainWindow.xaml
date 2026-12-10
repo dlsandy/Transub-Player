@@ -72,6 +72,7 @@
                                         <MenuItem Header="{loc:Loc Main.Menu.Help}">
                                             <MenuItem Header="{loc:Loc Main.Menu.Shortcuts}" Click="ShortcutsHelp_Click" InputGestureText="F1"/>
                                             <MenuItem Header="{loc:Loc Main.Menu.SubSourceHelp}" Click="SubSourceHelp_Click"/>
+                                            <MenuItem Header="{loc:Loc Main.Menu.EngineLog}" Click="EngineLog_Click"/>
                                             <MenuItem Header="{loc:Loc Main.Menu.CheckUpdate}" Click="CheckUpdate_Click"/>
                                             <MenuItem Header="{loc:Loc Main.Menu.Support}" Click="Support_Click"/>
                                             <MenuItem Header="{loc:Loc Main.Menu.About}" Click="About_Click"/>
@@ -267,9 +268,8 @@
                                         Padding="8,3" FontSize="11" Margin="6,0,0,0"
                                         Visibility="Collapsed" Click="RetryPreview_Click"
                                         ToolTip="{loc:Loc Main.RetryPreview.Tip}"/>
-                                <Border x:Name="StatusAreaBorder" Background="Transparent" Cursor="Hand"
-                                        MouseLeftButtonUp="StatusArea_Click"
-                                        ToolTip="{loc:Loc Main.Status.ViewLogTip}">
+                                <Border x:Name="StatusAreaBorder" Background="Transparent"
+                                        MouseLeftButtonUp="StatusArea_Click">
                                     <TextBlock x:Name="StatusLabel" Text="{loc:Loc Main.Status.Ready}"
                                                Foreground="{StaticResource MutedBrush}" FontSize="11"
                                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center"

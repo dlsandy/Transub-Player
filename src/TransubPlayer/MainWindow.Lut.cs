@@ -161,7 +161,7 @@ public partial class MainWindow
                 Header = Loc.Get(preset.LabelKey),
                 IsCheckable = true,
                 IsChecked = !fromSidecar
-                            && PathsEqual(active, path),
+                            && AppPaths.SamePath(active, path),
                 Tag = path,
             };
             var captured = path;
@@ -173,13 +173,13 @@ public partial class MainWindow
         if (!string.IsNullOrWhiteSpace(_settings.LutPath)
             && File.Exists(_settings.LutPath)
             && LutPresets.IdForPath(_settings.LutPath) is null
-            && !(fromSidecar && PathsEqual(active, _settings.LutPath)))
+            && !(fromSidecar && AppPaths.SamePath(active, _settings.LutPath)))
         {
             var custom = new MenuItem
             {
                 Header = Path.GetFileName(_settings.LutPath),
                 IsCheckable = true,
-                IsChecked = !fromSidecar && PathsEqual(active, _settings.LutPath),
+                IsChecked = !fromSidecar && AppPaths.SamePath(active, _settings.LutPath),
                 Tag = _settings.LutPath,
             };
             var captured = _settings.LutPath;
@@ -313,22 +313,5 @@ public partial class MainWindow
         if (sender is not MenuItem item) return;
         _preview?.SetLutAutoSidecar(item.IsChecked);
         RefreshLutMenu();
-    }
-
-    private static bool PathsEqual(string? a, string? b)
-    {
-        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b))
-            return false;
-        try
-        {
-            return string.Equals(
-                Path.GetFullPath(a),
-                Path.GetFullPath(b),
-                StringComparison.OrdinalIgnoreCase);
-        }
-        catch
-        {
-            return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-        }
     }
 }

@@ -30,7 +30,7 @@
   <img src="docs/images/cover.jpg" alt="Transub Player — 시청 중 실시간 이중 언어 자막" width="900">
 </p>
 
-> Transub Player 자막 플레이어 · **2.x** (현재 [2.0.0-alpha.1](CHANGELOG.ko.md)) · Windows  
+> Transub Player 자막 플레이어 · **2.x** (현재 [2.0.0](CHANGELOG.ko.md)) · Windows  
 
 > [GitHub](https://github.com/dlsandy/Transub-Player/releases) 또는 [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases)에서 설치 프로그램이나 포터블 패키지를 받으세요. 앱 안의「업데이트 확인」으로도 업그레이드할 수 있습니다.
 
@@ -46,7 +46,6 @@
 | **화질 향상** | `E`로 끄기 / 가볍게 / 향상(샤픈·디밴드·고품질 스케일); 장면 톤과 함께 사용 |
 | **진짜 라이브 인식** | 라이브 / 개방 스트림 / 화면 캡처 롤링 ASR(끌 수 있음); 선택적 TEN VAD |
 | **프로세스 내 libmpv** | Windows는 D3D11 프로세스 내 렌더, `mpv.exe` 없음; 종료하면 깨끗 |
-| **macOS (곧 출시)** | Apple Silicon 빌드 개발이 막바지이며 이후 버전에서 출시 예정; Intel / Rosetta 미지원 |
 
 ---
 
@@ -135,7 +134,7 @@
 
 | 계층 | 기술 |
 | --- | --- |
-| 셸 | Windows: WPF (macOS SwiftUI 셸은 이후 버전에서 출시) |
+| 셸 | Windows: WPF |
 | 영상 렌더링 | 프로세스 내 libmpv (Windows D3D11) |
 | 음성 인식 | 내장 Whisper (whisper.cpp / GGML turbo, 필요 시 다운로드) |
 | 번역 | llama-server + Hy-MT GGUF (필요 시) |
@@ -171,13 +170,6 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 
 ---
 
-## macOS (이후 버전에서 출시)
-
-Apple Silicon(`osx-arm64`) 빌드 개발이 막바지이며, 이후 버전에서 정식 출시 예정입니다. Intel Mac / Rosetta는 지원하지 않습니다.  
-개발·셀프 테스트: [apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [DEV.md](apps/TransubPlayerMac/DEV.md).
-
----
-
 ## 시스템 요구 사항
 
 - Windows 10 / 11 (64비트)
@@ -193,6 +185,17 @@ Apple Silicon(`osx-arm64`) 빌드 개발이 막바지이며, 이후 버전에서
 - 번역 모델이 없어도 원문 자막으로 시청을 이어갈 수 있습니다
 - 장면 톤은 기본 끔; 조색 패널에서 수동으로 켬(선택 「열 때 자동 켜기」); 취향 / 강도는 작품별로 기억 가능
 - 종료하면 플레이어가 띄운 관련 프로세스도 함께 종료되어, 백그라운드에 남지 않습니다
+
+---
+
+## 프로젝트 지원
+
+Transub Player는 무료 로컬 플레이어입니다. 도움이 되었다면 지속 유지를 위해 다음으로 지원할 수 있습니다:
+
+- **[애발전에서 후원](https://afdian.com/order/create?user_id=67555ba68b0411f1839e5254001e7c00&remark=&affiliate_code=)** (자발적) — 앱 메뉴 「프로젝트 지원…」과 같은 링크
+- 저장소에 [Star](https://github.com/dlsandy/Transub-Player), Issue / PR, 또는 필요한 분께 공유
+
+후원은 완전히 자발적입니다. 하지 않아도 기능에 영향이 없고, 해도 추가 기능은 없습니다. [Transub](https://www.transub.cc) Pro와는 무관합니다.
 
 ---
 

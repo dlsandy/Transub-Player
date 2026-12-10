@@ -104,7 +104,6 @@
     <sys:String x:Key="Str.FavoriteName.NameRequired">表示名を入力してください</sys:String>
     <sys:String x:Key="Str.FavoriteName.RenameTitle">お気に入りの名前を変更</sys:String>
     <sys:String x:Key="Str.Main.Status.Ready">動画をドロップまたは開いて再生；字幕は後から追いつきます</sys:String>
-    <sys:String x:Key="Str.Main.Status.ViewLogTip">クリックしてエンジンログを表示</sys:String>
     <sys:String x:Key="Str.Main.Status.Opening">動画を開いています…</sys:String>
     <sys:String x:Key="Str.Main.Opening.Title">動画を開いています</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.ConnectingEngine">認識エンジンに接続中</sys:String>
@@ -114,6 +113,8 @@
     <sys:String x:Key="Str.Main.Bootstrap.PreparingTranslate">翻訳モデルを準備中</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.LoadingCache">字幕を読み込み中</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.StartingAsr">原文抽出を開始中</sys:String>
+    <sys:String x:Key="Str.Main.Bootstrap.LoadingAsrModel">音声モデルを読み込み中</sys:String>
+    <sys:String x:Key="Str.Main.Bootstrap.PreparingAudio">認識用音声を準備中</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.GeneratingSource">原文字幕を生成中</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.SourceProgress">{0} まで準備完了</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.FirstCueEta">最初の字幕まで約 {0} 秒</sys:String>
@@ -189,6 +190,7 @@
     <sys:String x:Key="Str.Main.Menu.FileAssociation">ファイルの関連付け…</sys:String>
     <sys:String x:Key="Str.Main.Menu.About">バージョン情報</sys:String>
     <sys:String x:Key="Str.Main.Menu.Support">プロジェクトを支援…</sys:String>
+    <sys:String x:Key="Str.Main.Menu.EngineLog">エンジンログ</sys:String>
     <sys:String x:Key="Str.Main.Menu.CheckUpdate">更新を確認</sys:String>
     <sys:String x:Key="Str.Main.Menu.Exit">終了</sys:String>
     <sys:String x:Key="Str.Main.Tray.Show">ウィンドウを表示</sys:String>
@@ -525,6 +527,15 @@
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceRestart">認識 GPU を変更 · 再抽出中…</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceSaved">認識 GPU を保存 · ファイルを開くと適用</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrRuntimeLoaded">認識ランタイム：{0} · スレッド {1}</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrGpuWarming">初回認識の GPU 準備中…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrLoadingModel">音声モデルを GPU/メモリに読み込み中…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrModelLoaded">音声モデル読み込み完了 · {0} · {1} ms</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrModelCached">音声モデル準備完了</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrPreparingAudio">認識用音声を準備中（再生と分離）…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrAudioReady">認識用音声の準備完了 · {0} ms</sys:String>
+    <sys:String x:Key="Str.Main.Status.EngineStarting">認識エンジンを起動中…</sys:String>
+    <sys:String x:Key="Str.Main.Status.EngineReady">認識エンジン準備完了</sys:String>
+    <sys:String x:Key="Str.Main.Status.MtWaitingHealthy">翻訳モデルの起動を待機中… {0} 秒</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuNeedsRestart">このプロセスは CPU 認識ライブラリを読み込み済みです · Vulkan（GPU）を使うには再起動してください</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EmbeddedStatus">内蔵 ASR · {0} · モデル {1}</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">音声認識はプレーヤーに内蔵されています。初回使用時に whisper turbo（約 1.6 GB）をダウンロードします。</sys:String>
@@ -927,7 +938,7 @@
     <sys:String x:Key="Str.Main.Status.SessionSensed">感知 {0}</sys:String>
     <sys:String x:Key="Str.Main.Status.FallbackSource.Mt">原文を表示 · 翻訳失敗または未準備（1 でレイアウト再試行）</sys:String>
     <sys:String x:Key="Str.Main.Status.SwitchToSource">原文を表示 · 訳文はバックグラウンドで続行</sys:String>
-    <sys:String x:Key="Str.Main.Status.WaitFirstZhEnabled">有効：次回は約 1 分の訳文を待ってから再生</sys:String>
+    <sys:String x:Key="Str.Main.Status.WaitFirstZhEnabled">有効：次回は最初の訳文バッチを待ってから再生</sys:String>
     <sys:String x:Key="Str.Main.Status.SubDelayHint">ずれている？ Z / X で ±0.5s 調整</sys:String>
     <sys:String x:Key="Str.Main.Osd.StartPreview">原文抽出を開始</sys:String>
     <sys:String x:Key="Str.Main.Osd.PresetMatched">ソース言語：{0}</sys:String>
@@ -1059,7 +1070,7 @@
     <sys:String x:Key="Str.Main.Osd.SubDelayHint">Z / X で字幕を ±0.5s 調整</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitFirstZhOffer" xml:space="preserve">字幕は映像より遅れます。
 
-次回は約 1 分の訳文を待ってから自動再生しますか？
+次回は最初の訳文バッチを待ってから自動再生しますか？
 （設定 → 一般で変更できます）</sys:String>
     <sys:String x:Key="Str.Main.Osd.ExternalSubTip">サイドカー読み込み済み · 「原文抽出を使う」をタップ</sys:String>
     <sys:String x:Key="Str.Main.Status.Build.OffExisting">字幕オフ · メニューから原文抽出に切替</sys:String>
@@ -1144,6 +1155,8 @@
     <sys:String x:Key="Str.Settings.Subtitle.PreviewSample">Sample subtitle サンプル字幕</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.PreviewHint">サイズ、アウトライン、余白調整時のおよその見た目（実際の出力は mpv が描画）。</sys:String>
     <sys:String x:Key="Str.Settings.PreferExternal">サイドカー字幕（.srt／.ass）を優先；自動 ASR をスキップ</sys:String>
+    <sys:String x:Key="Str.Settings.SaveSubtitleBesideVideo">認識完了後、字幕を動画と同じフォルダに保存</sys:String>
+    <sys:String x:Key="Str.Settings.SaveSubtitleBesideVideo.Hint">原文／訳文の .srt をメディア横に書き出します。オフ時はプレビュー用キャッシュのみ。</sys:String>
     <sys:String x:Key="Str.Settings.AutoPreview">サイドカーがないとき ASR を自動開始</sys:String>
     <sys:String x:Key="Str.Settings.Translate">翻訳：利用可能ならローカルモデル；なければまず原文</sys:String>
     <sys:String x:Key="Str.Settings.TranslateTarget">訳文言語</sys:String>
@@ -1218,6 +1231,7 @@
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging">遅れが大きいとき再生位置から自動再認識</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging.Hint">未生成の位置へシークして数秒止まると、線形の追いつきを待たず再生位置から再認識します。</sys:String>
     <sys:String x:Key="Str.Settings.WaitZhMinutes">訳文が到達すべき時間（分）</sys:String>
+    <sys:String x:Key="Str.Settings.WaitZhMinutes.Hint">「最初のバッチ」＝訳文が来たら再生。長い値はバッファ上限；開いたときの解除は短い窓ぶん程度です。</sys:String>
     <sys:String x:Key="Str.Settings.WaitZh.DepHint">翻訳・自動抽出・自動再生、かつ訳文／二か国語モードが必要。</sys:String>
     <sys:String x:Key="Str.Settings.FullscreenQuietOsd">フルスクリーンで遅延プロンプトを減らす</sys:String>
     <sys:String x:Key="Str.Settings.RememberBounds">ウィンドウのサイズと位置を記憶</sys:String>

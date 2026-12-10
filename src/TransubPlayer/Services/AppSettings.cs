@@ -78,10 +78,12 @@ public sealed class AppSettings
     public string AsrTimingPolish { get; set; } = "auto";
     /// <summary>When Transub writes a finished sidecar, load it without prompting (default off).</summary>
     public bool AutoLoadFinishedSubtitle { get; set; }
-    /// <summary>Minutes of translated subtitle timeline required before auto-play (0 = first batch).</summary>
-    public double WaitForZhMinutes { get; set; } = 1;
+    /// <summary>Minutes of translated subtitle timeline required before auto-play (0 = first ZH batch).</summary>
+    public double WaitForZhMinutes { get; set; }
     /// <summary>When a sidecar SRT/ASS exists, load it instead of starting preview ASR.</summary>
     public bool PreferExternalSubtitle { get; set; } = true;
+    /// <summary>After ASR finishes, also write source / translated .srt next to the video (default on).</summary>
+    public bool SaveSubtitleBesideVideo { get; set; } = true;
     /// <summary>When no local subtitle exists, search subtitlecat.com and let the user pick a download.</summary>
     public bool FetchSubtitleFromSubtitleCat { get; set; }
     /// <summary>
@@ -503,6 +505,7 @@ public sealed class AppSettings
         AutoLoadFinishedSubtitle = copy.AutoLoadFinishedSubtitle;
         WaitForZhMinutes = copy.WaitForZhMinutes;
         PreferExternalSubtitle = copy.PreferExternalSubtitle;
+        SaveSubtitleBesideVideo = copy.SaveSubtitleBesideVideo;
         FetchSubtitleFromSubtitleCat = copy.FetchSubtitleFromSubtitleCat;
         TextSanitizeEnabled = copy.TextSanitizeEnabled;
         GlossaryPath = copy.GlossaryPath;

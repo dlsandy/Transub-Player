@@ -1,4 +1,5 @@
 using System.Net.Http;
+using TransubPlayer.Core;
 using TransubPlayer.Localization;
 
 namespace TransubPlayer.Services;
@@ -690,13 +691,9 @@ internal sealed class LanWatchSession : IDisposable
 
     private double WaitZhTargetSeconds()
     {
-        var minutes = _settings.WaitForFirstZhBeforePlay
-            ? Math.Clamp(_settings.WaitForZhMinutes, 0, 30)
-            : 0;
-        var baseTarget = minutes <= 0 ? 0.05 : minutes * 60.0;
-        if (_waitPlayheadSec > 1.5)
-            return Math.Max(baseTarget, _waitPlayheadSec);
-        return baseTarget;
+        if (!_settings.WaitForFirstZhBeforePlay)
+            return 0.05;
+        return WaitZhRelease.TargetSeconds(_settings.WaitForZhMinutes, _waitPlayheadSec);
     }
 
     private bool IsWaitingForZh()

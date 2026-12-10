@@ -115,8 +115,8 @@ public static class CueTimingPolish
         var hi = Math.Max(windowStart, windowEnd);
         foreach (var c in cues)
         {
-            c.Start = Math.Clamp(c.Start, lo, hi);
-            c.End = Math.Clamp(c.End, lo, hi);
+            c.Start = TimeClamp.Sec(c.Start, lo, hi);
+            c.End = TimeClamp.EndSec(c.End, c.Start, hi, minDur: 0.05);
             if (c.End < c.Start + 0.05)
                 c.End = Math.Min(hi, c.Start + 0.2);
         }

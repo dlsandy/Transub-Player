@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using TransubPlayer.Core;
 using TransubPlayer.Core.Asr;
@@ -29,6 +30,7 @@ internal sealed class AsrPipeline : IDisposable
     private WhisperFactory? _factory;
     private string? _loadedModelPath;
     private bool _factoryGpu;
+    private bool _gpuWarmed;
     private CancellationTokenSource? _jobCts;
     private Task? _runTask;
     private string? _jobId;
@@ -46,6 +48,14 @@ internal sealed class AsrPipeline : IDisposable
     /// a second job can dispose Vulkan mid-<c>ProcessAsync</c> and freeze the GPU driver.
     /// </summary>
     public bool HasActiveJob => _jobId is not null || IsRunTaskAlive;
+
+    private int _whisperGpuHold;
+
+    /// <summary>True only while Vulkan warmup or <c>ProcessAsync</c> is in progress.</summary>
+    public bool WhisperHoldsGpu => Volatile.Read(ref _whisperGpuHold) != 0;
+
+    /// <summary>Factory is on GPU and the first-use pipelines have already been compiled.</summary>
+    public bool GpuReady => _factory is not null && _gpuWarmed && _factoryGpu;
 
     private bool IsRunTaskAlive
     {
@@ -65,10 +75,14 @@ internal sealed class AsrPipeline : IDisposable
 
     public Task EnsureReadyAsync(CancellationToken ct)
     {
+        _status(Loc.Get("Main.Status.EngineStarting"));
+        _log("ASR engine · starting");
         _modelsRoot = AsrModelStore.ResolveModelsRoot(_settings);
         IsConnected = true;
         Capabilities = AsrRuntime.EnrichCapabilities(
             EngineCapabilities.ForEmbedded(_modelsRoot), _settings);
+        _status(Loc.Get("Main.Status.EngineReady"));
+        _log("ASR engine · ready · models=" + _modelsRoot);
         return Task.CompletedTask;
     }
 
@@ -466,10 +480,13 @@ internal sealed class AsrPipeline : IDisposable
             Text = c.Text,
             Zh = c.Zh,
         }).ToList() ?? [];
+        var seedCoveredThrough = cues.Count == 0 ? 0d : cues.Max(static c => c.End);
         var lastFlush = DateTime.UtcNow;
         var lastIncrementalFlush = DateTime.UtcNow;
         var incrementalSanitizeFrom = 0;
         var cleanFrom = 0;
+        Task? warmupTask = null;
+        WhisperProcessor? processor = null;
 
         async Task FlushSourceAsync(bool incremental)
         {
@@ -497,22 +514,30 @@ internal sealed class AsrPipeline : IDisposable
         {
             await EnsureAsrModelAsync(ct).ConfigureAwait(false);
             var modelPath = AsrModelStore.TurboPath(_modelsRoot);
+            var whisperLang = WhisperLanguageCodes.MapToWhisper(job.Language);
             await _factoryGate.WaitAsync(ct).ConfigureAwait(false);
             try
             {
                 EnsureFactory(modelPath);
+                processor = BuildProcessor(whisperLang);
             }
             finally
             {
                 _factoryGate.Release();
             }
 
+            if (processor is null)
+                throw new InvalidOperationException("asr processor missing");
+
             // Prefer playing mpv duration — skips a second mpv spawn and avoids the 3600s probe sentinel
             // overrunning short files. Live GetLiveDurationSec can extend if mpv revises length later.
+            // Compile Vulkan pipelines beside duration resolve / the first demux.
+            // Warm-up does not open the media file; awaiting it first only delays the first cue.
+            // One processor for warmup and every window — disposing it per window rebuilds the context.
+            warmupTask = WarmUpGpuIfNeededAsync(processor, job.OnWhisperGpuHold, ct);
             var duration = await ResolveJobDurationAsync(job, ct).ConfigureAwait(false);
-            var whisperLang = WhisperLanguageCodes.MapToWhisper(job.Language);
             // Shared Core planner (AlignRestartStart) — same grid as Engine WhisperAsrRunner.
-            var session = new VodAsrSessionCursor(job.StartFromSeconds, duration);
+            var session = new VodAsrSessionCursor(job.StartFromSeconds, duration, alignRestart: job.AlignRestart);
             if (session.Cursor > 0.5)
             {
                 _log(Loc.Format("Main.Status.AsrFromPlayhead", MediaTimeFormat.Format(session.Cursor)));
@@ -520,6 +545,41 @@ internal sealed class AsrPipeline : IDisposable
             }
 
             var lastExtractRetryStart = double.NaN;
+            var loggedCoveredSkip = false;
+            var mediaExtractPath = string.IsNullOrWhiteSpace(job.ExtractMediaPath)
+                ? job.MediaPath
+                : job.ExtractMediaPath;
+            var extractPath = mediaExtractPath;
+            // Never await a full-track sidecar before the first windows — that remux reads the
+            // playing file for tens of seconds and hitchs VO. Kick it only after the first extract
+            // and when the cursor already leads the playhead; switch subsequent refills when ready.
+            Task<string?>? sidecarTask = null;
+            var sidecarStarted = false;
+            var sidecarApplied = false;
+            if (!AsrFfmpegExtract.IsAvailable()
+                && AsrFfmpegExtract.CanExtract(extractPath, job.HttpHeaders))
+            {
+                PlayerLog.WriteEngine(
+                    "ASR extract · no ffmpeg — using libmpv on media path (may hitch playback); run tools/fetch-ffmpeg.ps1");
+            }
+            else if (AsrFfmpegExtract.IsAvailable()
+                     && AsrFfmpegExtract.CanExtract(extractPath, job.HttpHeaders))
+            {
+                // Cache hit is cheap (stat only) — use it immediately without a remux wait.
+                var cachedSidecar = AsrAudioSidecar.TryGetCached(extractPath, job.HttpHeaders);
+                if (!string.IsNullOrWhiteSpace(cachedSidecar))
+                {
+                    extractPath = cachedSidecar!;
+                    sidecarApplied = true;
+                    _status(Loc.Format("Main.Status.AsrAudioReady", 0));
+                    _log("ASR audio · sidecar cache hit");
+                }
+            }
+
+            // Do not overlap extract with Whisper. Prefetch a longer PCM block and slice
+            // windows from it so catch-up does not re-open the extract source every short window.
+            using var audioCache = new AsrAudioRangeCache();
+
             while (true)
             {
                 ct.ThrowIfCancellationRequested();
@@ -529,11 +589,50 @@ internal sealed class AsrPipeline : IDisposable
                 // mpv often reports a short demux estimate at open, then grows — keep covering the tail.
                 TryExtendDuration(job, ref duration);
 
-                if (!session.TryPeek(duration, out var chunk))
+                if (!session.TryPeek(duration, out var chunk, playheadSeconds: ReadPlayhead(job)))
                     break;
+
+                if (!sidecarApplied && sidecarTask is { IsCompleted: true })
+                {
+                    try
+                    {
+                        var ready = sidecarTask.Status == TaskStatus.RanToCompletion
+                            ? sidecarTask.Result
+                            : null;
+                        if (!string.IsNullOrWhiteSpace(ready))
+                        {
+                            extractPath = ready!;
+                            sidecarApplied = true;
+                            audioCache.Invalidate();
+                            _status(Loc.Format("Main.Status.AsrAudioReady", 0));
+                            _log("ASR audio · switched to sidecar");
+                        }
+                        else
+                            sidecarApplied = true; // failed / null — do not retry every window
+                    }
+                    catch (Exception ex)
+                    {
+                        sidecarApplied = true;
+                        _log("ASR audio · sidecar unavailable · " + ex.Message);
+                    }
+                }
 
                 var start = chunk.Start;
                 var len = chunk.Length;
+                if (PartialAsrRestart.WindowAlreadyCovered(start, len, seedCoveredThrough, job.StartFromSeconds))
+                {
+                    if (!loggedCoveredSkip)
+                    {
+                        loggedCoveredSkip = true;
+                        _log($"ASR skip covered through {seedCoveredThrough:0.#}s");
+                    }
+
+                    if (session.WouldStall(chunk))
+                        break;
+                    session.Commit(chunk);
+                    continue;
+                }
+
                 var pct = duration > 1
                     ? Math.Clamp((int)Math.Round(100.0 * (start + len) / duration), 1, 99)
                     : 1;
@@ -545,18 +644,40 @@ internal sealed class AsrPipeline : IDisposable
                 incrementalSanitizeFrom = cleanFrom;
                 try
                 {
+                    var chunkSw = Stopwatch.StartNew();
+                    long extractMs;
                     try
                     {
-                        var extractPath = string.IsNullOrWhiteSpace(job.ExtractMediaPath)
-                            ? job.MediaPath
-                            : job.ExtractMediaPath;
-                        wav = await AsrAudioExtract.ExtractWavAsync(
+                        wav = await audioCache.GetWindowWavAsync(
                                 extractPath,
                                 start,
                                 len,
                                 ct,
                                 job.HttpHeaders)
                             .ConfigureAwait(false);
+                        extractMs = chunkSw.ElapsedMilliseconds;
+                        // Yield so D3D11 / hwdec can recover after disk or GPU pressure from extract.
+                        if (extractMs >= 50)
+                            await Task.Delay(extractMs >= 400 ? 48 : 24, ct).ConfigureAwait(false);
+
+                        // Remux aside only with a healthy buffer. Idle-priority copy still shares the
+                        // disk with playback — never start it during catch-up or before the first window.
+                        if (!sidecarStarted
+                            && !sidecarApplied
+                            && AsrFfmpegExtract.CanExtract(mediaExtractPath, job.HttpHeaders)
+                            && AsrFfmpegExtract.IsAvailable())
+                        {
+                            var playhead = ReadPlayhead(job);
+                            var ahead = playhead is double ph && double.IsFinite(ph)
+                                ? session.Cursor - ph
+                                : AdaptiveChunkPolicy.SteadyGapSec;
+                            if (ahead >= AdaptiveChunkPolicy.SteadyGapSec)
+                            {
+                                sidecarStarted = true;
+                                sidecarTask = AsrAudioSidecar.EnsureAsync(mediaExtractPath, ct, job.HttpHeaders);
+                                PlayerLog.WriteEngine("ASR extract · audio sidecar build started (buffered)");
+                            }
+                        }
                     }
                     catch (OperationCanceledException)
                     {
@@ -581,11 +702,14 @@ internal sealed class AsrPipeline : IDisposable
                         break;
                     }
 
+                    chunkSw.Restart();
+
                     // TEN VAD: skip Whisper on near-silent windows (live + VOD share this path).
                     if (_settings.TenVadEnabled && ShouldSkipSilentWindow(wav, start, len))
                     {
                         AsrAudioExtract.TryDeleteTemp(wav);
                         wav = null;
+                        _log($"ASR window {start:0.#}s+{len:0.#}s · extract={extractMs}ms · vad-skip");
                         await FlushSourceAsync(incremental: false).ConfigureAwait(false);
                         if (session.WouldStall(chunk))
                             break;
@@ -593,11 +717,18 @@ internal sealed class AsrPipeline : IDisposable
                         continue;
                     }
 
+                    var cuesBefore = cues.Count;
+                    var flushedThisWindow = false;
+                    if (warmupTask is { IsCompleted: false })
+                        await warmupTask.ConfigureAwait(false);
+                    await HoldWhisperGpuAsync(job.OnWhisperGpuHold, ct).ConfigureAwait(false);
                     await _factoryGate.WaitAsync(ct).ConfigureAwait(false);
+                    var prevPriority = Thread.CurrentThread.Priority;
                     try
                     {
+                        try { Thread.CurrentThread.Priority = ThreadPriority.BelowNormal; }
+                        catch { /* ignore */ }
                         await using var stream = File.OpenRead(wav);
-                        await using var processor = BuildProcessor(whisperLang);
                         // Later windows re-decode the overlap tail of the previous window — drop those cues.
                         var overlapFloor = chunk.OverlapFloor;
                         await foreach (var seg in processor.ProcessAsync(stream, ct).ConfigureAwait(false))
@@ -615,14 +746,20 @@ internal sealed class AsrPipeline : IDisposable
                             if (TryTokenBounds(seg, start, out var tokStart, out var tokEnd, out words))
                             {
                                 // Tighten segment bounds from token stamps (still within the segment).
-                                segStart = Math.Clamp(tokStart - start, seg.Start.TotalSeconds, seg.End.TotalSeconds);
-                                segEnd = Math.Clamp(tokEnd - start, segStart + 0.05, seg.End.TotalSeconds);
+                                // Use TimeClamp — Math.Clamp throws when start+minDur exceeds seg end (float dust).
+                                var segLo = seg.Start.TotalSeconds;
+                                var segHi = Math.Max(segLo, seg.End.TotalSeconds);
+                                segStart = TransubPlayer.Core.Timing.TimeClamp.Sec(tokStart - start, segLo, segHi);
+                                segEnd = TransubPlayer.Core.Timing.TimeClamp.EndSec(
+                                    tokEnd - start, segStart, segHi, minDur: 0.05);
                             }
 
                             var cueStart = start + segStart;
                             if (cueStart < overlapFloor - 0.05) continue;
                             var cueEnd = start + segEnd;
                             if (cueEnd <= cueStart + 0.04) cueEnd = cueStart + 0.2;
+                            if (!PartialAsrRestart.KeepRecognizedCue(cueEnd, seedCoveredThrough, job.StartFromSeconds))
+                                continue;
                             cues.Add(new Cue
                             {
                                 Index = cues.Count + 1,
@@ -632,23 +769,39 @@ internal sealed class AsrPipeline : IDisposable
                                 Words = words,
                             });
 
-                            var now = DateTime.UtcNow;
-                            if ((now - lastIncrementalFlush).TotalSeconds >= 4)
+                            var sinceFlush = (DateTime.UtcNow - lastIncrementalFlush).TotalSeconds;
+                            if (AsrIncrementalFlush.ShouldFlush(flushedThisWindow, sinceFlush))
                             {
-                                lastIncrementalFlush = now;
+                                flushedThisWindow = true;
+                                lastIncrementalFlush = DateTime.UtcNow;
                                 await FlushSourceAsync(incremental: true).ConfigureAwait(false);
                             }
                         }
                     }
                     finally
                     {
+                        try { Thread.CurrentThread.Priority = prevPriority; }
+                        catch { /* ignore */ }
                         _factoryGate.Release();
                     }
 
-                    // Cheap PCM timing polish while the extract WAV is still available.
+                    // Let Present/hwdec breathe after a Vulkan Whisper window on the same GPU.
+                    // Longer windows saturate the queue harder — give the VO a full frame or two.
+                    var presentYieldMs = len >= 60 ? 64 : len >= 20 ? 48 : 32;
+                    await Task.Delay(presentYieldMs, ct).ConfigureAwait(false);
+
+                    _log($"ASR window {start:0.#}s+{len:0.#}s · extract={extractMs}ms · whisper={chunkSw.ElapsedMilliseconds}ms · cues+={cues.Count - cuesBefore}");
+
+                    // Flush while the GPU flag is still set so this kick does not start llama on GPU.
+                    // The flag drops after that; the next extract does not bring llama back.
+                    // Save the window start before flush — flush advances cleanFrom to the end,
+                    // and polish would otherwise see an empty range.
+                    var polishFrom = cleanFrom;
+                    await FlushSourceAsync(incremental: false).ConfigureAwait(false);
+                    Volatile.Write(ref _whisperGpuHold, 0);
                     CueTimingPolishBridge.TryPolishWindowCues(
                         cues,
-                        cleanFrom,
+                        polishFrom,
                         wav,
                         start,
                         len,
@@ -666,6 +819,24 @@ internal sealed class AsrPipeline : IDisposable
                 if (session.WouldStall(chunk))
                     break;
                 session.Commit(chunk);
+
+                // After the first windows land, build an audio sidecar in the background so later
+                // extracts stop touching the playing file. Do not block first-cue latency on remux.
+                if (!sidecarStarted
+                    && !sidecarApplied
+                    && AsrFfmpegExtract.IsAvailable()
+                    && AsrFfmpegExtract.CanExtract(mediaExtractPath, job.HttpHeaders))
+                {
+                    var playhead = ReadPlayhead(job) ?? 0;
+                    var ahead = session.Cursor - playhead;
+                    if (session.WindowIndex >= 1 || ahead >= AdaptiveChunkPolicy.CatchUpGapSec)
+                    {
+                        sidecarStarted = true;
+                        _status(Loc.Get("Main.Status.AsrPreparingAudio"));
+                        _log("ASR audio · sidecar remux started (background)");
+                        sidecarTask = AsrAudioSidecar.EnsureAsync(mediaExtractPath, ct, job.HttpHeaders);
+                    }
+                }
 
                 if ((DateTime.UtcNow - lastFlush).TotalMilliseconds > 800)
                 {
@@ -693,6 +864,15 @@ internal sealed class AsrPipeline : IDisposable
         }
         finally
         {
+            if (warmupTask is not null)
+            {
+                try { await warmupTask.ConfigureAwait(false); }
+                catch { /* observe fault / release the factory gate before the next job */ }
+            }
+
+            Volatile.Write(ref _whisperGpuHold, 0);
+            try { processor?.Dispose(); } catch { /* ignore */ }
+
             if (string.Equals(_jobId, jobId, StringComparison.Ordinal))
                 _jobId = null;
         }
@@ -745,7 +925,11 @@ internal sealed class AsrPipeline : IDisposable
         if (_factory is not null
             && string.Equals(_loadedModelPath, modelPath, StringComparison.OrdinalIgnoreCase)
             && _factoryGpu == preferGpu)
+        {
+            _status(Loc.Get("Main.Status.AsrModelCached"));
+            _log("ASR model · cached · " + Path.GetFileName(modelPath));
             return;
+        }
 
         if (AsrRuntime.NeedsRestartForGpu(_settings))
         {
@@ -770,12 +954,19 @@ internal sealed class AsrPipeline : IDisposable
             UseGpu = preferGpu,
             GpuDevice = gpuDevice,
         };
+        var modelName = Path.GetFileName(modelPath);
+        _status(Loc.Get("Main.Status.AsrLoadingModel"));
+        _log($"ASR model · loading · {modelName} · gpu={(preferGpu ? "yes" : "no")}");
+        var loadSw = Stopwatch.StartNew();
         _factory = WhisperFactory.FromPath(modelPath, options);
         _loadedModelPath = modelPath;
         _factoryGpu = preferGpu;
+        loadSw.Stop();
 
         var loaded = AsrRuntime.LoadedLibraryLabel();
         var threads = AsrRuntime.ResolveThreadCount(preferGpu && AsrRuntime.IsGpuLibraryLoaded());
+        _status(Loc.Format("Main.Status.AsrModelLoaded", modelName, loadSw.ElapsedMilliseconds));
+        _log(Loc.Format("Main.Status.AsrModelLoaded", modelName, loadSw.ElapsedMilliseconds));
         _log(Loc.Format("Main.Status.AsrRuntimeLoaded", loaded, threads));
         try
         {
@@ -870,11 +1061,11 @@ internal sealed class AsrPipeline : IDisposable
             var s = tok.Start * 0.01;
             var e = tok.End * 0.01;
             if (!(e > s) || e <= 0) continue;
-            // Keep within the segment island.
+            // Keep within the segment island (TimeClamp: avoid Math.Clamp min>max crash).
             var segLo = seg.Start.TotalSeconds;
             var segHi = Math.Max(segLo + 0.05, seg.End.TotalSeconds);
-            s = Math.Clamp(s, segLo, segHi);
-            e = Math.Clamp(e, s + 0.01, segHi);
+            s = TransubPlayer.Core.Timing.TimeClamp.Sec(s, segLo, segHi);
+            e = TransubPlayer.Core.Timing.TimeClamp.EndSec(e, s, segHi, minDur: 0.01);
             t0 ??= s;
             t1 = e;
             list ??= new List<TransubPlayer.Core.Timing.WordStamp>(Math.Min(tokens.Length, 48));
@@ -912,12 +1103,83 @@ internal sealed class AsrPipeline : IDisposable
         return false;
     }
 
+    private async Task WarmUpGpuIfNeededAsync(
+        WhisperProcessor processor,
+        Func<bool, CancellationToken, Task>? onHold,
+        CancellationToken ct)
+    {
+        if (_gpuWarmed || !_factoryGpu || !AsrRuntime.IsGpuLibraryLoaded() || _factory is null)
+            return;
+
+        await HoldWhisperGpuAsync(onHold, ct).ConfigureAwait(false);
+        try
+        {
+            await _factoryGate.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                if (_gpuWarmed || _factory is null) return;
+                await AsrGpuWarmup.RunAsync(
+                        processor,
+                        _log,
+                        _status,
+                        Loc.Get("Main.Status.AsrGpuWarming"),
+                        ct)
+                    .ConfigureAwait(false);
+                _gpuWarmed = true;
+            }
+            finally
+            {
+                _factoryGate.Release();
+            }
+        }
+        finally
+        {
+            Volatile.Write(ref _whisperGpuHold, 0);
+        }
+    }
+
+    private static double? ReadPlayhead(AsrJobRequest job)
+    {
+        if (job.GetPlayheadSec is null)
+            return null;
+        try
+        {
+            var pos = job.GetPlayheadSec();
+            return double.IsFinite(pos) ? pos : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Mark Whisper as occupying the GPU, then let the host move MT off the device.</summary>
+    private async Task HoldWhisperGpuAsync(Func<bool, CancellationToken, Task>? onHold, CancellationToken ct)
+    {
+        Volatile.Write(ref _whisperGpuHold, 1);
+        if (onHold is null)
+            return;
+        try
+        {
+            await onHold(true, ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _log("ASR GPU hold: " + ex.Message);
+        }
+    }
+
     private void ReleaseModel()
     {
         try { _factory?.Dispose(); } catch { /* ignore */ }
         _factory = null;
         _loadedModelPath = null;
         _factoryGpu = false;
+        _gpuWarmed = false;
     }
 
     /// <summary>

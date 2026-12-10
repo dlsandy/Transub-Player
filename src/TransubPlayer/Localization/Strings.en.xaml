@@ -104,7 +104,6 @@
     <sys:String x:Key="Str.FavoriteName.NameRequired">Enter a display name</sys:String>
     <sys:String x:Key="Str.FavoriteName.RenameTitle">Rename favorite</sys:String>
     <sys:String x:Key="Str.Main.Status.Ready">Drop or open a video to play; subtitles will catch up</sys:String>
-    <sys:String x:Key="Str.Main.Status.ViewLogTip">Click to view engine log</sys:String>
     <sys:String x:Key="Str.Main.Status.Opening">Opening video…</sys:String>
     <sys:String x:Key="Str.Main.Opening.Title">Opening video</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.ConnectingEngine">Connecting recognition engine</sys:String>
@@ -114,6 +113,8 @@
     <sys:String x:Key="Str.Main.Bootstrap.PreparingTranslate">Preparing translation model</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.LoadingCache">Loading subtitles</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.StartingAsr">Starting source extraction</sys:String>
+    <sys:String x:Key="Str.Main.Bootstrap.LoadingAsrModel">Loading speech model</sys:String>
+    <sys:String x:Key="Str.Main.Bootstrap.PreparingAudio">Preparing audio for recognition</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.GeneratingSource">Generating source subtitles</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.SourceProgress">Ready through {0}</sys:String>
     <sys:String x:Key="Str.Main.Bootstrap.FirstCueEta">First subtitle in about {0}s</sys:String>
@@ -189,6 +190,7 @@ Choose Yes to download now. Cancel keeps playback without live subtitles; you ca
     <sys:String x:Key="Str.Main.Menu.FileAssociation">File associations…</sys:String>
     <sys:String x:Key="Str.Main.Menu.About">About</sys:String>
     <sys:String x:Key="Str.Main.Menu.Support">Support the project…</sys:String>
+    <sys:String x:Key="Str.Main.Menu.EngineLog">Engine log</sys:String>
     <sys:String x:Key="Str.Main.Menu.CheckUpdate">Check for updates</sys:String>
     <sys:String x:Key="Str.Main.Menu.Exit">Exit</sys:String>
     <sys:String x:Key="Str.Main.Tray.Show">Show window</sys:String>
@@ -525,6 +527,15 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceRestart">Recognition GPU changed · re-extracting…</sys:String>
     <sys:String x:Key="Str.Main.Osd.AsrGpuDeviceSaved">Recognition GPU saved · applies when you open a file</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrRuntimeLoaded">ASR runtime: {0} · threads {1}</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrGpuWarming">Preparing GPU for recognition…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrLoadingModel">Loading speech model into GPU/RAM…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrModelLoaded">Speech model loaded · {0} · {1} ms</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrModelCached">Speech model ready</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrPreparingAudio">Preparing recognition audio (isolated from playback)…</sys:String>
+    <sys:String x:Key="Str.Main.Status.AsrAudioReady">Recognition audio ready · {0} ms</sys:String>
+    <sys:String x:Key="Str.Main.Status.EngineStarting">Starting recognition engine…</sys:String>
+    <sys:String x:Key="Str.Main.Status.EngineReady">Recognition engine ready</sys:String>
+    <sys:String x:Key="Str.Main.Status.MtWaitingHealthy">Waiting for translation model… {0}s</sys:String>
     <sys:String x:Key="Str.Main.Status.AsrGpuNeedsRestart">CPU ASR library already loaded · restart the player to use Vulkan (GPU)</sys:String>
     <sys:String x:Key="Str.Settings.Advanced.EmbeddedStatus">Embedded ASR · {0} · models {1}</sys:String>
     <sys:String x:Key="Str.Wizard.Engine.EmbeddedIntro">Speech recognition is built into the player. Download whisper turbo (~1.6 GB) on first use.</sys:String>
@@ -943,7 +954,7 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Status.SessionSensed">sensed {0}</sys:String>
     <sys:String x:Key="Str.Main.Status.FallbackSource.Mt">Showing source · translation failed or not ready (press 1 to retry layout)</sys:String>
     <sys:String x:Key="Str.Main.Status.SwitchToSource">Showing source · translation continues in background</sys:String>
-    <sys:String x:Key="Str.Main.Status.WaitFirstZhEnabled">Enabled: wait ~1 minute of translation before play next time</sys:String>
+    <sys:String x:Key="Str.Main.Status.WaitFirstZhEnabled">Enabled: wait for the first translation batch before play next time</sys:String>
     <sys:String x:Key="Str.Main.Status.SubDelayHint">Out of sync? Use Z / X to nudge ±0.5s</sys:String>
     <sys:String x:Key="Str.Main.Osd.StartPreview">Starting source extraction</sys:String>
     <sys:String x:Key="Str.Main.Osd.PresetMatched">Source language: {0}</sys:String>
@@ -1075,7 +1086,7 @@ Continue?</sys:String>
     <sys:String x:Key="Str.Main.Osd.SubDelayHint">Z / X nudge subtitles ±0.5s</sys:String>
     <sys:String x:Key="Str.Main.Osd.WaitFirstZhOffer" xml:space="preserve">Subtitles lag behind the video.
 
-Wait for about 1 minute of translation before auto-play next time?
+Wait for the first translation batch before auto-play next time?
 (You can change this under Settings → General)</sys:String>
     <sys:String x:Key="Str.Main.Osd.ExternalSubTip">Sidecar loaded · tap 「Use source extraction」</sys:String>
     <sys:String x:Key="Str.Main.Status.Build.OffExisting">Subtitles off · switch to source extraction from menu</sys:String>
@@ -1160,6 +1171,8 @@ picture enhance E · stream quality Q · speed [ / ] · fullscreen F/F11/Enter �
     <sys:String x:Key="Str.Settings.Subtitle.PreviewSample">Sample subtitle 示例字幕</sys:String>
     <sys:String x:Key="Str.Settings.Subtitle.PreviewHint">Approximate look while adjusting size, outline, and margin (mpv renders the real output).</sys:String>
     <sys:String x:Key="Str.Settings.PreferExternal">Prefer sidecar subtitles (.srt / .ass)</sys:String>
+    <sys:String x:Key="Str.Settings.SaveSubtitleBesideVideo">Save subtitles next to the video when ASR finishes</sys:String>
+    <sys:String x:Key="Str.Settings.SaveSubtitleBesideVideo.Hint">Writes source / translated .srt beside the media; off keeps preview cache only.</sys:String>
     <sys:String x:Key="Str.Settings.AutoPreview">Auto ASR when no sidecar</sys:String>
     <sys:String x:Key="Str.Settings.Translate">Enable translation (source first if no model)</sys:String>
     <sys:String x:Key="Str.Settings.TranslateTarget">Translation language</sys:String>
@@ -1234,6 +1247,7 @@ picture enhance E · stream quality Q · speed [ / ] · fullscreen F/F11/Enter �
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging">Re-recognize from playhead when lagging</sys:String>
     <sys:String x:Key="Str.Settings.AutoRestartAsrWhenLagging.Hint">After seeking past generated subs and pausing briefly, restart from the playhead.</sys:String>
     <sys:String x:Key="Str.Settings.WaitZhMinutes">Translation must reach (minutes)</sys:String>
+    <sys:String x:Key="Str.Settings.WaitZhMinutes.Hint">“First batch” = play once any ZH arrives. Longer values are a buffer cap; open-path still releases after about one short window.</sys:String>
     <sys:String x:Key="Str.Settings.WaitZh.DepHint">Needs translation, auto ASR, auto-play, and Translation/Bilingual mode.</sys:String>
     <sys:String x:Key="Str.Settings.FullscreenQuietOsd">Fewer lag prompts in fullscreen</sys:String>
     <sys:String x:Key="Str.Settings.RememberBounds">Remember window size and position</sys:String>

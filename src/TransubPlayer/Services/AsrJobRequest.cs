@@ -19,4 +19,13 @@ internal sealed record AsrJobRequest(
     /// <summary>Resolved play URL when <see cref="MediaPath"/> is a page / handle; defaults to MediaPath.</summary>
     string? ExtractMediaPath = null,
     /// <summary>HTTP headers for headless mpv extract (Referer / UA / Cookie).</summary>
-    IReadOnlyDictionary<string, string>? HttpHeaders = null);
+    IReadOnlyDictionary<string, string>? HttpHeaders = null,
+    /// <summary>VOD restarts step back one overlap. Live slices already pass the exact window start.</summary>
+    bool AlignRestart = true,
+    /// <summary>Playing clock. Null keeps the batch schedule (short first window, then steady).</summary>
+    Func<double>? GetPlayheadSec = null,
+    /// <summary>
+    /// Called with true before warmup / Whisper inference so the host can move MT off the GPU.
+    /// Not called on the way back down — MT stays on CPU until the job ends, to avoid restarting llama every window.
+    /// </summary>
+    Func<bool, CancellationToken, Task>? OnWhisperGpuHold = null);

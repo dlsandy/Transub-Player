@@ -163,7 +163,8 @@ internal sealed class LiveAsrSession : ILiveAsrSession
                         StartFromSeconds: start,
                         KnownDurationSec: start + len,
                         ExtractMediaPath: extractPath,
-                        HttpHeaders: request.HttpHeaders);
+                        HttpHeaders: request.HttpHeaders,
+                        AlignRestart: false);
 
                     var ok = await _engine.RunJobAndWaitAsync(job, ct).ConfigureAwait(false);
                     if (!ok)

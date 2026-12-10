@@ -4,9 +4,32 @@ using TransubPlayer.Localization;
 
 namespace TransubPlayer.Services;
 
-/// <summary>Extract 16 kHz mono PCM WAV via in-process libmpv (no bundled ffmpeg / mpv.exe).</summary>
+/// <summary>
+/// Extract 16 kHz mono PCM WAV for Whisper.
+/// Prefers ffmpeg (separate process / audio sidecar) so playback libmpv is not demux-contended;
+/// falls back to in-process headless libmpv when ffmpeg is unavailable.
+/// </summary>
 internal static class AsrAudioExtract
 {
+    /// <summary>Serialize extracts / sidecar builds so they never open the media beside each other.</summary>
+    private static readonly SemaphoreSlim ExtractGate = new(1, 1);
+
+    /// <summary>Run disk-heavy ASR audio work under the shared extract gate (window extract + sidecar).</summary>
+    internal static async Task<T> WithExtractGateAsync<T>(
+        Func<CancellationToken, Task<T>> work,
+        CancellationToken ct)
+    {
+        await ExtractGate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            return await work(ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            ExtractGate.Release();
+        }
+    }
+
     /// <summary>Sentinel when duration probe fails (libmpv unavailable / no duration).</summary>
     internal const double FallbackDurationSec = 3600;
 
@@ -21,6 +44,7 @@ internal static class AsrAudioExtract
         var dll = MpvLocator.Find()
             ?? throw new InvalidOperationException(Loc.Get("Main.Status.MpvMissing"));
 
+        await ExtractGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             var sec = await LibmpvHeadless.ProbeDurationAsync(mediaPath, dll, httpHeaders, ct)
@@ -37,6 +61,10 @@ internal static class AsrAudioExtract
             PlayerLog.WriteEngine($"ASR duration probe failed; assuming {FallbackDurationSec:0}s · {ex.Message}");
             return FallbackDurationSec;
         }
+        finally
+        {
+            ExtractGate.Release();
+        }
 
         PlayerLog.WriteEngine($"ASR duration probe failed; assuming {FallbackDurationSec:0}s");
         return FallbackDurationSec;
@@ -49,15 +77,36 @@ internal static class AsrAudioExtract
         CancellationToken ct,
         IReadOnlyDictionary<string, string>? httpHeaders = null)
     {
-        var dll = MpvLocator.Find()
-            ?? throw new InvalidOperationException(Loc.Get("Main.Status.MpvMissing"));
-
         var wav = Path.Combine(
             Path.GetTempPath(),
             "transub-asr-" + Guid.NewGuid().ToString("N") + ".wav");
 
+        await ExtractGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
+            if (AsrFfmpegExtract.CanExtract(mediaPath, httpHeaders) && AsrFfmpegExtract.IsAvailable())
+            {
+                try
+                {
+                    await AsrFfmpegExtract.ExtractWavAsync(mediaPath, wav, startSec, durationSec, ct)
+                        .ConfigureAwait(false);
+                    return wav;
+                }
+                catch (OperationCanceledException)
+                {
+                    TryDeleteTemp(wav);
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    PlayerLog.WriteEngine("ASR ffmpeg extract failed · fallback libmpv · " + ex.Message);
+                    TryDeleteTemp(wav);
+                }
+            }
+
+            var dll = MpvLocator.Find()
+                ?? throw new InvalidOperationException(Loc.Get("Main.Status.MpvMissing"));
+
             await LibmpvHeadless.ExtractWavAsync(
                     mediaPath, wav, startSec, durationSec, dll, httpHeaders, ct)
                 .ConfigureAwait(false);
@@ -75,6 +124,10 @@ internal static class AsrAudioExtract
             throw new InvalidOperationException(string.IsNullOrWhiteSpace(detail)
                 ? Loc.Get("AsrAudioExtract.Failed")
                 : Loc.Format("AsrAudioExtract.FailedDetail", detail));
+        }
+        finally
+        {
+            ExtractGate.Release();
         }
     }
 

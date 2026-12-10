@@ -30,7 +30,7 @@
   <img src="docs/images/cover.jpg" alt="Transub Player — 再生しながら二言語字幕を表示" width="900">
 </p>
 
-> Transub Player 字幕プレーヤー · **2.x**（現在 [2.0.0-alpha.1](CHANGELOG.ja.md)）· Windows  
+> Transub Player 字幕プレーヤー · **2.x**（現在 [2.0.0](CHANGELOG.ja.md)）· Windows  
 
 > [GitHub](https://github.com/dlsandy/Transub-Player/releases) または [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases) からインストーラーまたはポータブル版をダウンロード。アプリ内の「更新を確認」からもアップグレードできます。
 
@@ -46,7 +46,6 @@
 | **画質強化** | `E` でオフ / 軽量 / 強化（シャープ・デバンド・高品質スケール）；調色と併用可 |
 | **本格ライブ認識** | 配信 / 開放ストリーム / 画面キャプチャのローリング ASR（OFF 可）；任意で TEN VAD |
 | **プロセス内 libmpv** | Windows は D3D11 でプロセス内描画、`mpv.exe` 起動なし；終了できれい |
-| **macOS（近日公開）** | Apple Silicon 版の開発は終盤。後続バージョンで公開予定；Intel / Rosetta 非対応 |
 
 ---
 
@@ -135,7 +134,7 @@
 
 | 層 | 技術 |
 | --- | --- |
-| シェル | Windows：WPF（macOS SwiftUI シェルは後続バージョンで公開） |
+| シェル | Windows：WPF |
 | 映像描画 | プロセス内 libmpv（Windows D3D11） |
 | 音声認識 | 内蔵 Whisper（whisper.cpp / GGML turbo、必要時にダウンロード） |
 | 翻訳 | llama-server + Hy-MT GGUF（必要時） |
@@ -171,13 +170,6 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 
 ---
 
-## macOS（後続バージョンで公開）
-
-Apple Silicon（`osx-arm64`）版の開発は終盤にあり、後続バージョンで正式公開予定です。Intel Mac / Rosetta は非対応。  
-開発・セルフテスト：[apps/TransubPlayerMac/README.md](apps/TransubPlayerMac/README.md) · [DEV.md](apps/TransubPlayerMac/DEV.md)。
-
----
-
 ## システム要件
 
 - Windows 10 / 11（64 ビット）
@@ -193,6 +185,17 @@ Apple Silicon（`osx-arm64`）版の開発は終盤にあり、後続バージ�
 - 翻訳モデルがなくても、原文字幕で視聴を続けられます
 - シーン調色は初期オフ；調色パネルで手動 ON（任意で「開くときに有効」）；好み / 強度は作品ごとに記憶可
 - 終了すると、プレーヤーが起動した関連プロセスも一緒に終了し、裏でリソースを占有しません
+
+---
+
+## プロジェクトを支援
+
+Transub Player は無料のローカルプレーヤーです。役に立った場合は、継続的な保守を次の方法で支えてください：
+
+- **[愛発電で支援](https://afdian.com/order/create?user_id=67555ba68b0411f1839e5254001e7c00&remark=&affiliate_code=)**（任意）——アプリメニューの「プロジェクトを支援…」と同じ入口です
+- リポジトリに [Star](https://github.com/dlsandy/Transub-Player)、Issue / PR、または必要な人への共有
+
+スポンサーは任意です。しなくても機能は制限されず、しても追加機能は付きません。[Transub](https://www.transub.cc) Pro とは別です。
 
 ---
 

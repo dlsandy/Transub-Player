@@ -325,15 +325,17 @@ internal sealed class MpvPlayer : IDisposable
     {
         if (_core is null || string.IsNullOrWhiteSpace(_currentSub)) return;
         var path = _currentSub;
+        // Prefer in-place reload — remove+add briefly stalls the VO and reads as a hitch
+        // when ASR/MT flushes rewrite display.srt every few seconds.
+        if (_core.TryCommand("sub-reload"))
+            return;
+
         _core.Command("sub-remove");
         if (!_core.TryCommand("sub-add", path, "select"))
         {
-            if (!_core.TryCommand("sub-reload"))
-            {
-                Log?.Invoke("mpv 字幕重载失败 · " + Path.GetFileName(path));
-                _currentSub = null;
-                return;
-            }
+            Log?.Invoke("mpv 字幕重载失败 · " + Path.GetFileName(path));
+            _currentSub = null;
+            return;
         }
 
         _currentSub = path;
@@ -1107,7 +1109,7 @@ internal sealed class MpvPlayer : IDisposable
         return ok;
     }
 
-    private static string NormalizeHwDec(string? raw)
+    internal static string NormalizeHwDec(string? raw)
     {
         var key = (raw ?? "auto").Trim().ToLowerInvariant();
         return key switch

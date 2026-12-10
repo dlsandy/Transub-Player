@@ -37,10 +37,33 @@ public class VodAsrSessionCursorTests
         var session = new VodAsrSessionCursor(0, duration: 40);
         Assert.True(session.TryPeek(40, out var first));
         session.Commit(first);
-        // After first 30s window, next would stall on duration 40 with overlap.
+        // After first short window, next would stall on duration 40 with overlap.
         // Grow duration so another steady window fits.
         Assert.True(session.TryPeek(200, out var second));
         Assert.Equal(1, second.WindowIndex);
         Assert.Equal(AdaptiveChunkPolicy.SteadyChunkSec, second.Length);
+    }
+
+    [Fact]
+    public void Playhead_CatchUpThenCruiseThenSteady()
+    {
+        var session = new VodAsrSessionCursor(0, duration: 400);
+        Assert.True(session.TryPeek(400, out var first, playheadSeconds: 0));
+        Assert.Equal(AdaptiveChunkPolicy.CatchUpChunkSec, first.Length);
+
+        session.Commit(first);
+        // Catch-up window (24s) already clears CatchUpGapSec (15) after one commit.
+        Assert.True(session.TryPeek(400, out var cruise, playheadSeconds: 0));
+        Assert.Equal(AdaptiveChunkPolicy.CruiseChunkSec, cruise.Length);
+        session.Commit(cruise);
+
+        while (session.Cursor < AdaptiveChunkPolicy.SteadyGapSec)
+        {
+            Assert.True(session.TryPeek(400, out var step, playheadSeconds: 0));
+            session.Commit(step);
+        }
+
+        Assert.True(session.TryPeek(400, out var steady, playheadSeconds: 0));
+        Assert.Equal(AdaptiveChunkPolicy.SteadyChunkSec, steady.Length);
     }
 }

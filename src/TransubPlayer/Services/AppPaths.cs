@@ -26,6 +26,21 @@ internal static class AppPaths
     public static string InstallRoot
         => Path.GetFullPath(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
 
+    /// <summary>Path equality for LUT / sidecar menus. Relative and slash variants compare equal.</summary>
+    public static bool SamePath(string? a, string? b)
+    {
+        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b))
+            return false;
+        try
+        {
+            return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     /// <summary>
     /// True when settings/models live next to the exe (portable zip or legacy side-by-side data).
     /// False for Program Files installs (data under LocalAppData).

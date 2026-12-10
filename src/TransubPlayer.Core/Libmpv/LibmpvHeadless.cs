@@ -59,37 +59,140 @@ public static class LibmpvHeadless
         await Task.Run(() =>
         {
             ct.ThrowIfCancellationRequested();
-            using var core = CreateHeadless(dllPath, httpHeaders, network: IsRemote(mediaPath), oneShot: true);
-            core.SetOption("vid", "no");
-            core.SetOption("ao", "pcm");
-            core.SetOption("ao-pcm-file", wavPath);
-            core.SetOption("ao-pcm-waveheader", "yes");
-            core.SetOption("af", "aresample=16000,format=s16");
-            core.SetOption("audio-channels", "mono");
-            if (startSec > 0.05)
-                core.SetOption("start", startSec.ToString("0.###", CultureInfo.InvariantCulture));
-            if (durationSec > 0)
-                core.SetOption("length", durationSec.ToString("0.###", CultureInfo.InvariantCulture));
-            if (IsRemote(mediaPath))
-                core.SetOption("demuxer-readahead-secs", "20");
-
-            core.Initialize();
-            ApplyHttpHeadersAfterInit(core, httpHeaders);
-            if (!core.TryCommand("loadfile", mediaPath, "replace"))
-                throw new InvalidOperationException("libmpv loadfile failed");
-
-            // 50ms polls: allow ~2.5× realtime + margin so slow demux still finishes.
-            var maxIters = durationSec > 0
-                ? Math.Max((int)(durationSec * 50) + 200, 600)
-                : 4800;
-            WaitUntilDone(core, wavPath, minBytes: 1024, maxIters: maxIters, ct);
-            try { core.Command("quit"); } catch { /* ignore */ }
-            // PCM AO may flush the WAV header after eof/quit.
-            WaitForStableSize(wavPath, minBytes: 1024, maxMs: 800, ct);
+            // Stay below the playback/UI threads — same-file demux during ASR otherwise hitchs video.
+            var prevPriority = Thread.CurrentThread.Priority;
+            try
+            {
+                Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+                ExtractWavCore(mediaPath, wavPath, startSec, durationSec, dllPath, httpHeaders, ct);
+            }
+            finally
+            {
+                try { Thread.CurrentThread.Priority = prevPriority; }
+                catch { /* ignore */ }
+            }
         }, ct).ConfigureAwait(false);
 
         if (!File.Exists(wavPath) || new FileInfo(wavPath).Length < 1024)
             throw new InvalidOperationException("wav_extract_failed");
+    }
+
+    private static void ExtractWavCore(
+        string mediaPath,
+        string wavPath,
+        double startSec,
+        double durationSec,
+        string? dllPath,
+        IReadOnlyDictionary<string, string>? httpHeaders,
+        CancellationToken ct)
+    {
+        // Prefer untimed encode (fast). Fall back to ao=pcm + high speed if encode yields nothing
+        // (some libmpv builds reject wav/pcm_s16le encode while pcm AO still works).
+        if (TryExtractWavEncode(mediaPath, wavPath, startSec, durationSec, dllPath, httpHeaders, ct))
+            return;
+
+        TryDeleteQuiet(wavPath);
+        ExtractWavPcmAo(mediaPath, wavPath, startSec, durationSec, dllPath, httpHeaders, ct);
+    }
+
+    private static bool TryExtractWavEncode(
+        string mediaPath,
+        string wavPath,
+        double startSec,
+        double durationSec,
+        string? dllPath,
+        IReadOnlyDictionary<string, string>? httpHeaders,
+        CancellationToken ct)
+    {
+        using var core = CreateHeadless(dllPath, httpHeaders, network: IsRemote(mediaPath), oneShot: true);
+        core.SetOption("vid", "no");
+        core.SetOption("o", wavPath);
+        core.SetOption("of", "wav");
+        core.SetOption("oac", "pcm_s16le");
+        core.SetOption("af", "aresample=16000,format=s16");
+        core.SetOption("audio-channels", "mono");
+        core.SetOption("hr-seek", "yes");
+        ApplyExtractWindow(core, startSec, durationSec, IsRemote(mediaPath));
+
+        core.Initialize();
+        ApplyHttpHeadersAfterInit(core, httpHeaders);
+        if (!core.TryCommand("loadfile", mediaPath, "replace"))
+            return false;
+
+        var expectedBytes = ExpectedPcmWavBytes(durationSec);
+        var maxIters = durationSec > 0
+            ? Math.Clamp((int)(durationSec * 20) + 80, 120, 2400)
+            : 4800;
+        WaitUntilDone(core, wavPath, minBytes: 1024, maxIters: maxIters, ct, expectedBytes);
+        try { core.Command("quit"); } catch { /* ignore */ }
+        WaitForStableSize(wavPath, minBytes: 1024, maxMs: 600, ct);
+        return File.Exists(wavPath) && new FileInfo(wavPath).Length >= 1024;
+    }
+
+    private static void ExtractWavPcmAo(
+        string mediaPath,
+        string wavPath,
+        double startSec,
+        double durationSec,
+        string? dllPath,
+        IReadOnlyDictionary<string, string>? httpHeaders,
+        CancellationToken ct)
+    {
+        using var core = CreateHeadless(dllPath, httpHeaders, network: IsRemote(mediaPath), oneShot: true);
+        core.SetOption("vid", "no");
+        core.SetOption("ao", "pcm");
+        core.SetOption("ao-pcm-file", wavPath);
+        core.SetOption("ao-pcm-waveheader", "yes");
+        core.SetOption("af", "aresample=16000,format=s16");
+        core.SetOption("audio-channels", "mono");
+        // Dump faster than wall-clock so ASR extract does not hitch playback for full window length.
+        core.SetOption("speed", "100");
+        core.SetOption("audio-pitch-correction", "no");
+        core.SetOption("hr-seek", "yes");
+        ApplyExtractWindow(core, startSec, durationSec, IsRemote(mediaPath));
+
+        core.Initialize();
+        ApplyHttpHeadersAfterInit(core, httpHeaders);
+        if (!core.TryCommand("loadfile", mediaPath, "replace"))
+            throw new InvalidOperationException("libmpv loadfile failed");
+
+        var expectedBytes = ExpectedPcmWavBytes(durationSec);
+        // speed=100: finish well under realtime; still allow demux stalls.
+        var maxIters = durationSec > 0
+            ? Math.Clamp((int)(durationSec * 8) + 100, 120, 1200)
+            : 2400;
+        WaitUntilDone(core, wavPath, minBytes: 1024, maxIters: maxIters, ct, expectedBytes);
+        try { core.Command("quit"); } catch { /* ignore */ }
+        WaitForStableSize(wavPath, minBytes: 1024, maxMs: 800, ct);
+    }
+
+    private static void ApplyExtractWindow(
+        LibmpvCore core, double startSec, double durationSec, bool remote)
+    {
+        if (remote)
+            core.SetOption("demuxer-readahead-secs", "8");
+        if (startSec > 0.05)
+            core.SetOption("start", startSec.ToString("0.###", CultureInfo.InvariantCulture));
+        if (durationSec > 0)
+            core.SetOption("length", durationSec.ToString("0.###", CultureInfo.InvariantCulture));
+    }
+
+    private static long ExpectedPcmWavBytes(double durationSec)
+        => durationSec > 0
+            ? 44L + (long)Math.Ceiling(16_000 * durationSec) * 2
+            : 0;
+
+    private static void TryDeleteQuiet(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        catch
+        {
+            // ignore
+        }
     }
 
     public static async Task EncodeAsync(
@@ -177,35 +280,69 @@ public static class LibmpvHeadless
         string outputPath,
         long minBytes,
         int maxIters,
-        CancellationToken ct)
+        CancellationToken ct,
+        long expectedBytes = 0)
     {
         long lastSize = -1;
         var stable = 0;
-        for (var i = 0; i < maxIters; i++)
+        var endFile = false;
+        core.OnEof = () => endFile = true;
+        var info = new FileInfo(outputPath);
+        try
         {
-            ct.ThrowIfCancellationRequested();
-            core.DrainEvents();
-            if (!core.IsAlive) return;
-
-            var eof = core.GetFlag("eof-reached") == true;
-            if (File.Exists(outputPath))
+            for (var i = 0; i < maxIters; i++)
             {
-                var size = new FileInfo(outputPath).Length;
-                if (size >= minBytes)
+                ct.ThrowIfCancellationRequested();
+                core.DrainEvents();
+                if (!core.IsAlive) return;
+
+                // eof-reached often stays false for short --length PCM; end-file still fires for encode/remux.
+                var eof = endFile || core.GetFlag("eof-reached") == true;
+                info.Refresh();
+                if (info.Exists)
                 {
-                    if (size == lastSize) stable++;
-                    else { stable = 0; lastSize = size; }
+                    var size = info.Length;
+                    if (size >= minBytes)
+                    {
+                        if (size == lastSize) stable++;
+                        else { stable = 0; lastSize = size; }
 
-                    // Prefer eof-reached — core-idle is also true while seeking / before playback.
-                    if (stable >= 4 && eof)
-                        return;
+                        if (expectedBytes > 0)
+                        {
+                            // Header / resampler can land a few percent under the nominal PCM size.
+                            if (size >= (long)(expectedBytes * 0.97) && stable >= 2)
+                                return;
+                            if (eof && stable >= 2)
+                                return;
+                            // A 300ms disk pause mid-window used to commit a truncated WAV.
+                            // Only a long stall near the target counts as finished.
+                            if (stable >= 24 && size >= (long)(expectedBytes * 0.90))
+                                return;
+                        }
+                        else if (eof && stable >= 2)
+                        {
+                            // Clip encode / remux: do not finish on a size stall. x264 writes in bursts.
+                            return;
+                        }
+                    }
                 }
+
+                Thread.Sleep(50);
             }
+        }
+        finally
+        {
+            core.OnEof = null;
+        }
 
-            if (eof && stable >= 2)
-                return;
-
-            Thread.Sleep(50);
+        // Timed out. A short stub must not be transcribed as a full window.
+        // Early eof / target-size returns above skip this check, so a real short tail still succeeds.
+        if (expectedBytes > 0)
+        {
+            info.Refresh();
+            var size = info.Exists ? info.Length : 0;
+            if (size < (long)(expectedBytes * 0.50))
+                throw new InvalidOperationException("wav_extract_incomplete");
         }
     }
 

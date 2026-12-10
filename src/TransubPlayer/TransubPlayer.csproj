@@ -15,7 +15,7 @@
     <AssemblyTitle>Transub Player</AssemblyTitle>
     <Version>2.0.0</Version>
     <FileVersion>2.0.0</FileVersion>
-    <InformationalVersion>2.0.0-alpha.1</InformationalVersion>
+    <InformationalVersion>2.0.0</InformationalVersion>
     <Authors>Transub</Authors>
     <Description>本地影片边看边出字幕。成片级字幕请用 Transub。</Description>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>

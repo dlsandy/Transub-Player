@@ -10,11 +10,12 @@ public sealed class VodAsrSessionCursor
     private int _windowIndex;
     private bool _isFirst = true;
 
-    public VodAsrSessionCursor(double startFromSeconds, double duration, double minTailSec = 0.35)
+    public VodAsrSessionCursor(double startFromSeconds, double duration, double minTailSec = 0.35, bool alignRestart = true)
     {
-        _cursor = startFromSeconds > 0.5
-            ? AdaptiveChunkPolicy.AlignRestartStart(startFromSeconds)
-            : 0;
+        if (startFromSeconds > 0.5 && alignRestart)
+            _cursor = AdaptiveChunkPolicy.AlignRestartStart(startFromSeconds);
+        else
+            _cursor = Math.Max(0, startFromSeconds);
         _cursor = Math.Clamp(_cursor, 0, Math.Max(0, duration - minTailSec));
     }
 
@@ -22,7 +23,7 @@ public sealed class VodAsrSessionCursor
     public int WindowIndex => _windowIndex;
     public bool IsFirstWindow => _isFirst;
 
-    public bool TryPeek(double duration, out VodAsrChunk chunk, double minTailSec = 0.35)
+    public bool TryPeek(double duration, out VodAsrChunk chunk, double minTailSec = 0.35, double? playheadSeconds = null)
     {
         var remaining = duration - _cursor;
         if (remaining <= 0.05)
@@ -31,7 +32,7 @@ public sealed class VodAsrSessionCursor
             return false;
         }
 
-        var window = AdaptiveChunkPolicy.WindowForIndex(_windowIndex);
+        var window = AdaptiveChunkPolicy.WindowForPlayhead(_cursor, playheadSeconds, _windowIndex);
         var len = Math.Min(window, Math.Max(minTailSec, remaining));
         var start = _cursor;
         var overlapFloor = _isFirst

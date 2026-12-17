@@ -6,10 +6,11 @@
   <a href="https://github.com/dlsandy/Transub-Player/stargazers"><img src="https://img.shields.io/github/stars/dlsandy/Transub-Player" alt="Stars"></a>
   <a href="https://github.com/dlsandy/Transub-Player/issues"><img src="https://img.shields.io/github/issues/dlsandy/Transub-Player" alt="Issues"></a>
   <a href="https://github.com/dlsandy/Transub-Player"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"></a>
-  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
+  <img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET">
+  ![NVIDIA RTX Video Super Resolution](https://img.shields.io/badge/RTX%20VSR-experimental-76B900?logo=nvidia&logoColor=white)
 </p>
 
-![NVIDIA RTX Video Super Resolution](https://img.shields.io/badge/RTX%20VSR-experimental-76B900?logo=nvidia&logoColor=white)![Live translation targets](https://img.shields.io/badge/Live%20MT-8%20targets-ff6b35)![Simplified Chinese](https://img.shields.io/badge/简体-chs-DE2910)![Traditional Chinese](https://img.shields.io/badge/繁體-cht-DE2910)![Japanese](https://img.shields.io/badge/日本語-ja-BC002D)![Korean](https://img.shields.io/badge/한국어-ko-003478)![English](https://img.shields.io/badge/English-en-00247D)![Spanish](https://img.shields.io/badge/Español-es-AA151B)![Portuguese (Brazil)](https://img.shields.io/badge/Português-pt--BR-009C3B)![Russian](https://img.shields.io/badge/Русский-ru-D52B1E)
+![Live translation targets](https://img.shields.io/badge/Live%20MT-8%20targets-ff6b35)![Simplified Chinese](https://img.shields.io/badge/简体-chs-DE2910)![Traditional Chinese](https://img.shields.io/badge/繁體-cht-DE2910)![Japanese](https://img.shields.io/badge/日本語-ja-BC002D)![Korean](https://img.shields.io/badge/한국어-ko-003478)![English](https://img.shields.io/badge/English-en-00247D)![Spanish](https://img.shields.io/badge/Español-es-AA151B)![Portuguese (Brazil)](https://img.shields.io/badge/Português-pt--BR-009C3B)![Russian](https://img.shields.io/badge/Русский-ru-D52B1E)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | Español
 

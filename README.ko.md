@@ -9,15 +9,7 @@
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
-<p>
-  <img src="https://img.shields.io/badge/2.x-ff6b35" alt="2.x">
-  <img src="https://img.shields.io/badge/%EC%83%81%ED%98%B8%20%EB%B2%88%EC%97%AD-5%20%EC%96%B8%EC%96%B4-ff6b35" alt="5개 언어 상호 번역">
-  <img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-zh-DE2910" alt="中文">
-  <img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-ja-BC002D" alt="日本語">
-  <img src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-ko-003478" alt="한국어">
-  <img src="https://img.shields.io/badge/English-en-00247D" alt="English">
-  <img src="https://img.shields.io/badge/Espa%C3%B1ol-es-AA151B" alt="Español">
-</p>
+![NVIDIA RTX 비디오 초해상](https://img.shields.io/badge/RTX%20VSR-%EC%8B%A4%ED%97%98-76B900?logo=nvidia&logoColor=white)![번역 대상 8종](https://img.shields.io/badge/%EB%B2%88%EC%97%AD%20%EB%8C%80%EC%83%81-8-ff6b35)![간체 중국어](https://img.shields.io/badge/%EA%B0%84%EC%B2%B4-zh-Hans-DE2910)![번체 중국어](https://img.shields.io/badge/%EB%B2%88%EC%B2%B4-zh-Hant-DE2910)![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-ja-BC002D)![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-ko-003478)![English](https://img.shields.io/badge/English-en-00247D)![Español](https://img.shields.io/badge/Espa%C3%B1ol-es-AA151B)![Português (Brasil)](https://img.shields.io/badge/Portugu%C3%AAs-pt--BR-009C3B)![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-ru-D52B1E)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
@@ -30,7 +22,7 @@
   <img src="docs/images/cover.jpg" alt="Transub Player — 시청 중 실시간 이중 언어 자막" width="900">
 </p>
 
-> Transub Player 자막 플레이어 · **2.x** (현재 [2.0.0](CHANGELOG.ko.md)) · Windows  
+> Transub Player 자막 플레이어 · **2.x** (현재 [2.1.0](CHANGELOG.ko.md)) · Windows  
 
 > [GitHub](https://github.com/dlsandy/Transub-Player/releases) 또는 [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases)에서 설치 프로그램이나 포터블 패키지를 받으세요. 앱 안의「업데이트 확인」으로도 업그레이드할 수 있습니다.
 
@@ -41,7 +33,7 @@
 | 기능 | 체감 |
 | --- | --- |
 | **지연 점프** | 적응형 창 + 재생 위치 우선 ASR/MT로, 보고 있는 그 초에 자막이 더 빨리 따라옴 |
-| **실시간 자막 번역** | 중 / 일 / 한 / 영 / 스 상호 번역; 번역 · 원문 · 이중 언어 한 번에 전환; 번역이 안 돼도 원문은 계속 |
+| **실시간 자막 번역** | 번역 대상: 간체/번체 중국어·일·한·영·스·포르투갈어(브라질)·러시아어; 번역 · 원문 · 이중 언어 한 번에 전환; 번역이 안 돼도 원문은 계속 |
 | **장면 톤** | 현재 화면에서 자동 추정(재생 중 따라가기 가능); 취향·강도 기억; 수동 슬라이더 + 3D LUT |
 | **화질 향상** | `E`로 끄기 / 가볍게 / 향상(샤픈·디밴드·고품질 스케일); 장면 톤과 함께 사용 |
 | **진짜 라이브 인식** | 라이브 / 개방 스트림 / 화면 캡처 롤링 ASR(끌 수 있음); 선택적 TEN VAD |
@@ -57,8 +49,8 @@
 **번역 · 원문 · 이중 언어, 한 번에 전환**  
 편하게 볼 때는 번역, 학습할 때는 이중 언어. 번역이 아직 없어도 원문 자막으로 재생은 이어지고, 시청은 끊기지 않습니다. 단축키 `1` / `2` / `3`.
 
-**중 / 일 / 한 / 영 / 스 상호 번역**  
-재생 중 소스 언어와 번역 언어를 바꿀 수 있고, 스페인어 UI도 지원합니다. 파일 이름으로 소스 언어를 추정하고, 「자동」은 다중 창 탐지로 보정할 수 있습니다.
+**번역 대상과 UI 언어**  
+재생 중 소스/번역을 전환——간체/번체 중국어, 일본어, 한국어, 영어, 스페인어, 포르투갈어(브라질), 러시아어. UI도 같은 세트(간체/번체/EN/ES/PT-BR/JA/KO/RU). 파일 이름으로 소스 언어를 추정하고, 「자동」은 다중 창 탐지로 보정할 수 있습니다.
 
 **장면 톤 · LUT · 화질**  
 우클릭「조색」: 장면 톤(화면에서 추정, 따라가기 가능) + 밝기 / 대비 / 채도 + 내장 / 사용자 3D LUT(`.cube` / `.3dl` / `.hald`). 화질 향상은 톤과 겹칠 수 있습니다. 끊기면 향상을 끄기나 가볍게로.

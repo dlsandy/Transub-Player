@@ -218,6 +218,24 @@ public sealed class LibmpvCore : IDisposable
         }
     }
 
+    public string? GetString(string name)
+    {
+        lock (_lock)
+        {
+            if (_handle == IntPtr.Zero) return null;
+            IntPtr ptr = IntPtr.Zero;
+            int err;
+            unsafe
+            {
+                err = LibMpvNative.GetProperty(
+                    _handle, name, LibMpvNative.MpvFormatString, (IntPtr)(&ptr));
+            }
+            if (err < 0 || ptr == IntPtr.Zero) return null;
+            try { return Marshal.PtrToStringUTF8(ptr); }
+            finally { LibMpvNative.Free(ptr); }
+        }
+    }
+
     /// <summary>
     /// Try to mark a coalesced drain; returns true once until <see cref="DrainEvents"/> clears it.
     /// Use from <see cref="OnWakeup"/> to avoid flooding the dispatcher.

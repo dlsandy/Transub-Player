@@ -98,23 +98,41 @@
                                        Text="{loc:Loc Main.Tagline}" IsHitTestVisible="False"/>
                         </Grid>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                            <Button x:Name="ColorGradeButton" Style="{StaticResource CaptionActionButton}"
-                                    Click="ColorGradeButton_Click" IsEnabled="False"
-                                    ToolTip="{loc:Loc Main.Menu.ColorGrade}">
+                            <ToggleButton x:Name="RtxVsrToggle" Style="{StaticResource CaptionToggleSwitch}"
+                                          IsChecked="False" IsEnabled="True"
+                                          Checked="RtxVsrToggle_Changed" Unchecked="RtxVsrToggle_Changed"
+                                          ToolTip="{loc:Loc RtxVsr.Toggle.Tip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE740;" FontSize="13"
+                                               VerticalAlignment="Center" Margin="0,0,5,0"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
+                                    <TextBlock Text="{loc:Loc RtxVsr.Toggle}" FontSize="12"
+                                               VerticalAlignment="Center"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton x:Name="SceneToneToggle" Style="{StaticResource CaptionToggleSwitch}"
+                                          IsChecked="False" IsEnabled="False"
+                                          Checked="SceneToneToggle_Changed" Unchecked="SceneToneToggle_Changed"
+                                          ToolTip="{loc:Loc ColorGrade.SceneTone.Tip}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE790;" FontSize="13"
                                                VerticalAlignment="Center" Margin="0,0,5,0"
-                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
                                     <TextBlock Text="{loc:Loc Main.Menu.ColorGrade}" FontSize="12"
                                                VerticalAlignment="Center"
-                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                    <Path Margin="5,0,0,0" VerticalAlignment="Center" Stretch="None"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.3" Width="8" Height="5"
-                                          Data="M1,1 L4,4 L7,1"/>
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
                                 </StackPanel>
+                            </ToggleButton>
+                            <Button x:Name="ColorGradeButton" Style="{StaticResource CaptionButton}" Width="28"
+                                    Click="ColorGradeButton_Click" IsEnabled="False"
+                                    ToolTip="{loc:Loc Main.Menu.ColorGradeAdjust}">
+                                <Path VerticalAlignment="Center" Stretch="None"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.3" Width="8" Height="5"
+                                      Data="M1,1 L4,4 L7,1"/>
                             </Button>
-                            <Popup x:Name="ColorGradePopup" PlacementTarget="{Binding ElementName=ColorGradeButton}"
+                            <Popup x:Name="ColorGradePopup" PlacementTarget="{Binding ElementName=SceneToneToggle}"
                                    Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
                                    PopupAnimation="Fade" HorizontalOffset="-8" VerticalOffset="2"
                                    Opened="ColorGradePopup_Opened" Closed="ColorGradePopup_Closed">

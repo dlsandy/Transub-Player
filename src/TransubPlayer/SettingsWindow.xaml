@@ -692,7 +692,13 @@
                                                       ToolTip="{loc:Loc Settings.VideoEnhance.Tip}"/>
                                         </StackPanel>
                                     </UniformGrid>
-                                    <TextBlock Style="{StaticResource Hint}" Margin="0" Text="{loc:Loc Settings.Playback.AdvancedHint}"/>
+                                    <StackPanel x:Name="RtxVsrPanel" Margin="0,12,0,0">
+                                        <CheckBox x:Name="RtxVsrBox" Content="{loc:Loc Settings.RtxVsr}"
+                                                  ToolTip="{loc:Loc Settings.RtxVsr.Tip}"/>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                                                   Text="{loc:Loc Settings.RtxVsr.Tip}"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{loc:Loc Settings.Playback.AdvancedHint}"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>

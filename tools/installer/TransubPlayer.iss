@@ -1,6 +1,6 @@
 ; Transub Player — Inno Setup 6 script
 ; Invoked by tools\pack-release.ps1 with:
-;   /DMyAppVersion=1.8.1
+;   /DMyAppVersion=2.1.0
 ;   /DMyStageDir=...\artifacts\pack\_stage
 ;   /DMyOutDir=...\artifacts\pack
 ;   /DMySetupBaseName=TransubPlayer-1.8.1-win-x64-setup
@@ -9,7 +9,7 @@
 ; Do NOT ship portable.txt in the install tree (data lives under LocalAppData).
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.8.1"
+  #define MyAppVersion "2.1.0"
 #endif
 #ifndef MyStageDir
   #define MyStageDir "..\..\artifacts\pack\_stage"

@@ -430,7 +430,9 @@ public partial class MainWindow
         EnsureBottomBarOverlay();
 
         ResizeMode = ResizeMode.NoResize;
-        WindowChromeUtil.ApplyChromeMetrics(this, captionHeight: 0, canResize: false);
+        // Drop NonClientFrameEdges.Right / glass before maximize — otherwise high-DPI
+        // ultrawide leaves a 1–2px desktop strip on the far right (#36).
+        WindowChromeUtil.ApplyChromeMetrics(this, captionHeight: 0, canResize: false, edgeToEdge: true);
         RootBorder.BorderThickness = new Thickness(0);
         RootBorder.Margin = new Thickness(0);
         Topmost = true;
@@ -477,7 +479,7 @@ public partial class MainWindow
 
         Topmost = _settings.AlwaysOnTop;
         ResizeMode = _preFsResize;
-        WindowChromeUtil.ApplyChromeMetrics(this, captionHeight: 32, canResize: true);
+        WindowChromeUtil.ApplyChromeMetrics(this, captionHeight: 32, canResize: true, edgeToEdge: false);
         RootBorder.Margin = _preFsMargin;
         RootBorder.BorderThickness = _preFsBorder;
         WindowState = WindowState.Normal;

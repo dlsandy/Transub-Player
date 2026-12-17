@@ -24,7 +24,7 @@ internal static class Program
         {
             Op = "ready",
             ProtocolVersion = EngineProtocol.ProtocolVersion,
-            Version = typeof(Program).Assembly.GetName().Version?.ToString() ?? "2.0.0",
+            Version = typeof(Program).Assembly.GetName().Version?.ToString() ?? "2.1.0",
         });
 
         if (args.Any(a => string.Equals(a, "--help", StringComparison.OrdinalIgnoreCase)

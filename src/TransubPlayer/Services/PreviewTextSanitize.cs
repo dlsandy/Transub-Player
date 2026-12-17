@@ -99,12 +99,15 @@ internal static class PreviewTextSanitize
         var kana = System.Text.RegularExpressions.Regex.Matches(t, @"[\u3040-\u30ff]").Count;
         var hangul = System.Text.RegularExpressions.Regex.Matches(t, @"[\uAC00-\uD7AF]").Count;
         var latin = System.Text.RegularExpressions.Regex.Matches(t, @"[A-Za-z]").Count;
+        var cyrillic = System.Text.RegularExpressions.Regex.Matches(t, @"[\u0400-\u04FF]").Count;
         var len = Math.Max(1, t.Length);
 
         return tgt switch
         {
-            TranslateTargets.En or TranslateTargets.Es
+            TranslateTargets.En or TranslateTargets.Es or TranslateTargets.PtBr
                 => han >= 2 && han * 2 >= len / 3 && latin < han,
+            TranslateTargets.Ru
+                => cyrillic == 0 && han >= 2 && han * 2 >= len / 3,
             TranslateTargets.Ko => hangul == 0 && han >= 2 && han * 2 >= len / 3,
             TranslateTargets.Ja => kana == 0 && han == 0 && latin * 2 >= len / 3,
             TranslateTargets.Zh or TranslateTargets.ZhHant

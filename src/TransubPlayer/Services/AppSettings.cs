@@ -28,7 +28,7 @@ public sealed class AppSettings
     public string AsrModel { get; set; } = ModelPicker.Auto;
     /// <summary>Legacy JSON only — superseded by <see cref="SourceLanguage"/>.</summary>
     public string Language { get; set; } = "auto";
-    /// <summary>UI language: auto (OS) | zh-Hans | en | es | ja | ko | … See <c>Localization.UiLanguages</c>.</summary>
+    /// <summary>UI language: auto (OS) | zh-Hans | zh-Hant | en | es | pt-BR | ja | ko | ru | … See <c>Localization.UiLanguages</c>.</summary>
     public string UiLanguage { get; set; } = "auto";
     /// <summary>Legacy JSON only — superseded by <see cref="SourceLanguage"/>; kept so old settings round-trip.</summary>
     public string PresetId { get; set; } = "auto-speed";
@@ -40,7 +40,7 @@ public sealed class AppSettings
     public string SubtitleMode { get; set; } = "zh";
     /// <summary>Incremental preview MT via local translation model. Default on; falls back to source if llama-server is down.</summary>
     public bool TranslateEnabled { get; set; } = true;
-    /// <summary>Preview translation language: zh (default) | zh-Hant | en | es | ja | ko.</summary>
+    /// <summary>Preview translation language: zh (default) | zh-Hant | en | es | pt-BR | ja | ko | ru.</summary>
     public string TranslateTarget { get; set; } = TranslateTargets.Zh;
     /// <summary>
     /// Local MT GGUF preference: <c>translategemma-4b-q4</c> (default) or <c>murasaki-4b-iq4xs</c>.
@@ -143,6 +143,11 @@ public sealed class AppSettings
     public string VideoFit { get; set; } = "window";
     /// <summary>off | light | enhance — real-time picture enhance (mpv scalers/deband). Default off.</summary>
     public string VideoEnhance { get; set; } = VideoEnhanceModes.Off;
+    /// <summary>
+    /// Request NVIDIA RTX Video Super Resolution via mpv <c>d3d11vpp</c>.
+    /// Needs RTX GPU, driver toggle, zero-copy D3D11VA, and actual upscaling. Default off.
+    /// </summary>
+    public bool RtxVsrEnabled { get; set; }
     /// <summary>Absolute path to active LUT (.cube/.3dl/.hald). Empty = off (unless sidecar auto-applies).</summary>
     public string LutPath { get; set; } = "";
     /// <summary>LUT mix strength 0–100 (100 = full LUT). Default 100.</summary>
@@ -541,6 +546,7 @@ public sealed class AppSettings
         HwDec = copy.HwDec;
         VideoFit = copy.VideoFit;
         VideoEnhance = VideoEnhanceModes.ToSetting(VideoEnhanceModes.Parse(copy.VideoEnhance));
+        RtxVsrEnabled = copy.RtxVsrEnabled;
         LutPath = copy.LutPath ?? "";
         LutStrength = Math.Clamp(copy.LutStrength, 0, 100);
         LutAutoSidecar = copy.LutAutoSidecar;

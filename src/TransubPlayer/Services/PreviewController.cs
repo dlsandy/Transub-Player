@@ -2669,6 +2669,7 @@ internal sealed class PreviewController : IDisposable
                 ? VideoEnhanceContentKind.General
                 : VideoEnhanceContent.Resolve(MediaPath, MatchedScene ?? ActiveScene);
             _mpv.ApplyVideoEnhance(mode, content);
+            _mpv.ApplyRtxVsr(_settings.RtxVsrEnabled);
         }
         catch (Exception ex) { _log("画质增强重应用失败 · " + ex.Message); }
     }
@@ -3343,6 +3344,23 @@ internal sealed class PreviewController : IDisposable
         // Color grade already applied inside ApplyPlaybackSettings.
         ApplyDisplayVisibility();
         PersistViewPrefs();
+    }
+
+    /// <summary>Title-bar / settings toggle for RTX VSR — persists already done by caller.</summary>
+    public void ApplyRtxVsrSetting(bool enabled)
+    {
+        _settings.RtxVsrEnabled = enabled;
+        if (!_mpv.IsRunning) return;
+        try { _mpv.ApplyRtxVsr(enabled, forceLog: true); }
+        catch (Exception ex) { _log("RTX VSR · " + ex.Message); }
+    }
+
+    /// <summary>OSD / status line reflecting whether VSR is actually engaged this frame.</summary>
+    public string DescribeRtxVsrStatus()
+    {
+        if (!_mpv.IsRunning)
+            return _settings.RtxVsrEnabled ? Loc.Get("RtxVsr.Osd.OnIdle") : Loc.Get("RtxVsr.Osd.Off");
+        return _mpv.DescribeRtxVsrStatus();
     }
 
     /// <summary>

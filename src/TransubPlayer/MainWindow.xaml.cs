@@ -139,6 +139,7 @@ public partial class MainWindow : Window
             RefreshModeButtons();
             RefreshMaxButton();
             RefreshPlaybackEnabled();
+            RefreshRtxVsrToggle();
             RefreshRecentMenu();
             RefreshFavoritesMenu();
             RefreshRecentHint();
@@ -275,6 +276,7 @@ public partial class MainWindow : Window
         _preview?.SetDisplayMode(SubtitleDisplayModeUtil.Parse(_settings.SubtitleMode));
         RefreshModeButtons();
         RefreshVideoEnhanceMenu();
+        RefreshRtxVsrToggle();
         RefreshMaxButton();
         RefreshRecentMenu();
         RefreshFavoritesMenu();
@@ -1529,6 +1531,7 @@ public partial class MainWindow : Window
     private void Window_StateChanged(object sender, EventArgs e)
     {
         RefreshMaxButton();
+        SyncEdgeToEdgeChromeForState();
         if (WindowState == WindowState.Minimized)
         {
             HideFloatingPopups();
@@ -1542,6 +1545,20 @@ public partial class MainWindow : Window
             UpdateWaitZhOverlay();
             MaybeShowSubtitleLagOsd();
         }
+    }
+
+    /// <summary>
+    /// Ordinary maximize shares the same OS right-frame gap as video fullscreen (#36).
+    /// Fullscreen owns chrome metrics itself; here we only sync windowed maximize / restore
+    /// (title-bar max, Aero Snap, exit-fullscreen back to maximized).
+    /// </summary>
+    private void SyncEdgeToEdgeChromeForState()
+    {
+        if (_isFullscreen)
+            return;
+
+        var edgeToEdge = WindowState == WindowState.Maximized;
+        WindowChromeUtil.ApplyEdgeToEdgeChrome(this, edgeToEdge);
     }
 
     private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)

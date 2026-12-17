@@ -9,15 +9,7 @@
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
-<p>
-  <img src="https://img.shields.io/badge/2.x-ff6b35" alt="2.x">
-  <img src="https://img.shields.io/badge/%E7%9B%B8%E4%BA%92%E7%BF%BB%E8%A8%B3-5%20%E8%A8%80%E8%AA%9E-ff6b35" alt="5言語の相互翻訳">
-  <img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-zh-DE2910" alt="中文">
-  <img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-ja-BC002D" alt="日本語">
-  <img src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-ko-003478" alt="한국어">
-  <img src="https://img.shields.io/badge/English-en-00247D" alt="English">
-  <img src="https://img.shields.io/badge/Espa%C3%B1ol-es-AA151B" alt="Español">
-</p>
+![NVIDIA RTX 動画超解像（実験）](https://img.shields.io/badge/RTX%20VSR-%E5%AE%9F%E9%A8%93-76B900?logo=nvidia&logoColor=white)![8の訳出対象](https://img.shields.io/badge/%E8%A8%B3%E5%87%BA-8%20%E5%AF%BE%E8%B1%A1-ff6b35)![簡体字中国語](https://img.shields.io/badge/%E7%B0%A1%E4%BD%93-zh-Hans-DE2910)![繁体字中国語](https://img.shields.io/badge/%E7%B9%81%E9%AB%94-zh-Hant-DE2910)![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-ja-BC002D)![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-ko-003478)![English](https://img.shields.io/badge/English-en-00247D)![Español](https://img.shields.io/badge/Espa%C3%B1ol-es-AA151B)![Português (Brasil)](https://img.shields.io/badge/Portugu%C3%AAs-pt--BR-009C3B)![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-ru-D52B1E)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
@@ -30,7 +22,7 @@
   <img src="docs/images/cover.jpg" alt="Transub Player — 再生しながら二言語字幕を表示" width="900">
 </p>
 
-> Transub Player 字幕プレーヤー · **2.x**（現在 [2.0.0](CHANGELOG.ja.md)）· Windows  
+> Transub Player 字幕プレーヤー · **2.x**（現在 [2.1.0](CHANGELOG.ja.md)）· Windows  
 
 > [GitHub](https://github.com/dlsandy/Transub-Player/releases) または [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases) からインストーラーまたはポータブル版をダウンロード。アプリ内の「更新を確認」からもアップグレードできます。
 
@@ -41,7 +33,7 @@
 | 機能 | 体感できること |
 | --- | --- |
 | **遅延ジャンプ** | 適応ウィンドウ + 再生位置優先の ASR/MT で、見ている一秒に字幕が追いつきやすい |
-| **リアルタイム字幕翻訳** | 中 / 日 / 韓 / 英 / 西の相互翻訳；訳文 · 原文 · 二言語をワンクリック；翻訳が落ちても原文は続く |
+| **リアルタイム字幕翻訳** | 訳出：簡体／繁体中国語・日・韓・英・西・葡（ブラジル）・露；訳文 · 原文 · 二言語をワンクリック；翻訳が落ちても原文は続く |
 | **シーン調色** | 現在の画から自動推定（再生中フォロー可）；好みと強度を記憶；手動スライダー + 3D LUT も可 |
 | **画質強化** | `E` でオフ / 軽量 / 強化（シャープ・デバンド・高品質スケール）；調色と併用可 |
 | **本格ライブ認識** | 配信 / 開放ストリーム / 画面キャプチャのローリング ASR（OFF 可）；任意で TEN VAD |
@@ -57,8 +49,8 @@
 **訳文 · 原文 · 二言語をワンクリック**  
 気軽に見るなら訳文、学習するなら二言語。翻訳がまだでも原文字幕で再生は続き、視聴は中断しません。ショートカット `1` / `2` / `3`。
 
-**中 / 日 / 韓 / 英 / 西の相互翻訳**  
-再生中にソース言語と訳出言語を切り替え可能。スペイン語 UI にも対応。ファイル名からソース言語を推測でき、「自動」は複数窓の探測で補正できます。
+**訳出対象と UI 言語**  
+再生中にソース／訳出を切り替え——簡体／繁体中国語、日本語、韓国語、英語、スペイン語、ポルトガル語（ブラジル）、ロシア語。UI も同じセット（簡体／繁体／EN／ES／PT-BR／JA／KO／RU）。ファイル名からソース言語を推測でき、「自動」は複数窓の探測で補正できます。
 
 **調色 · LUT · 画質**  
 右クリック「調色」：シーン調色（画から推定、フォロー可）+ 明るさ / コントラスト / 彩度 + 内蔵 / カスタム 3D LUT（`.cube` / `.3dl` / `.hald`）。画質強化は調色と重ねられます。カクつくときは強化をオフまたは軽量へ。

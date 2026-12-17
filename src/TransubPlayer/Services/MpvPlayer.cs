@@ -25,6 +25,11 @@ internal sealed class MpvPlayer : IDisposable
     /// <summary>Fingerprint of last applied enhance bag — skip redundant mpv property storms.</summary>
     private string? _enhanceAppliedKey;
     private bool _enhanceShadersActive;
+    private bool _rtxVsrWanted;
+    /// <summary>Last VSR decision key — avoid log / vf spam on resize storms.</summary>
+    private string? _rtxVsrAppliedKey;
+    private int _adaptRtxVsrQueued;
+    private int _adaptRtxVsrAfterSeekQueued;
     private int _panelWidth;
     private int _panelHeight;
     private int _adaptEnhanceQueued;
@@ -90,6 +95,8 @@ internal sealed class MpvPlayer : IDisposable
         _muted = settings.Muted;
         _speed = settings.Speed > 0 ? settings.Speed : 1.0;
         _hwDecPreference = NormalizeHwDec(settings.HwDec);
+        _rtxVsrWanted = settings.RtxVsrEnabled;
+        _rtxVsrAppliedKey = null;
         _dllPath = mpvPath;
         _dispatcher = Dispatcher.CurrentDispatcher;
 
@@ -502,14 +509,41 @@ internal sealed class MpvPlayer : IDisposable
     public void ApplyPlaybackSettings(AppSettings settings)
     {
         _hwDecPreference = NormalizeHwDec(settings.HwDec);
+        _rtxVsrWanted = settings.RtxVsrEnabled;
         _lutStrength = settings.GetLutStrength();
         ApplyHwDec();
         ApplyVideoFit(settings.VideoFit);
         ApplyColorGrade(settings.GetColorGrade());
         ApplyVideoEnhance(settings.GetVideoEnhanceMode());
+        // Final pass: VSR may override lavfi vf / hwdec after enhance rebuild.
+        RefreshRtxVsr(forceLog: true);
         SetVolume(Math.Clamp(settings.Volume, 0, 130));
         if (settings.Speed > 0)
             SetSpeed(settings.Speed);
+    }
+
+    /// <summary>Enable/disable RTX VSR request (driver still controls quality).</summary>
+    public void ApplyRtxVsr(bool enabled, bool forceLog = false)
+    {
+        _rtxVsrWanted = enabled;
+        RefreshRtxVsr(forceLog);
+    }
+
+    private void RefreshRtxVsr(bool forceLog)
+    {
+        if (_core is null) return;
+        var decision = EvaluateRtxVsr();
+        var key = RtxVsrPlanner.DecisionKey(decision);
+        // Resize storms: skip vf/hwdec poke when scale / skip reason unchanged.
+        if (!forceLog
+            && !_vfNeedsRebuild
+            && string.Equals(_rtxVsrAppliedKey, key, StringComparison.Ordinal))
+            return;
+
+        ApplyHwDec();
+        var ok = RebuildVideoFilters(forceRtxLog: forceLog);
+        if (!ok)
+            Log?.Invoke("RTX VSR · vf 下发失败");
     }
 
     public void SetVideoEnhanceContent(VideoEnhanceContentKind content)
@@ -651,10 +685,87 @@ internal sealed class MpvPlayer : IDisposable
         _panelWidth = w;
         _panelHeight = h;
         ScheduleAdaptEnhanceScalers();
+        ScheduleAdaptRtxVsr();
     }
 
     private void MaybeAdaptEnhanceAfterVideoSize()
-        => ScheduleAdaptEnhanceScalers();
+    {
+        ScheduleAdaptEnhanceScalers();
+        ScheduleAdaptRtxVsr();
+    }
+
+    private void ScheduleAdaptRtxVsr()
+    {
+        if (!_rtxVsrWanted)
+            return;
+        if (IsSeekQuiet)
+        {
+            _ = AdaptRtxVsrWhenSeekQuietEndsAsync();
+            return;
+        }
+        if (Interlocked.Exchange(ref _adaptRtxVsrQueued, 1) == 1)
+            return;
+
+        var dispatcher = _dispatcher;
+        if (dispatcher is null)
+        {
+            Interlocked.Exchange(ref _adaptRtxVsrQueued, 0);
+            try { RefreshRtxVsr(forceLog: false); }
+            catch { /* closing */ }
+            return;
+        }
+
+        try
+        {
+            dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                Interlocked.Exchange(ref _adaptRtxVsrQueued, 0);
+                try
+                {
+                    if (!_rtxVsrWanted) return;
+                    if (IsSeekQuiet)
+                    {
+                        _ = AdaptRtxVsrWhenSeekQuietEndsAsync();
+                        return;
+                    }
+                    RefreshRtxVsr(forceLog: false);
+                }
+                catch { /* closing */ }
+            });
+        }
+        catch
+        {
+            Interlocked.Exchange(ref _adaptRtxVsrQueued, 0);
+        }
+    }
+
+    private async Task AdaptRtxVsrWhenSeekQuietEndsAsync()
+    {
+        if (Interlocked.CompareExchange(ref _adaptRtxVsrAfterSeekQueued, 1, 0) != 0)
+            return;
+        try
+        {
+            while (IsSeekQuiet)
+            {
+                var ms = (int)Math.Clamp(
+                    TimeSpan.FromTicks(Interlocked.Read(ref _seekQuietUntilTicks) - DateTime.UtcNow.Ticks)
+                        .TotalMilliseconds + 40,
+                    40,
+                    600);
+                await Task.Delay(ms).ConfigureAwait(false);
+            }
+
+            ScheduleAdaptRtxVsr();
+        }
+        catch
+        {
+            // closing / disposed
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _adaptRtxVsrAfterSeekQueued, 0);
+        }
+    }
 
     /// <summary>Defer enhance scaler adapts while the user is scrubbing (avoids mpv lock fights).</summary>
     public void NoteSeekQuiet(int milliseconds = 1200)
@@ -1062,16 +1173,58 @@ internal sealed class MpvPlayer : IDisposable
     }
 
     private bool NeedsFilterHwDec
-        => (!string.IsNullOrWhiteSpace(_activeLutPath) && _lutStrength > 0)
-           || _shadows != 0
-           || _highlights != 0
-           || _temperature != 0
-           || _enhanceMode != VideoEnhanceMode.Off;
+        => !PreferRtxVsrZeroCopy
+           && ((!string.IsNullOrWhiteSpace(_activeLutPath) && _lutStrength > 0)
+               || _shadows != 0
+               || _highlights != 0
+               || _temperature != 0
+               || _enhanceMode != VideoEnhanceMode.Off);
+
+    private bool PreferRtxVsrZeroCopy
+        => RtxVsrPlanner.PreferZeroCopy(EvaluateRtxVsr());
+
+    private RtxVsrPlanner.Decision EvaluateRtxVsr()
+    {
+        var pw = _panelWidth > 0 ? _panelWidth : _renderer?.PanelSize.Width ?? 0;
+        var ph = _panelHeight > 0 ? _panelHeight : _renderer?.PanelSize.Height ?? 0;
+        return RtxVsrPlanner.Evaluate(
+            _rtxVsrWanted,
+            _hwDecPreference,
+            _videoWidth,
+            _videoHeight,
+            pw,
+            ph);
+    }
+
+    /// <summary>Current VSR plan for OSD / status (does not apply filters).</summary>
+    public string DescribeRtxVsrStatus()
+    {
+        var d = EvaluateRtxVsr();
+        if (d.Active)
+            return Loc.Get("RtxVsr.Osd.On");
+
+        return d.Skip switch
+        {
+            RtxVsrPlanner.SkipReason.Disabled => Loc.Get("RtxVsr.Osd.Off"),
+            RtxVsrPlanner.SkipReason.NoNvidia => Loc.Get("RtxVsr.Osd.NoNvidia"),
+            RtxVsrPlanner.SkipReason.RemoteSession => Loc.Get("RtxVsr.Osd.Remote"),
+            RtxVsrPlanner.SkipReason.SoftDecode => Loc.Get("RtxVsr.Osd.SoftDecode"),
+            RtxVsrPlanner.SkipReason.WaitingSize => Loc.Get("RtxVsr.Osd.WaitingSize"),
+            RtxVsrPlanner.SkipReason.NoUpscale => Loc.Get("RtxVsr.Osd.NoUpscale"),
+            _ => Loc.Get("RtxVsr.Osd.OnIdle"),
+        };
+    }
 
     private void ApplyHwDec()
     {
         if (_core is null) return;
-        var hw = NeedsFilterHwDec ? HwDecForFilters(_hwDecPreference) : _hwDecPreference;
+        string hw;
+        if (PreferRtxVsrZeroCopy)
+            hw = HwDecForRtxVsr(_hwDecPreference);
+        else if (NeedsFilterHwDec)
+            hw = HwDecForFilters(_hwDecPreference);
+        else
+            hw = _hwDecPreference;
         if (string.Equals(_appliedHwDec, hw, StringComparison.Ordinal))
             return;
         _appliedHwDec = hw;
@@ -1087,17 +1240,33 @@ internal sealed class MpvPlayer : IDisposable
         _ => "auto-copy",
     };
 
-    private bool RebuildVideoFilters()
+    /// <summary>VSR needs zero-copy D3D11VA frames — not nvdec-copy / auto-copy.</summary>
+    private static string HwDecForRtxVsr(string preferred)
+        => string.Equals(preferred, "no", StringComparison.OrdinalIgnoreCase) ? "no" : "d3d11va";
+
+    private bool RebuildVideoFilters(bool forceRtxLog = false)
     {
         if (_core is null) return false;
-        var lutApply = LutStrengthCube.Resolve(_activeLutPath, _lutStrength);
-        var chain = MpvVideoFilters.BuildChain(
-            _shadows,
-            _highlights,
-            _temperature,
-            lutApply,
-            _enhanceMode,
-            _enhanceContent);
+
+        var decision = EvaluateRtxVsr();
+        string chain;
+        if (RtxVsrPlanner.PreferZeroCopy(decision))
+        {
+            // Hold zero-copy: only attach d3d11vpp when actively upscaling; skip lavfi.
+            chain = decision.Active ? RtxVsrPlanner.BuildFilter(decision.Scale) : "";
+        }
+        else
+        {
+            var lutApply = LutStrengthCube.Resolve(_activeLutPath, _lutStrength);
+            chain = MpvVideoFilters.BuildChain(
+                _shadows,
+                _highlights,
+                _temperature,
+                lutApply,
+                _enhanceMode,
+                _enhanceContent);
+        }
+
         // Empty chain: prefer explicit clear — some libmpv builds ignore setting vf="".
         var ok = string.IsNullOrEmpty(chain)
             ? _core.TryCommand("vf", "clr") || _core.TrySetProperty("vf", "")
@@ -1106,7 +1275,61 @@ internal sealed class MpvPlayer : IDisposable
             _vfNeedsRebuild = false;
         else
             Log?.Invoke("vf 下发失败 · " + (string.IsNullOrEmpty(chain) ? "(clear)" : chain));
+
+        LogRtxVsrDecision(decision, forceRtxLog);
         return ok;
+    }
+
+    private void LogRtxVsrDecision(RtxVsrPlanner.Decision decision, bool forceLog)
+    {
+        var key = RtxVsrPlanner.DecisionKey(decision);
+        if (!forceLog && string.Equals(_rtxVsrAppliedKey, key, StringComparison.Ordinal))
+            return;
+        var was = _rtxVsrAppliedKey;
+        _rtxVsrAppliedKey = key;
+
+        if (decision.Active)
+        {
+            var hwNow = _core?.GetString("hwdec-current") ?? _appliedHwDec ?? "?";
+            var vfNow = _core?.GetString("vf") ?? "";
+            var pix = _core?.GetString("video-params/hw-pixelformat")
+                      ?? _core?.GetString("video-params/pixelformat")
+                      ?? "?";
+            Log?.Invoke(
+                "RTX VSR · "
+                + decision.Scale.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)
+                + "x · requested · hwdec-current=" + hwNow
+                + " · pix=" + pix
+                + " · vf=" + (string.IsNullOrWhiteSpace(vfNow) ? "(empty)" : vfNow)
+                + " · check NVIDIA App Super Resolution indicator");
+            if (hwNow.Contains("copy", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(hwNow, "no", StringComparison.OrdinalIgnoreCase))
+            {
+                Log?.Invoke(
+                    "RTX VSR · warn · hwdec-current is not zero-copy d3d11va — driver VSR usually stays inactive");
+            }
+            if (vfNow.IndexOf("d3d11vpp", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                Log?.Invoke("RTX VSR · warn · vf property does not contain d3d11vpp (filter may have failed)");
+            }
+            return;
+        }
+
+        if (_rtxVsrWanted)
+        {
+            Log?.Invoke(
+                "RTX VSR · skipped · " + RtxVsrPlanner.FormatSkip(decision.Skip)
+                + " · " + _videoWidth + "x" + _videoHeight
+                + " → panel "
+                + (_panelWidth > 0 ? _panelWidth : _renderer?.PanelSize.Width ?? 0)
+                + "x"
+                + (_panelHeight > 0 ? _panelHeight : _renderer?.PanelSize.Height ?? 0));
+            return;
+        }
+
+        // Only announce off when we previously had a non-off key (or settings force).
+        if (forceLog || (was is not null && !was.StartsWith("skip:off", StringComparison.Ordinal)))
+            Log?.Invoke("RTX VSR · off");
     }
 
     internal static string NormalizeHwDec(string? raw)
@@ -1125,6 +1348,13 @@ internal sealed class MpvPlayer : IDisposable
     private static string ResolveStartupHwDec(AppSettings settings)
     {
         var hw = NormalizeHwDec(settings.HwDec);
+        // Optimistic zero-copy when VSR is requested — filter attaches after video size is known.
+        if (settings.RtxVsrEnabled
+            && RtxVsrPlanner.IsGpuEligible()
+            && RtxVsrPlanner.IsHwDecEligible(hw)
+            && !RtxVsrPlanner.IsRemoteSession())
+            return HwDecForRtxVsr(hw);
+
         var needsCopy = settings.GetColorGrade().NeedsVideoFilter
                         || settings.GetVideoEnhanceMode() != VideoEnhanceMode.Off;
         try

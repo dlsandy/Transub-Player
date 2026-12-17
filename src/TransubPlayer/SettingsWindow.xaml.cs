@@ -8,6 +8,7 @@ using Microsoft.Win32;
 using TransubPlayer.Core;
 using TransubPlayer.Localization;
 using TransubPlayer.Services;
+using TransubPlayer.Services.Libmpv;
 
 namespace TransubPlayer;
 
@@ -160,8 +161,10 @@ public partial class SettingsWindow : Window
         new(Loc.Get("Settings.TranslateTarget.ZhHant"), TranslateTargets.ZhHant),
         new(Loc.Get("Settings.TranslateTarget.En"), TranslateTargets.En),
         new(Loc.Get("Settings.TranslateTarget.Es"), TranslateTargets.Es),
+        new(Loc.Get("Settings.TranslateTarget.PtBr"), TranslateTargets.PtBr),
         new(Loc.Get("Settings.TranslateTarget.Ja"), TranslateTargets.Ja),
         new(Loc.Get("Settings.TranslateTarget.Ko"), TranslateTargets.Ko),
+        new(Loc.Get("Settings.TranslateTarget.Ru"), TranslateTargets.Ru),
     ];
 
     private static LabeledOption[] BuildUiLanguageOptions()
@@ -212,6 +215,13 @@ public partial class SettingsWindow : Window
             VideoEnhanceBox,
             VideoEnhanceModes.ToSetting(_settings.GetVideoEnhanceMode()),
             VideoEnhanceModes.Off);
+        var rtxHwOk = RtxVsrPlanner.IsGpuEligible() && !RtxVsrPlanner.IsRemoteSession();
+        RtxVsrPanel.Visibility = Visibility.Visible;
+        RtxVsrBox.IsEnabled = rtxHwOk;
+        RtxVsrBox.IsChecked = rtxHwOk && _settings.RtxVsrEnabled;
+        RtxVsrBox.ToolTip = rtxHwOk
+            ? Loc.Get("Settings.RtxVsr.Tip")
+            : Loc.Get("RtxVsr.Unsupported.Body");
 
         var subMode = SubtitleDisplayModeUtil.ToSetting(SubtitleDisplayModeUtil.Parse(_settings.SubtitleMode));
         if (!string.Equals(subMode, "off", StringComparison.OrdinalIgnoreCase))
@@ -533,6 +543,7 @@ public partial class SettingsWindow : Window
         _settings.VideoFit = VideoFitBox.SelectedValue as string ?? "window";
         _settings.VideoEnhance = VideoEnhanceModes.ToSetting(
             VideoEnhanceModes.Parse(VideoEnhanceBox.SelectedValue as string));
+        _settings.RtxVsrEnabled = RtxVsrBox.IsEnabled && RtxVsrBox.IsChecked == true;
 
         var subMode = SubModeBox.SelectedValue as string ?? "zh";
         if (SubVisibleBox.IsChecked == false)

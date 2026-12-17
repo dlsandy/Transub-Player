@@ -15,10 +15,13 @@ public static class UiLanguages
     public static IReadOnlyList<UiLanguageInfo> Catalog { get; } =
     [
         new("zh-Hans", "简体中文", "zh-Hans"),
+        new("zh-Hant", "繁體中文", "zh-Hant"),
         new("en", "English", "en"),
         new("es", "Español", "es"),
+        new("pt-BR", "Português (Brasil)", "pt-BR"),
         new("ja", "日本語", "ja"),
         new("ko", "한국어", "ko"),
+        new("ru", "Русский", "ru"),
     ];
 
     public static bool IsKnownTag(string? tag)
@@ -88,6 +91,18 @@ public static class UiLanguages
         // Common aliases (OS / BCP-47 prefixes).
         if (s.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
         {
+            // Traditional first — do not fold zh-TW/HK into Simplified.
+            if (s.Contains("Hant", StringComparison.OrdinalIgnoreCase)
+                || s.StartsWith("zh-TW", StringComparison.OrdinalIgnoreCase)
+                || s.StartsWith("zh-HK", StringComparison.OrdinalIgnoreCase)
+                || s.StartsWith("zh-MO", StringComparison.OrdinalIgnoreCase)
+                || s.Equals("zht", StringComparison.OrdinalIgnoreCase)
+                || s.Equals("cht", StringComparison.OrdinalIgnoreCase))
+            {
+                tag = "zh-Hant";
+                return true;
+            }
+
             tag = "zh-Hans";
             return true;
         }
@@ -106,6 +121,12 @@ public static class UiLanguages
             return true;
         }
 
+        if (s.StartsWith("pt", StringComparison.OrdinalIgnoreCase))
+        {
+            tag = "pt-BR";
+            return true;
+        }
+
         if (s.StartsWith("ja", StringComparison.OrdinalIgnoreCase)
             || s.Equals("jp", StringComparison.OrdinalIgnoreCase))
         {
@@ -117,6 +138,12 @@ public static class UiLanguages
             || s.Equals("kr", StringComparison.OrdinalIgnoreCase))
         {
             tag = "ko";
+            return true;
+        }
+
+        if (s.StartsWith("ru", StringComparison.OrdinalIgnoreCase))
+        {
+            tag = "ru";
             return true;
         }
 

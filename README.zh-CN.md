@@ -9,15 +9,7 @@
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
-<p>
-  <img src="https://img.shields.io/badge/2.x-ff6b35" alt="2.x">
-  <img src="https://img.shields.io/badge/%E4%BA%92%E8%AF%91-5%20%E7%A7%8D%E8%AF%AD%E8%A8%80-ff6b35" alt="五种语言互译">
-  <img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-zh-DE2910" alt="中文">
-  <img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-ja-BC002D" alt="日本語">
-  <img src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-ko-003478" alt="한국어">
-  <img src="https://img.shields.io/badge/English-en-00247D" alt="English">
-  <img src="https://img.shields.io/badge/Espa%C3%B1ol-es-AA151B" alt="Español">
-</p>
+![NVIDIA RTX 视频超分](https://img.shields.io/badge/RTX%20VSR-%E5%AE%9E%E9%AA%8C-76B900?logo=nvidia&logoColor=white)![八种译文目标](https://img.shields.io/badge/%E8%AF%91%E6%96%87-8%20%E7%A7%8D%E7%9B%AE%E6%A0%87-ff6b35)![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93-zh-Hans-DE2910)![繁体中文](https://img.shields.io/badge/%E7%B9%81%E9%AB%94-zh-Hant-DE2910)![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-ja-BC002D)![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-ko-003478)![English](https://img.shields.io/badge/English-en-00247D)![Español](https://img.shields.io/badge/Espa%C3%B1ol-es-AA151B)![Português (Brasil)](https://img.shields.io/badge/Portugu%C3%AAs-pt--BR-009C3B)![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-ru-D52B1E)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
@@ -30,7 +22,7 @@
   <img src="docs/images/cover.jpg" alt="Transub Player — 边看边出双语字幕" width="900">
 </p>
 
-> Transub Player字幕播放器 · **2.x**（当前 [2.0.0](CHANGELOG.zh-CN.md)）· Windows  
+> Transub Player字幕播放器 · **2.x**（当前 [2.1.0](CHANGELOG.zh-CN.md)）· Windows  
 
 > 从 [GitHub](https://github.com/dlsandy/Transub-Player/releases) 或 [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases) 下载安装程序或便携包。软件内也可「检查更新」。
 
@@ -41,7 +33,7 @@
 | 能力 | 你能感受到什么 |
 | --- | --- |
 | **延迟跃迁** | 自适应分窗 + 播放头优先识别 / 翻译，字幕更快跟上「正在看的那一秒」 |
-| **实时字幕翻译** | 中 / 日 / 韩 / 英 / 西互译；原文 · 译文 · 双语一键切换；译文挂了仍可看原文 |
+| **实时字幕翻译** | 译文目标：简中 / 繁中 / 日 / 韩 / 英 / 西 / 葡（巴西）/ 俄；原文 · 译文 · 双语一键切换；译文挂了仍可看原文 |
 | **场景影调** | 按当前画面自动估调，可跟随播放；偏好（自然 / 鲜明 / 电影 / 胶片…）与强度可记；也可手滑滑块 + 3D LUT |
 | **画质增强** | `E` 在关 / 轻量 / 增强间循环（锐化、去色带、高质量缩放）；与影调叠加使用 |
 | **真直播识别** | 直播 / 开放流 / 屏幕捕获滚动 ASR（可关）；可选 TEN VAD 跳过近乎静音窗 |
@@ -57,8 +49,8 @@
 **原文 · 译文 · 双语，一键切换**  
 轻松看切译文；对照学切双语。翻译暂不可用，原文字幕照常播放，观影不中断。快捷键 `1` / `2` / `3`。
 
-**中 / 日 / 韩 / 英 / 西互译**  
-片源语、译文语播放中随时切换；界面也支持西班牙语。文件名可辅助猜片源语；「自动」片源语会用多窗探测校正。默认先求尽快看懂，需要时再增强。
+**译文目标与界面语言**  
+片源语、译文语播放中随时切换——简体 / 繁体中文、日语、韩语、英语、西班牙语、葡萄牙语（巴西）、俄语。界面语言覆盖同一套（简中 / 繁中 / 英 / 西 / 葡 / 日 / 韩 / 俄）。文件名可辅助猜片源语；「自动」片源语会用多窗探测校正。默认先求尽快看懂，需要时再增强。
 
 **影调 · LUT · 画质**  
 右键「影调」：场景影调（按画面估调、可跟随）+ 亮度 / 对比度 / 饱和度等滑块 + 内置 / 自定义 3D LUT（`.cube` / `.3dl` / `.hald`）。画质增强与影调可叠加；卡顿时把增强改回关闭或轻量。

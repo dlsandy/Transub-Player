@@ -16,6 +16,7 @@ internal static class UserTips
     public const string TranslateTargetEn = "translate-target-en";
     public const string ShiftAppendPlaylist = "shift-append-playlist";
     public const string ExternalSubHint = "external-sub-hint";
+    public const string RtxVsrIntro = "rtx-vsr-intro";
 
     public static bool ShouldShow(AppSettings settings, string id)
     {

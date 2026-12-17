@@ -166,19 +166,20 @@ internal static class WindowChromeUtil
         }
     }
 
-    public static WindowChrome Create(double captionHeight, bool canResize)
+    public static WindowChrome Create(double captionHeight, bool canResize, bool edgeToEdge = false)
     {
-        // NonClientFrameEdges.None + live resize is a known WindowChrome flicker source
-        // (dotnet/wpf#1176). Keeping one system edge (Right) markedly reduces chrome flash.
-        // GlassFrameThickness=1 lets DWM compose the frame instead of blanking the client.
+        // Windowed: NonClientFrameEdges.None + live resize flickers (dotnet/wpf#1176);
+        // keep Right + GlassFrameThickness=1 so DWM owns that edge.
+        // Maximized / video fullscreen: that OS right edge leaves a 1–2px desktop gap
+        // under high DPI (esp. ultrawide) — strip NC edges and glass for edge-to-edge fill.
         return new WindowChrome
         {
             CaptionHeight = captionHeight,
-            GlassFrameThickness = new Thickness(1),
+            GlassFrameThickness = edgeToEdge ? new Thickness(0) : new Thickness(1),
             CornerRadius = new CornerRadius(0),
             ResizeBorderThickness = canResize ? new Thickness(6) : new Thickness(0),
             UseAeroCaptionButtons = false,
-            NonClientFrameEdges = NonClientFrameEdges.Right,
+            NonClientFrameEdges = edgeToEdge ? NonClientFrameEdges.None : NonClientFrameEdges.Right,
         };
     }
 
@@ -221,9 +222,29 @@ internal static class WindowChromeUtil
     /// <summary>Ordinary window maximize / restore (work area). Not video fullscreen.</summary>
     public static void ToggleMax(Window window)
     {
-        window.WindowState = window.WindowState == WindowState.Maximized
-            ? WindowState.Normal
-            : WindowState.Maximized;
+        if (window.WindowState == WindowState.Maximized)
+        {
+            window.WindowState = WindowState.Normal;
+            return;
+        }
+
+        // Strip OS right frame before maximize — same gap as video fullscreen (#36).
+        ApplyEdgeToEdgeChrome(window, edgeToEdge: true);
+        window.WindowState = WindowState.Maximized;
+    }
+
+    /// <summary>
+    /// Toggle only the OS-owned right NC frame / glass. Keep caption + resize metrics as-is.
+    /// Use when entering/leaving maximized so the 1–2px desktop strip does not show.
+    /// </summary>
+    public static void ApplyEdgeToEdgeChrome(Window window, bool edgeToEdge)
+    {
+        var chrome = WindowChrome.GetWindowChrome(window);
+        if (chrome is null)
+            return;
+
+        chrome.GlassFrameThickness = edgeToEdge ? new Thickness(0) : new Thickness(1);
+        chrome.NonClientFrameEdges = edgeToEdge ? NonClientFrameEdges.None : NonClientFrameEdges.Right;
     }
 
     private static IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -246,10 +267,16 @@ internal static class WindowChromeUtil
                 var monitorRect = monitorInfo.Monitor;
                 if (VideoFullscreen)
                 {
+                    // Full monitor fill; also pin MaxTrackSize so DPI / WindowChrome cannot
+                    // clamp the maximized outer size a pixel short of the right edge.
+                    var width = Math.Abs(monitorRect.Right - monitorRect.Left);
+                    var height = Math.Abs(monitorRect.Bottom - monitorRect.Top);
                     mmi.MaxPosition.X = 0;
                     mmi.MaxPosition.Y = 0;
-                    mmi.MaxSize.X = Math.Abs(monitorRect.Right - monitorRect.Left);
-                    mmi.MaxSize.Y = Math.Abs(monitorRect.Bottom - monitorRect.Top);
+                    mmi.MaxSize.X = width;
+                    mmi.MaxSize.Y = height;
+                    mmi.MaxTrackSize.X = width;
+                    mmi.MaxTrackSize.Y = height;
                 }
                 else
                 {
@@ -382,18 +409,24 @@ internal static class WindowChromeUtil
         }
     }
 
-    /// <summary>Adjust caption / resize borders without replacing WindowChrome (avoids chrome rebuild flicker).</summary>
-    public static void ApplyChromeMetrics(Window window, double captionHeight, bool canResize)
+    /// <summary>
+    /// Adjust caption / resize / NC-edge metrics without replacing WindowChrome when possible
+    /// (avoids chrome rebuild flicker). Pass <paramref name="edgeToEdge"/> true to drop the
+    /// OS-owned right frame that otherwise shows as a 1–2px desktop gap when maximized.
+    /// </summary>
+    public static void ApplyChromeMetrics(Window window, double captionHeight, bool canResize, bool edgeToEdge = false)
     {
         var chrome = WindowChrome.GetWindowChrome(window);
         if (chrome is null)
         {
-            WindowChrome.SetWindowChrome(window, Create(captionHeight, canResize));
+            WindowChrome.SetWindowChrome(window, Create(captionHeight, canResize, edgeToEdge));
             return;
         }
 
         chrome.CaptionHeight = captionHeight;
         chrome.ResizeBorderThickness = canResize ? new Thickness(6) : new Thickness(0);
+        chrome.GlassFrameThickness = edgeToEdge ? new Thickness(0) : new Thickness(1);
+        chrome.NonClientFrameEdges = edgeToEdge ? NonClientFrameEdges.None : NonClientFrameEdges.Right;
     }
 
     private static IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex)

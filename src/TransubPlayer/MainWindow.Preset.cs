@@ -130,8 +130,10 @@ public partial class MainWindow
     {
         TranslateTargets.En => Loc.Get("Settings.TranslateTarget.Short.En"),
         TranslateTargets.Es => Loc.Get("Settings.TranslateTarget.Short.Es"),
+        TranslateTargets.PtBr => Loc.Get("Settings.TranslateTarget.Short.PtBr"),
         TranslateTargets.Ja => Loc.Get("Settings.TranslateTarget.Short.Ja"),
         TranslateTargets.Ko => Loc.Get("Settings.TranslateTarget.Short.Ko"),
+        TranslateTargets.Ru => Loc.Get("Settings.TranslateTarget.Short.Ru"),
         TranslateTargets.ZhHant => Loc.Get("Settings.TranslateTarget.Short.ZhHant"),
         _ => Loc.Get("Settings.TranslateTarget.Short.Zh"),
     };
@@ -140,8 +142,10 @@ public partial class MainWindow
     {
         TranslateTargets.En => Loc.Get("Settings.TranslateTarget.En"),
         TranslateTargets.Es => Loc.Get("Settings.TranslateTarget.Es"),
+        TranslateTargets.PtBr => Loc.Get("Settings.TranslateTarget.PtBr"),
         TranslateTargets.Ja => Loc.Get("Settings.TranslateTarget.Ja"),
         TranslateTargets.Ko => Loc.Get("Settings.TranslateTarget.Ko"),
+        TranslateTargets.Ru => Loc.Get("Settings.TranslateTarget.Ru"),
         TranslateTargets.ZhHant => Loc.Get("Settings.TranslateTarget.ZhHant"),
         _ => Loc.Get("Settings.TranslateTarget.Zh"),
     };

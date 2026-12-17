@@ -20,11 +20,14 @@ struct SettingsView: View {
                     }
                     Toggle("启用翻译", isOn: $session.settings.translateEnabled)
                     Picker("目标语言", selection: $session.settings.translateTarget) {
-                        Text("中文").tag("zh")
+                        Text("简体中文").tag("zh")
+                        Text("繁體中文").tag("zh-Hant")
                         Text("English").tag("en")
+                        Text("Español").tag("es")
+                        Text("Português (Brasil)").tag("pt-BR")
                         Text("日本語").tag("ja")
                         Text("한국어").tag("ko")
-                        Text("Español").tag("es")
+                        Text("Русский").tag("ru")
                     }
                     TextField("LLM 地址", text: $session.settings.llmBaseUrl)
                     Toggle("打开后立即播放（字幕陆续跟上）", isOn: $session.settings.playImmediatelyOnOpen)

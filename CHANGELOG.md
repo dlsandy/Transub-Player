@@ -2,6 +2,21 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md) | [日本語](CHANGELOG.ja.md) | [한국어](CHANGELOG.ko.md)
 
+## [2.1.0] — 2026-12-17
+
+### Added
+
+- **RTX Video Super Resolution (experimental):** control-bar **VSR** toggle or Settings. Uses NVIDIA driver RTX Video Super Resolution to upscale SD/HD when the picture is actually scaled up. First enable shows a short guide with before/after. Needs an RTX GPU, Super Resolution enabled in the NVIDIA App, and real upscaling (skipped at 1:1, software decode, or remote desktop). While upscaling, VSR takes priority and lavfi grade / picture enhance are deferred; quality tier is controlled by the driver.
+- **More UI languages:** Traditional Chinese, Portuguese (Brazil), and Russian (plus existing Simplified Chinese / English / Spanish / Japanese / Korean).
+- **More translation targets:** Portuguese (Brazil) and Russian; Traditional Chinese target and Simplified→Traditional conversion remain available.
+
+### Improved
+
+- Translation routing no longer treats Simplified → Traditional as same-language (no spurious MT skip).
+- UI language **Auto** maps Traditional regions (e.g. zh-TW / zh-HK) to the Traditional pack instead of Simplified.
+
+---
+
 ## [2.0.0] — 2026-12-10
 
 Versus 1.8.x: not only “I can understand it,” but “subtitles catch this second, and the picture looks better.” Dark-cinema chrome, faster playhead-following ASR/MT, and a fuller grade toolkit.

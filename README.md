@@ -9,15 +9,7 @@
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
-<p>
-  <img src="https://img.shields.io/badge/2.x-ff6b35" alt="2.x">
-  <img src="https://img.shields.io/badge/Live%20MT-5%20languages-ff6b35" alt="Live mutual translation">
-  <img src="https://img.shields.io/badge/中文-zh-DE2910" alt="Chinese">
-  <img src="https://img.shields.io/badge/日本語-ja-BC002D" alt="Japanese">
-  <img src="https://img.shields.io/badge/한국어-ko-003478" alt="Korean">
-  <img src="https://img.shields.io/badge/English-en-00247D" alt="English">
-  <img src="https://img.shields.io/badge/Español-es-AA151B" alt="Spanish">
-</p>
+![NVIDIA RTX Video Super Resolution](https://img.shields.io/badge/RTX%20VSR-experimental-76B900?logo=nvidia&logoColor=white)![Live translation targets](https://img.shields.io/badge/Live%20MT-8%20targets-ff6b35)![Simplified Chinese](https://img.shields.io/badge/简体-zh-Hans-DE2910)![Traditional Chinese](https://img.shields.io/badge/繁體-zh-Hant-DE2910)![Japanese](https://img.shields.io/badge/日本語-ja-BC002D)![Korean](https://img.shields.io/badge/한국어-ko-003478)![English](https://img.shields.io/badge/English-en-00247D)![Spanish](https://img.shields.io/badge/Español-es-AA151B)![Portuguese (Brazil)](https://img.shields.io/badge/Português-pt--BR-009C3B)![Russian](https://img.shields.io/badge/Русский-ru-D52B1E)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | Español
 
@@ -30,7 +22,7 @@ Foreign films, dramas, anime — watch first, even without a subtitle file. Open
   <img src="docs/images/cover.jpg" alt="Transub Player — live dual subtitles while watching" width="900">
 </p>
 
-> Transub Player subtitle player · **2.x** (current [2.0.0](CHANGELOG.md)) · Windows  
+> Transub Player subtitle player · **2.x** (current [2.1.0](CHANGELOG.md)) · Windows  
 
 > Download the installer or portable zip from [GitHub](https://github.com/dlsandy/Transub-Player/releases) or [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases). You can also use **Check for updates** inside the app.
 
@@ -41,7 +33,7 @@ Foreign films, dramas, anime — watch first, even without a subtitle file. Open
 | Capability | What you notice |
 | --- | --- |
 | **Latency leap** | Adaptive windows + playhead-first ASR/MT so readable subtitles catch the second you’re watching |
-| **Live subtitle translation** | ZH / JA / KO / EN / ES mutual MT; translation · source · dual in one tap; source still plays if MT isn’t ready |
+| **Live subtitle translation** | Targets: Simplified / Traditional Chinese, JA, KO, EN, ES, PT-BR, RU; translation · source · dual in one tap; source still plays if MT isn’t ready |
 | **Scene tone** | Auto grade from the current frame (optional follow-while-playing); remembered preferences & intensity; or manual sliders + 3D LUTs |
 | **Picture enhance** | `E` cycles Off / Light / Enhance (sharpen, deband, HQ scale); stacks with scene tone |
 | **True live ASR** | Rolling recognition for live / open streams / screen capture (can disable); optional TEN VAD skips near-silence |
@@ -57,8 +49,8 @@ Built-in Whisper generates as you play. Progress stays visible — you can tell 
 **Translation · Source · Dual — one click**  
 Casual viewing? Switch to translation. Learning? Switch to dual. If translation isn’t ready yet, source subtitles still play — watching never stops. Shortcuts `1` / `2` / `3`.
 
-**Chinese / Japanese / Korean / English / Spanish**  
-Change source and target languages while playing; Spanish UI is available too. The file name can help guess the source language; **Auto** source can confirm or correct weak guesses via multi-window probing. Defaults aim for “understand quickly,” with room to upgrade later.
+**Translation targets & UI languages**  
+Change source and translation target while playing — Simplified / Traditional Chinese, Japanese, Korean, English, Spanish, Portuguese (Brazil), Russian. UI packs cover the same set (简体 / 繁體 / EN / ES / PT-BR / JA / KO / RU). The file name can help guess the source language; **Auto** source can confirm or correct weak guesses via multi-window probing. Defaults aim for “understand quickly,” with room to upgrade later.
 
 **Scene tone · LUT · enhance**  
 Right-click → Color grade: scene tone (estimate from the picture, optional follow) + brightness / contrast / saturation sliders + built-in or custom 3D LUTs (`.cube` / `.3dl` / `.hald`). Picture enhance stacks with tone; turn enhance down if playback stutters.

@@ -11,6 +11,7 @@ namespace TransubPlayer;
 public partial class MainWindow
 {
     private bool _colorGradePanelBound;
+    private bool _suppressSceneToneToggle;
 
     private void EnsureColorGradePanelBound()
     {
@@ -23,7 +24,11 @@ public partial class MainWindow
             applyLut: path => preview.SetLutPath(path, persist: true),
             getLutState: () => (preview.ActiveLutPath, preview.LutFromSidecar),
             setLutAutoSidecar: enabled => preview.SetLutAutoSidecar(enabled),
-            setSceneToneEnabled: enabled => preview.SetSceneToneEnabled(enabled),
+            setSceneToneEnabled: enabled =>
+            {
+                preview.SetSceneToneEnabled(enabled);
+                RefreshSceneToneToggle();
+            },
             setSceneToneFollow: follow => preview.SetSceneToneFollow(follow),
             setSceneTonePreference: pref => preview.SetSceneTonePreference(pref),
             setSceneToneIntensity: intensity => preview.SetSceneToneIntensity(intensity),
@@ -38,16 +43,40 @@ public partial class MainWindow
         ColorGradePanelHost.LutChanged += () => Dispatcher.Invoke(RefreshLutMenu);
         preview.SceneToneApplied += () => Dispatcher.BeginInvoke(() =>
         {
+            RefreshSceneToneToggle();
             if (ColorGradePopup is { IsOpen: true })
                 ColorGradePanelHost.ReloadFromSettings();
             RefreshLutMenu();
         });
         preview.SceneToneUiChanged += () => Dispatcher.BeginInvoke(() =>
         {
+            RefreshSceneToneToggle();
             if (ColorGradePopup is { IsOpen: true })
                 ColorGradePanelHost.RefreshSceneToneStatus();
         });
         _colorGradePanelBound = true;
+        RefreshSceneToneToggle();
+    }
+
+    private void RefreshSceneToneToggle()
+    {
+        if (SceneToneToggle is null) return;
+        var on = _preview?.SceneToneEnabled ?? _settings.SceneToneEnabled;
+        if (SceneToneToggle.IsChecked == on) return;
+        _suppressSceneToneToggle = true;
+        try { SceneToneToggle.IsChecked = on; }
+        finally { _suppressSceneToneToggle = false; }
+    }
+
+    private void SceneToneToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_suppressSceneToneToggle || _preview is null) return;
+        var on = SceneToneToggle.IsChecked == true;
+        if (on == _preview.SceneToneEnabled) return;
+        EnsureColorGradePanelBound();
+        _preview.SetSceneToneEnabled(on);
+        if (ColorGradePopup is { IsOpen: true })
+            ColorGradePanelHost.RefreshSceneToneStatus();
     }
 
     private void ColorGradeButton_Click(object sender, RoutedEventArgs e)

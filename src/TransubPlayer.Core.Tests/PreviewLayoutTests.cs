@@ -86,6 +86,11 @@ public class TranslateTargetCodesTests
     [InlineData("EN", "en")]
     [InlineData("zh-TW", "zh-Hant")]
     [InlineData("japanese", "ja")]
+    [InlineData("pt", "pt-BR")]
+    [InlineData("pt-BR", "pt-BR")]
+    [InlineData("portuguese", "pt-BR")]
+    [InlineData("ru", "ru")]
+    [InlineData("Russian", "ru")]
     public void Normalize_Canonical(string? raw, string expected)
         => Assert.Equal(expected, TranslateTargetCodes.Normalize(raw));
 
@@ -93,6 +98,26 @@ public class TranslateTargetCodesTests
     [InlineData("zh", "zh")]
     [InlineData("zh-Hant", "zh-Hant")]
     [InlineData("en", "en")]
+    [InlineData("pt-BR", "pt-BR")]
+    [InlineData("ru", "ru")]
     public void FileSuffix_MatchesNormalize(string target, string suffix)
         => Assert.Equal(suffix, TranslateTargetCodes.FileSuffix(target));
+}
+
+public class MtDirectionTests
+{
+    [Theory]
+    [InlineData("zh", "zh-Hant", true)]  // 简→繁 must run
+    [InlineData("auto", "zh", true)]
+    [InlineData("ja", "zh", true)]
+    [InlineData("ja", "en", true)]
+    [InlineData("en", "pt-BR", true)]
+    [InlineData("zh", "zh", false)]
+    [InlineData("ja", "ja", false)]
+    [InlineData("en", "en", false)]
+    [InlineData(null, "zh", false)]
+    [InlineData("ja", null, false)]
+    [InlineData("", "zh", false)]
+    public void NeedsTranslation_Cases(string? source, string? target, bool expected)
+        => Assert.Equal(expected, MtDirection.NeedsTranslation(source, target));
 }

@@ -296,8 +296,21 @@ public partial class MainWindow
         SpeedMenu.IsEnabled = on;
         if (ColorGradeMenu is not null)
             ColorGradeMenu.IsEnabled = on;
+        if (SceneToneToggle is not null)
+            SceneToneToggle.IsEnabled = on;
+        SetRtxVsrToggleEnabled(on);
         if (ColorGradeButton is not null)
             ColorGradeButton.IsEnabled = on;
+        if (on)
+        {
+            RefreshSceneToneToggle();
+            RefreshRtxVsrToggle();
+        }
+        else
+        {
+            // Keep unsupported-HW tip clickable even with no media.
+            RefreshRtxVsrToggle();
+        }
         if (!on && ColorGradePopup is { IsOpen: true })
             ColorGradePopup.IsOpen = false;
         if (VideoEnhanceMenu is not null)

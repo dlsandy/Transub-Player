@@ -68,6 +68,10 @@ internal sealed class TranslateClient : IDisposable
                 " Target language is Korean. Write Hangul (한글) only — never Chinese characters, never Japanese.",
             TranslateTargets.Es =>
                 " Target language is Spanish. Write Spanish in Latin script only — never Chinese, Japanese, or Korean characters.",
+            TranslateTargets.PtBr =>
+                " Target language is Brazilian Portuguese (pt-BR). Write Portuguese in Latin script only — prefer Brazilian vocabulary and spelling.",
+            TranslateTargets.Ru =>
+                " Target language is Russian. Write Cyrillic (кириллица) only — never Latin transcription as the main text.",
             TranslateTargets.Zh =>
                 " Target language is Simplified Chinese (简体). Use simplified characters only — never Traditional Chinese.",
             TranslateTargets.ZhHant =>
@@ -108,6 +112,8 @@ internal sealed class TranslateClient : IDisposable
                 TranslateTargets.Ko => "ko-KR",
                 TranslateTargets.En => "en",
                 TranslateTargets.Es => "es",
+                TranslateTargets.PtBr => "pt-BR",
+                TranslateTargets.Ru => "ru",
                 TranslateTargets.ZhHant => "zh-TW",
                 TranslateTargets.Zh => "zh-CN",
                 _ => "en",

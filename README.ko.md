@@ -4,12 +4,22 @@
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/v/release/dlsandy/Transub-Player?display_name=tag&logo=github" alt="Release"></a>
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/downloads/dlsandy/Transub-Player/total?logo=github" alt="Downloads"></a>
   <a href="https://github.com/dlsandy/Transub-Player/stargazers"><img src="https://img.shields.io/github/stars/dlsandy/Transub-Player" alt="Stars"></a>
-  <a href="https://github.com/dlsandy/Transub-Player/issues"><img src="https://img.shields.io/github/issues/dlsandy/Transub-Player" alt="Issues"></a>
+  <img src="https://img.shields.io/badge/RTX%20VSR-%EC%8B%A4%ED%97%98-76B900?logo=nvidia&logoColor=white" alt="NVIDIA RTX 비디오 초해상(실험)">
   <a href="https://github.com/dlsandy/Transub-Player"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
-![NVIDIA RTX 비디오 초해상](https://img.shields.io/badge/RTX%20VSR-%EC%8B%A4%ED%97%98-76B900?logo=nvidia&logoColor=white)![번역 대상 8종](https://img.shields.io/badge/%EB%B2%88%EC%97%AD%20%EB%8C%80%EC%83%81-8-ff6b35)![간체 중국어](https://img.shields.io/badge/%EA%B0%84%EC%B2%B4-zh-Hans-DE2910)![번체 중국어](https://img.shields.io/badge/%EB%B2%88%EC%B2%B4-zh-Hant-DE2910)![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-ja-BC002D)![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-ko-003478)![English](https://img.shields.io/badge/English-en-00247D)![Español](https://img.shields.io/badge/Espa%C3%B1ol-es-AA151B)![Português (Brasil)](https://img.shields.io/badge/Portugu%C3%AAs-pt--BR-009C3B)![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-ru-D52B1E)
+<p>
+  <img src="https://img.shields.io/badge/Live%20MT-8%20targets-ff6b35" alt="번역 대상 8종">
+  <img src="https://img.shields.io/badge/chs-DE2910" alt="간체 중국어">
+  <img src="https://img.shields.io/badge/cht-DE2910" alt="번체 중국어">
+  <img src="https://img.shields.io/badge/ja-BC002D" alt="日本語">
+  <img src="https://img.shields.io/badge/ko-003478" alt="한국어">
+  <img src="https://img.shields.io/badge/en-00247D" alt="English">
+  <img src="https://img.shields.io/badge/es-AA151B" alt="Español">
+  <img src="https://img.shields.io/badge/pt--BR-009C3B" alt="Português (Brasil)">
+  <img src="https://img.shields.io/badge/ru-D52B1E" alt="Русский">
+</p>
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 

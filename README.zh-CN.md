@@ -4,21 +4,21 @@
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/v/release/dlsandy/Transub-Player?display_name=tag&logo=github" alt="Release"></a>
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/downloads/dlsandy/Transub-Player/total?logo=github" alt="Downloads"></a>
   <a href="https://github.com/dlsandy/Transub-Player/stargazers"><img src="https://img.shields.io/github/stars/dlsandy/Transub-Player" alt="Stars"></a>
-  <img src="https://img.shields.io/badge/RTX%20VSR-%E5%AE%9E%E9%AA%8C-76B900?logo=nvidia&logoColor=white" alt="NVIDIA RTX 视频超分（实验）">
+  <img src="https://img.shields.io/badge/RTX%20VSR-%E8%B6%85%E5%88%86-76B900?logo=nvidia&logoColor=white" alt="NVIDIA RTX 视频超分">
   <a href="https://github.com/dlsandy/Transub-Player"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
 <p>
   <img src="https://img.shields.io/badge/Live%20MT-8%20targets-ff6b35" alt="八种译文目标">
-  <img src="https://img.shields.io/badge/chs-DE2910" alt="简体中文">
-  <img src="https://img.shields.io/badge/cht-DE2910" alt="繁体中文">
-  <img src="https://img.shields.io/badge/ja-BC002D" alt="日本語">
-  <img src="https://img.shields.io/badge/ko-003478" alt="한국어">
-  <img src="https://img.shields.io/badge/en-00247D" alt="English">
-  <img src="https://img.shields.io/badge/es-AA151B" alt="Español">
-  <img src="https://img.shields.io/badge/pt--BR-009C3B" alt="Português (Brasil)">
-  <img src="https://img.shields.io/badge/ru-D52B1E" alt="Русский">
+  <img src="https://img.shields.io/badge/%E7%AE%80%E4%B8%AD%20CHS-DE2910" alt="简体中文">
+  <img src="https://img.shields.io/badge/%E7%B9%81%E4%B8%AD%20CHT-DE2910" alt="繁体中文">
+  <img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E%20JA-BC002D" alt="日本語">
+  <img src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4%20KO-003478" alt="한국어">
+  <img src="https://img.shields.io/badge/English%20EN-00247D" alt="English">
+  <img src="https://img.shields.io/badge/Espa%C3%B1ol%20ES-AA151B" alt="Español">
+  <img src="https://img.shields.io/badge/Portugu%C3%AAs%20PT--BR-009C3B" alt="Português (Brasil)">
+  <img src="https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20RU-D52B1E" alt="Русский">
 </p>
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)

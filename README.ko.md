@@ -11,14 +11,14 @@
 
 <p>
   <img src="https://img.shields.io/badge/Live%20MT-8%20targets-ff6b35" alt="번역 대상 8종">
-  <img src="https://img.shields.io/badge/%E7%AE%80%E4%B8%AD%20CHS-DE2910" alt="간체 중국어">
-  <img src="https://img.shields.io/badge/%E7%B9%81%E4%B8%AD%20CHT-DE2910" alt="번체 중국어">
-  <img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E%20JA-BC002D" alt="日本語">
-  <img src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4%20KO-003478" alt="한국어">
-  <img src="https://img.shields.io/badge/English%20EN-00247D" alt="English">
-  <img src="https://img.shields.io/badge/Espa%C3%B1ol%20ES-AA151B" alt="Español">
-  <img src="https://img.shields.io/badge/Portugu%C3%AAs%20PT--BR-009C3B" alt="Português (Brasil)">
-  <img src="https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20RU-D52B1E" alt="Русский">
+  <img src="https://img.shields.io/badge/%E7%AE%80%E4%B8%AD-CHS-DE2910" alt="간체 중국어">
+  <img src="https://img.shields.io/badge/%E7%B9%81%E4%B8%AD-CHT-DE2910" alt="번체 중국어">
+  <img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-JA-BC002D" alt="日本語">
+  <img src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-KO-003478" alt="한국어">
+  <img src="https://img.shields.io/badge/English-EN-00247D" alt="English">
+  <img src="https://img.shields.io/badge/Espa%C3%B1ol-ES-AA151B" alt="Español">
+  <img src="https://img.shields.io/badge/Portugu%C3%AAs-PT--BR-009C3B" alt="Português (Brasil)">
+  <img src="https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-RU-D52B1E" alt="Русский">
 </p>
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)

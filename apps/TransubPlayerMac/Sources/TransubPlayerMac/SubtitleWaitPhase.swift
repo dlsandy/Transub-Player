@@ -29,7 +29,11 @@ enum SubtitleWaitPhase: Equatable {
             return "正在连接识别引擎"
         case .checkingModels:
             return "正在检查识别模型"
-        case .downloadingModel:
+        case .downloadingModel(let detail):
+            if detail.contains("翻译") || detail.contains("Gemma") || detail.contains("Murasaki")
+                || detail.localizedCaseInsensitiveContains("llama") {
+                return "正在下载翻译模型"
+            }
             return "正在下载识别模型 whisper turbo（约 1.6 GB）"
         case .preparingTranslate:
             return "正在准备翻译模型"

@@ -1,11 +1,30 @@
 #!/usr/bin/env bash
 # Pack Transub Player Mac (Apple Silicon only). Run on macos-arm64.
+#
+# Usage:
+#   bash tools/pack-release-mac.sh          # .app only
+#   bash tools/pack-release-mac.sh --dmg    # .app + DMG
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${ROOT}/dist/mac"
 APP_ROOT="${OUT}/TransubPlayer.app/Contents"
 RID=osx-arm64
 MAC_APP="${ROOT}/apps/TransubPlayerMac"
+MAKE_DMG=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --dmg) MAKE_DMG=1 ;;
+    -h|--help)
+      echo "Usage: bash tools/pack-release-mac.sh [--dmg]"
+      exit 0
+      ;;
+    *)
+      echo "Unknown arg: $arg" >&2
+      exit 2
+      ;;
+  esac
+done
 
 ARCH="$(uname -m)"
 if [[ "${ARCH}" != "arm64" ]]; then
@@ -77,3 +96,7 @@ echo "Bundled: ${OUT}/TransubPlayer.app"
 echo "Note: playback uses Homebrew libmpv (brew install mpv); external mpv --wid is not used on macOS."
 echo "Notarization: notarytool + stapler (configure Apple ID in CI secrets)."
 echo "Intel Mac / osx-x64: NOT SUPPORTED."
+
+if [[ "${MAKE_DMG}" -eq 1 ]]; then
+  bash "${ROOT}/tools/pack-dmg-mac.sh"
+fi

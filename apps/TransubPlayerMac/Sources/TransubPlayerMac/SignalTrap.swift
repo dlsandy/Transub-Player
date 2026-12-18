@@ -8,6 +8,7 @@ enum SignalTrap {
     static func install() {
         guard !installed else { return }
         installed = true
+        signal(SIGPIPE, SIG_IGN)
         signal(SIGTERM, transubPosixSignalHandler)
         signal(SIGINT, transubPosixSignalHandler)
     }

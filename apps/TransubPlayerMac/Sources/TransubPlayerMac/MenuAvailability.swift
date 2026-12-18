@@ -26,9 +26,15 @@ extension PlayerSession {
     /// LAN toggle: start needs media; stop always allowed while running.
     var canToggleLan: Bool { lan.isRunning || hasMedia }
 
-    var canRestartAsr: Bool { hasMedia }
+    var canRestartAsr: Bool {
+        hasMedia
+            && !usingExistingSub
+            && settings.subtitleSourceKind == .live
+    }
 
-    var canChangeSubtitleMode: Bool { hasMedia }
+    var canChangeSubtitleMode: Bool {
+        hasMedia && settings.subtitleSourceKind != .local
+    }
 
     var canPlayPrevious: Bool {
         !playlist.items.isEmpty && playlist.activeIndex > 0

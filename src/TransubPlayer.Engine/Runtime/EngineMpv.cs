@@ -128,7 +128,8 @@ internal static class EngineMpv
 
         try
         {
-            var (code, _, err) = await RunAsync(psi, ct, readStdout: false).ConfigureAwait(false);
+            // Always drain stdout — an unread redirected pipe can deadlock WaitForExitAsync.
+            var (code, _, err) = await RunAsync(psi, ct, readStdout: true).ConfigureAwait(false);
             if (code != 0 || !File.Exists(wav) || new FileInfo(wav).Length < 1024)
             {
                 TryDelete(wav);

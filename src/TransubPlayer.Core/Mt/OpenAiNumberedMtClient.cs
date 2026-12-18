@@ -13,7 +13,8 @@ public sealed class OpenAiNumberedMtClient : IAsyncDisposable
     private readonly bool _ownsHttp;
     private readonly string _v1Base;
     private readonly string _serverRoot;
-    private readonly string _model;
+    private string _model;
+    private bool _modelResolved;
 
     public OpenAiNumberedMtClient(string? llmBaseUrl, string model = "hymt", HttpClient? http = null)
     {
@@ -38,10 +39,13 @@ public sealed class OpenAiNumberedMtClient : IAsyncDisposable
     /// <summary>llama-server root (no <c>/v1</c>) — used for <c>/health</c>.</summary>
     public string ServerRoot => _serverRoot;
 
+    public string ModelId => _model;
+
     public static string NormalizeV1BaseUrl(string? llmBaseUrl)
     {
+        // Default matches managed llama-server (Win/Mac advanced-llm port 39281).
         var raw = string.IsNullOrWhiteSpace(llmBaseUrl)
-            ? "http://127.0.0.1:8080/v1"
+            ? "http://127.0.0.1:39281/v1"
             : llmBaseUrl.Trim().TrimEnd('/');
         return raw.EndsWith("/v1", StringComparison.OrdinalIgnoreCase) ? raw : raw + "/v1";
     }
@@ -62,7 +66,11 @@ public sealed class OpenAiNumberedMtClient : IAsyncDisposable
         try
         {
             using var res = await _http.GetAsync($"{_v1Base}/models", ct).ConfigureAwait(false);
-            if (res.IsSuccessStatusCode) return true;
+            if (res.IsSuccessStatusCode)
+            {
+                await MaybeResolveModelFromResponseAsync(res, ct).ConfigureAwait(false);
+                return true;
+            }
         }
         catch
         {
@@ -80,6 +88,63 @@ public sealed class OpenAiNumberedMtClient : IAsyncDisposable
         }
     }
 
+    /// <summary>Pick a concrete model id from <c>/v1/models</c> when the preferred alias is missing.</summary>
+    public async Task<string?> ResolveModelAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var res = await _http.GetAsync($"{_v1Base}/models", ct).ConfigureAwait(false);
+            if (!res.IsSuccessStatusCode) return null;
+            await MaybeResolveModelFromResponseAsync(res, ct).ConfigureAwait(false);
+            return _model;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private async Task MaybeResolveModelFromResponseAsync(HttpResponseMessage res, CancellationToken ct)
+    {
+        if (_modelResolved) return;
+        try
+        {
+            await using var stream = await res.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
+            if (!doc.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
+                return;
+
+            string? first = null;
+            var preferred = false;
+            foreach (var item in data.EnumerateArray())
+            {
+                if (!item.TryGetProperty("id", out var idEl)) continue;
+                var id = idEl.GetString();
+                if (string.IsNullOrWhiteSpace(id)) continue;
+                first ??= id;
+                if (string.Equals(id, _model, StringComparison.OrdinalIgnoreCase)
+                    || id.Contains("hymt", StringComparison.OrdinalIgnoreCase)
+                    || id.Contains("translate", StringComparison.OrdinalIgnoreCase)
+                    || id.Contains("murasaki", StringComparison.OrdinalIgnoreCase)
+                    || id.Contains("gemma", StringComparison.OrdinalIgnoreCase)
+                    || id.Contains("orca", StringComparison.OrdinalIgnoreCase))
+                {
+                    _model = id;
+                    preferred = true;
+                    break;
+                }
+            }
+
+            if (!preferred && first is not null)
+                _model = first;
+            _modelResolved = true;
+        }
+        catch
+        {
+            // Keep configured alias.
+        }
+    }
+
     /// <summary>POST chat completions with a host-supplied system prompt; returns stripped model text.</summary>
     public async Task<string> CompleteNumberedAsync(
         IReadOnlyList<string> lines,
@@ -87,6 +152,9 @@ public sealed class OpenAiNumberedMtClient : IAsyncDisposable
         CancellationToken ct)
     {
         if (lines.Count == 0) return "";
+        if (!_modelResolved)
+            _ = await ResolveModelAsync(ct).ConfigureAwait(false);
+
         var numbered = string.Join("\n", lines.Select((t, i) => $"{i + 1}|{t}"));
         var body = new
         {

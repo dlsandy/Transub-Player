@@ -14,6 +14,11 @@ enum BrandAssets {
         return appIcon
     }
 
+    /// Same asset as Windows idle canvas (`Assets/brand-wordmark.png`).
+    static var brandWordmark: NSImage? {
+        image(named: "brand-wordmark", extensions: ["png"])
+    }
+
     static func applyDockIcon() {
         guard let icon = appIcon else { return }
         NSApplication.shared.applicationIconImage = icon

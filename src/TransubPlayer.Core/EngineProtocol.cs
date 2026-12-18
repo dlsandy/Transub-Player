@@ -42,6 +42,10 @@ public sealed class EngineMessage
     public string? Tgt { get; set; }
     public string? Profile { get; set; }
     public bool? Translate { get; set; }
+    /// <summary>When false, Engine probes URL only — never spawn managed llama / emit need_model mt.</summary>
+    public bool? ManagedMt { get; set; }
+    /// <summary>Managed MT GGUF id (e.g. translategemma-4b-q4 / murasaki-4b-iq4xs).</summary>
+    public string? TranslateModelId { get; set; }
     public double? StartFrom { get; set; }
     public double? Position { get; set; }
     public double? Seconds { get; set; }
@@ -55,7 +59,7 @@ public sealed class EngineMessage
     public string? Version { get; set; }
     /// <summary>Optional path payload (e.g. source.srt / display.srt).</summary>
     public string? Path { get; set; }
-    /// <summary>llama-server base URL for MT (default http://127.0.0.1:8080/v1).</summary>
+    /// <summary>llama-server base URL for MT (default managed http://127.0.0.1:39281/v1).</summary>
     public string? LlmBaseUrl { get; set; }
     public string? DataRoot { get; set; }
     public double? Duration { get; set; }

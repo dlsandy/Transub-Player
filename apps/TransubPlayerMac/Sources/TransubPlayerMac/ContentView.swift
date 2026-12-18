@@ -8,6 +8,7 @@ struct ContentView: View {
     @EnvironmentObject private var mpv: MpvPlayer
     @Environment(\.scenePhase) private var scenePhase
     @FocusState private var focused: Bool
+    @State private var singleClickTask: Task<Void, Never>?
 
     private var hasMedia: Bool { mpv.mediaPath != nil || engine.mediaPath != nil }
 
@@ -30,26 +31,41 @@ struct ContentView: View {
                 .zIndex(2)
             }
 
-            if hasMedia {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture(count: 2) {
-                        session.toggleFullscreen()
+            // Always-on right-click (Win VideoArea parity); tap/hover only while media is loaded.
+            Color.clear
+                .contentShape(Rectangle())
+                .overlay {
+                    if hasMedia {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture(count: 2) {
+                                singleClickTask?.cancel()
+                                singleClickTask = nil
+                                guard !PlayerFullscreen.isGeometryTransitioning else { return }
+                                session.toggleFullscreen()
+                            }
+                            .onTapGesture(count: 1) {
+                                singleClickTask?.cancel()
+                                singleClickTask = Task {
+                                    let interval = min(NSEvent.doubleClickInterval, 0.32)
+                                    try? await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
+                                    guard !Task.isCancelled else { return }
+                                    await session.togglePause()
+                                    session.bumpChrome()
+                                }
+                            }
+                            .onContinuousHover { phase in
+                                if case .active = phase { session.bumpChrome() }
+                            }
                     }
-                    .onTapGesture(count: 1) {
-                        Task { await session.togglePause() }
-                        session.bumpChrome()
-                    }
-                    .onHover { hovering in
-                        if hovering { session.bumpChrome() }
-                    }
-                    .playerContextMenu()
-                    .zIndex(1)
-            }
+                }
+                .playerContextMenu()
+                .zIndex(1)
 
             SubtitleWaitOverlay()
                 .environmentObject(session)
                 .environmentObject(engine)
+                .environmentObject(mpv)
                 .animation(.easeInOut(duration: 0.2), value: session.subtitleWaitPhase.isActive)
 
             VStack(spacing: 0) {
@@ -80,12 +96,20 @@ struct ContentView: View {
             focused = true
             session.showChrome()
             session.applyAlwaysOnTop()
+            session.clearIdleWaitOverlay()
             Task {
                 _ = await engine.ping()
                 try? await engine.configure(
                     dataRoot: SubtitleTrackResolver.defaultDataRoot().path,
-                    llmBaseUrl: session.settings.llmBaseUrl
+                    llmBaseUrl: engine.llmBaseUrl ?? ManagedMt.v1Url,
+                    managedMt: true,
+                    translateModelId: session.settings.translateModelId
                 )
+                // Ping/configure update Engine status — ensure empty home stays idle.
+                session.clearIdleWaitOverlay()
+            }
+            if SetupWizard.shouldShow(session.settings) {
+                session.showSetupWizard = true
             }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -110,9 +134,15 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: .transubOpenMedia)) { _ in
             openMedia()
         }
+        .sheet(isPresented: $session.showSetupWizard) {
+            SetupWizardView()
+                .environmentObject(session)
+                .environmentObject(session.engine)
+        }
         .sheet(isPresented: $session.showSettings) {
             SettingsView()
                 .environmentObject(session)
+                .environmentObject(session.engine)
         }
         .sheet(isPresented: $session.showPlaylist) {
             PlaylistSheet()
@@ -121,6 +151,21 @@ struct ContentView: View {
         .sheet(isPresented: $session.showOpenUrl) {
             OpenUrlSheet()
                 .environmentObject(session)
+        }
+        .sheet(
+            isPresented: $session.showOnlineSubtitlePicker,
+            onDismiss: {
+                if session.onlinePickContinuation != nil {
+                    session.completeOnlineSubtitlePicker(nil)
+                }
+            }
+        ) {
+            if let media = session.onlinePickerMediaPath {
+                OnlineSubtitlePickerSheet(mediaPath: media) { result in
+                    session.completeOnlineSubtitlePicker(result)
+                }
+                .environmentObject(session)
+            }
         }
     }
 

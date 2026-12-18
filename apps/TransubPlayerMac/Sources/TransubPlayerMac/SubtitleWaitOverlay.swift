@@ -4,27 +4,40 @@ import SwiftUI
 struct SubtitleWaitOverlay: View {
     @EnvironmentObject private var session: PlayerSession
     @EnvironmentObject private var engine: EngineClient
+    @EnvironmentObject private var mpv: MpvPlayer
 
     var body: some View {
         let phase = session.subtitleWaitPhase
-        if phase.isActive {
+        let hasMedia = mpv.mediaPath != nil || engine.mediaPath != nil
+        let track = engine.modelDownloads.foreground
+        let showMeter = track?.isActive == true && isDownloading(phase)
+        // Empty home must never show wait card. openInFlight covers the brief pre-loadFile gap.
+        if phase.isActive, hasMedia || session.isOpeningMedia {
             ZStack {
                 Color.black.opacity(0.45)
                     .ignoresSafeArea()
                     .allowsHitTesting(true)
 
                 VStack(spacing: 14) {
-                    ProgressView()
-                        .controlSize(.regular)
-                        .tint(CinemaTheme.accent)
+                    if showMeter, let fraction = track?.fraction {
+                        ProgressView(value: fraction)
+                            .progressViewStyle(.linear)
+                            .tint(CinemaTheme.accent)
+                            .frame(width: 240)
+                    } else {
+                        ProgressView()
+                            .controlSize(.regular)
+                            .tint(CinemaTheme.accent)
+                    }
 
-                    Text(phase.title)
+                    Text(showMeter ? (track?.title ?? phase.title) : phase.title)
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(CinemaTheme.text)
                         .multilineTextAlignment(.center)
 
-                    if !phase.detail.isEmpty {
-                        Text(phase.detail)
+                    let detail = showMeter ? (track?.overlayDetail ?? "") : phase.detail
+                    if !detail.isEmpty {
+                        Text(detail)
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(CinemaTheme.muted)
                             .multilineTextAlignment(.center)
@@ -79,5 +92,10 @@ struct SubtitleWaitOverlay: View {
             .transition(.opacity)
             .zIndex(20)
         }
+    }
+
+    private func isDownloading(_ phase: SubtitleWaitPhase) -> Bool {
+        if case .downloadingModel = phase { return true }
+        return false
     }
 }

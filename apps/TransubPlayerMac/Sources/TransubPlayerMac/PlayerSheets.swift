@@ -11,9 +11,8 @@ struct PlaylistSheet: View {
                         Text("队列为空")
                             .foregroundStyle(CinemaTheme.muted)
                     }
-                    ForEach(Array(session.playlist.items.enumerated()), id: \.offset) { idx, path in
+                    ForEach(Array(session.playlist.items.enumerated()), id: \.offset) { _, path in
                         Button {
-                            session.playlist.activeIndex = idx
                             Task { await session.open(path: path) }
                             session.showPlaylist = false
                         } label: {

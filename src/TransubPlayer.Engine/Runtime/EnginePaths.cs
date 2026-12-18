@@ -17,4 +17,14 @@ internal static class EnginePaths
 
     public static string TurboModelPath(string dataRoot)
         => Path.Combine(ModelsRoot(dataRoot), "asr", "ggml-large-v3-turbo.bin");
+
+    /// <summary>Player-managed llama-server + GGUF (Win advanced-llm parity).</summary>
+    public static string AdvancedLlmRoot(string dataRoot)
+        => Path.Combine(dataRoot, "advanced-llm");
+
+    public static string AdvancedLlmRuntimeDir(string dataRoot)
+        => Path.Combine(AdvancedLlmRoot(dataRoot), "runtime");
+
+    public static string AdvancedLlmModelsDir(string dataRoot)
+        => Path.Combine(AdvancedLlmRoot(dataRoot), "models");
 }

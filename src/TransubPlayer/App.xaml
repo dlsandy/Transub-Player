@@ -643,7 +643,10 @@
                                            VerticalAlignment="Center"/>
                                 <Path x:Name="Arrow" Grid.Column="3" Data="M0,0 L4,3.5 L0,7 Z"
                                       Fill="{StaticResource MutedBrush}" VerticalAlignment="Center" Visibility="Collapsed"/>
-                                <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="4" AllowsTransparency="True"
+                                <!-- HorizontalOffset slightly negative so parent/submenu overlap;
+                                     a positive gap makes hover leave the header before entering the popup,
+                                     so cascading submenus never stay open. -->
+                                <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="-2" AllowsTransparency="True"
                                        Focusable="False" PopupAnimation="Fade"
                                        IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
                                     <Border Background="#161616" BorderBrush="{StaticResource LineBrush}"

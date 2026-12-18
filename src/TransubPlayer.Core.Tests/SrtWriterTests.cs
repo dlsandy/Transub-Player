@@ -63,10 +63,12 @@ public class SrtWriterTests
             new() { Start = 2, End = 3, Text = "c" },
         };
         Assert.Equal(3, SubtitleFrontier.SourceCoveredThrough(cues, 0));
+        // Contiguous prefix — stops at first missing Zh (cue "b").
         Assert.Equal(1, SubtitleFrontier.TranslatedCoveredThrough(cues));
         var pending = MtPendingBatch.TakeUntranslated(cues, 10);
         Assert.Equal(2, pending.Count);
-        Assert.Equal("b", pending[0].Text);
+        Assert.Equal("b", pending[0].Text); // oldest-first
+        Assert.Equal("c", pending[1].Text);
     }
 
     [Theory]
@@ -98,5 +100,7 @@ public class SrtWriterTests
     {
         Assert.Equal("http://127.0.0.1:8080/v1", OpenAiNumberedMtClient.NormalizeV1BaseUrl("http://127.0.0.1:8080"));
         Assert.Equal("http://127.0.0.1:8080", OpenAiNumberedMtClient.ServerRootFromV1("http://127.0.0.1:8080/v1"));
+        Assert.Equal("http://127.0.0.1:39281/v1", OpenAiNumberedMtClient.NormalizeV1BaseUrl(null));
+        Assert.Equal("http://127.0.0.1:39281/v1", OpenAiNumberedMtClient.NormalizeV1BaseUrl(""));
     }
 }

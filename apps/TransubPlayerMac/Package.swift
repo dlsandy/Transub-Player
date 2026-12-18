@@ -24,9 +24,17 @@ let package = Package(
                 .unsafeFlags(["-L\(homebrew)/lib"], .when(platforms: [.macOS]))
             ]
         ),
+        .target(
+            name: "SafeWindowGeometry",
+            path: "Sources/SafeWindowGeometry",
+            publicHeadersPath: "include",
+            linkerSettings: [
+                .linkedFramework("AppKit")
+            ]
+        ),
         .executableTarget(
             name: "TransubPlayerMac",
-            dependencies: ["CMpv"],
+            dependencies: ["CMpv", "SafeWindowGeometry"],
             path: "Sources/TransubPlayerMac",
             resources: [
                 .process("Resources")

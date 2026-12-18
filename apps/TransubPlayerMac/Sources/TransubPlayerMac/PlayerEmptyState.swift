@@ -9,19 +9,25 @@ struct PlayerEmptyState: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Image(systemName: "play.rectangle.on.rectangle")
-                .font(.system(size: 44, weight: .light))
-                .foregroundStyle(CinemaTheme.accent.opacity(0.95))
-                .symbolRenderingMode(.hierarchical)
-
-            VStack(spacing: 6) {
-                Text("Transub Player")
-                    .font(.system(size: 28, weight: .semibold, design: .default))
-                    .foregroundStyle(CinemaTheme.text)
-                Text("拖入或打开影片即可播放；字幕会陆续跟上")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(CinemaTheme.muted)
+            // Match Windows MainWindow DropHint: brand-wordmark @ 280pt, no separate title.
+            Group {
+                if let wordmark = BrandAssets.brandWordmark {
+                    Image(nsImage: wordmark)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 280)
+                        .allowsHitTesting(false)
+                } else {
+                    Text("Transub Player")
+                        .font(.system(size: 28, weight: .semibold, design: .default))
+                        .foregroundStyle(CinemaTheme.text)
+                }
             }
+
+            Text("拖入或打开影片即可播放；字幕会陆续跟上")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(CinemaTheme.muted)
 
             HStack(spacing: 12) {
                 Button(action: onOpen) {

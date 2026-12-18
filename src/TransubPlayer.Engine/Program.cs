@@ -32,7 +32,7 @@ internal static class Program
         {
             Console.Error.WriteLine("TransubPlayer.Engine — NDJSON on stdin/stdout. See docs/player-engine-protocol.md");
             Console.Error.WriteLine("RIDs: win-x64; osx-arm64 (Mac ships Apple Silicon only).");
-            Console.Error.WriteLine("Ops: ping open seek cancel shutdown download_model configure");
+            Console.Error.WriteLine("Ops: ping open seek cancel shutdown download_model ensure_mt configure");
             return 0;
         }
 

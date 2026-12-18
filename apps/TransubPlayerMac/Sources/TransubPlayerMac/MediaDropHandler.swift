@@ -23,21 +23,19 @@ struct MediaDropHandler: ViewModifier {
 
     private static func loadFileURL(_ provider: NSItemProvider) async -> URL? {
         await withCheckedContinuation { cont in
+            let once = ResumeOnce()
             provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
-                if let url = item as? URL {
-                    cont.resume(returning: url)
-                    return
+                let url: URL?
+                if let found = item as? URL {
+                    url = found
+                } else if let data = item as? Data {
+                    url = URL(dataRepresentation: data, relativeTo: nil)
+                } else if let str = item as? String {
+                    url = URL(fileURLWithPath: str)
+                } else {
+                    url = nil
                 }
-                if let data = item as? Data,
-                   let url = URL(dataRepresentation: data, relativeTo: nil) {
-                    cont.resume(returning: url)
-                    return
-                }
-                if let str = item as? String {
-                    cont.resume(returning: URL(fileURLWithPath: str))
-                    return
-                }
-                cont.resume(returning: nil)
+                once.resume(cont, returning: url)
             }
         }
     }
@@ -49,6 +47,21 @@ struct MediaDropHandler: ViewModifier {
             "mpeg", "mpg", "m3u8", "mp3", "flac", "aac", "wav", "m4a", "ogg"
         ]
         return allowed.contains(ext)
+    }
+}
+
+/// NSItemProvider may invoke its completion more than once. A second resume traps.
+private final class ResumeOnce: @unchecked Sendable {
+    private let lock = NSLock()
+    private var resumed = false
+
+    func resume(_ cont: CheckedContinuation<URL?, Never>, returning url: URL?) {
+        lock.lock()
+        let first = !resumed
+        resumed = true
+        lock.unlock()
+        guard first else { return }
+        cont.resume(returning: url)
     }
 }
 

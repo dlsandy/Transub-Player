@@ -43,6 +43,18 @@ struct PlayerHotkeys: ViewModifier {
                 Task { await session.toggleEnhance() }
                 return .handled
             }
+            .onKeyPress(keys: [KeyEquivalent("y")], phases: [.down, .repeat]) { press in
+                guard session.hasMedia else { return .ignored }
+                if press.phase == .down {
+                    Task { await session.beginSceneToneCompare() }
+                }
+                return .handled
+            }
+            .onKeyPress(keys: [KeyEquivalent("y")], phases: .up) { _ in
+                guard session.sceneToneComparing else { return .ignored }
+                Task { await session.endSceneToneCompare() }
+                return .handled
+            }
             .onKeyPress("[") {
                 guard session.canChangeSpeed else { return .ignored }
                 Task { await session.cycleSpeed(forward: false) }
@@ -63,14 +75,14 @@ struct PlayerHotkeys: ViewModifier {
                 Task { await session.frameStep(forward: true) }
                 return .handled
             }
-            .onKeyPress(.leftArrow) {
+            .onKeyPress(keys: [.leftArrow], phases: .down) { press in
                 guard session.canSeek else { return .ignored }
-                Task { await session.seekRelative(-session.settings.seekStep) }
+                Task { await session.seekRelative(-seekDelta(press)) }
                 return .handled
             }
-            .onKeyPress(.rightArrow) {
+            .onKeyPress(keys: [.rightArrow], phases: .down) { press in
                 guard session.canSeek else { return .ignored }
-                Task { await session.seekRelative(session.settings.seekStep) }
+                Task { await session.seekRelative(seekDelta(press)) }
                 return .handled
             }
             .onKeyPress(.upArrow) {
@@ -93,31 +105,15 @@ struct PlayerHotkeys: ViewModifier {
                 Task { await session.seekToEnd() }
                 return .handled
             }
-            .onKeyPress(keys: [.leftArrow], phases: .down) { press in
-                guard session.canSeek else { return .ignored }
-                if press.modifiers.contains(.shift) {
-                    Task { await session.seekRelative(-session.settings.seekFine) }
-                    return .handled
-                }
-                if press.modifiers.contains(.command) || press.modifiers.contains(.control) {
-                    Task { await session.seekRelative(-session.settings.seekLarge) }
-                    return .handled
-                }
-                return .ignored
-            }
-            .onKeyPress(keys: [.rightArrow], phases: .down) { press in
-                guard session.canSeek else { return .ignored }
-                if press.modifiers.contains(.shift) {
-                    Task { await session.seekRelative(session.settings.seekFine) }
-                    return .handled
-                }
-                if press.modifiers.contains(.command) || press.modifiers.contains(.control) {
-                    Task { await session.seekRelative(session.settings.seekLarge) }
-                    return .handled
-                }
-                return .ignored
-            }
             .modifier(FullscreenKeyBridge())
+    }
+
+    private func seekDelta(_ press: KeyPress) -> Double {
+        if press.modifiers.contains(.shift) { return session.settings.seekFine }
+        if press.modifiers.contains(.command) || press.modifiers.contains(.control) {
+            return session.settings.seekLarge
+        }
+        return session.settings.seekStep
     }
 }
 

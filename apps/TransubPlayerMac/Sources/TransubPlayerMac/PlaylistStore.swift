@@ -23,8 +23,22 @@ final class PlaylistStore: ObservableObject {
     }
 
     func remove(at offsets: IndexSet) {
+        if activeIndex < 0 {
+            items.remove(atOffsets: offsets)
+            activeIndex = -1
+            persist()
+            return
+        }
+        let removedBefore = offsets.filter { $0 < activeIndex }.count
+        let removedActive = offsets.contains(activeIndex)
         items.remove(atOffsets: offsets)
-        if activeIndex >= items.count { activeIndex = items.count - 1 }
+        if items.isEmpty {
+            activeIndex = -1
+        } else if removedActive {
+            activeIndex = min(activeIndex - removedBefore, items.count - 1)
+        } else {
+            activeIndex -= removedBefore
+        }
         persist()
     }
 
@@ -39,20 +53,31 @@ final class PlaylistStore: ObservableObject {
         }
     }
 
-    func next() -> String? {
+    /// Peek without committing index — commit via <c>activate</c> after open succeeds.
+    func peekNext() -> String? {
         guard !items.isEmpty else { return nil }
         let next = activeIndex + 1
         guard next < items.count else { return nil }
-        activeIndex = next
         return items[next]
     }
 
-    func previous() -> String? {
+    func peekPrevious() -> String? {
         guard !items.isEmpty else { return nil }
         let prev = activeIndex - 1
         guard prev >= 0 else { return nil }
-        activeIndex = prev
         return items[prev]
+    }
+
+    func next() -> String? {
+        guard let path = peekNext() else { return nil }
+        if let idx = items.firstIndex(of: path) { activeIndex = idx }
+        return path
+    }
+
+    func previous() -> String? {
+        guard let path = peekPrevious() else { return nil }
+        if let idx = items.firstIndex(of: path) { activeIndex = idx }
+        return path
     }
 
     func clear() {

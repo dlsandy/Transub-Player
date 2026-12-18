@@ -39,14 +39,18 @@ internal static class AsrModelDownloader
         Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
         status("downloading_asr_model");
 
+        var urls = await DownloadMirrorProbe.RankAsync(
+            CandidateUrls(),
+            token => status("downloading_asr_model:" + token),
+            ct).ConfigureAwait(false);
+
         var tmp = dest + ".partial";
         Exception? last = null;
-        foreach (var url in CandidateUrls())
+        foreach (var url in urls)
         {
             ct.ThrowIfCancellationRequested();
             try
             {
-                status($"downloading_asr_model:0MB");
                 await DownloadToFileAsync(url, tmp, status, ct).ConfigureAwait(false);
 
                 if (File.Exists(dest))
@@ -100,13 +104,16 @@ internal static class AsrModelDownloader
         CancellationToken ct)
     {
         await using var output = new FileStream(tmpPath, FileMode.Create, FileAccess.Write, FileShare.None);
-        using var http = new HttpClient { Timeout = TimeSpan.FromHours(2) };
+        using var http = DownloadMirrorProbe.CreateDownloadClient(TimeSpan.FromHours(2));
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
         using var resp = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct)
             .ConfigureAwait(false);
         resp.EnsureSuccessStatusCode();
 
         var total = resp.Content.Headers.ContentLength;
+        void Report(long written) =>
+            status("downloading_asr_model:" + DownloadProgressToken.Format(written, total));
+        Report(0);
         await using var input = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
 
         var buffer = new byte[1024 * 256];
@@ -117,21 +124,15 @@ internal static class AsrModelDownloader
         {
             await output.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
             written += read;
-            if ((DateTime.UtcNow - lastStatus).TotalSeconds >= 1.5)
+            if ((DateTime.UtcNow - lastStatus).TotalMilliseconds >= 400)
             {
                 lastStatus = DateTime.UtcNow;
-                if (total is > 0)
-                {
-                    var pct = (int)Math.Clamp(100.0 * written / total.Value, 0, 99);
-                    status($"downloading_asr_model:{written / (1024 * 1024)}MB/{total.Value / (1024 * 1024)}MB:{pct}%");
-                }
-                else
-                {
-                    status($"downloading_asr_model:{written / (1024 * 1024)}MB");
-                }
+                Report(written);
             }
         }
 
+        if (written > 0)
+            Report(written);
         await output.FlushAsync(ct).ConfigureAwait(false);
         if (written < MinCompleteBytes)
             throw new InvalidOperationException($"asr_model_too_small:{written}");

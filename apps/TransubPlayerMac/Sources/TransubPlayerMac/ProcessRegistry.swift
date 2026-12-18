@@ -5,10 +5,11 @@ import Foundation
 enum ProcessRegistry {
     private static let queue = DispatchQueue(label: "transub.process-registry")
     /// Fixed slots for async-signal-safe teardown (mpv / engine / spare).
-    private static var slot0: Int32 = 0
-    private static var slot1: Int32 = 0
-    private static var slot2: Int32 = 0
-    private static var slot3: Int32 = 0
+    // sig_atomic_t so the POSIX handler can read slots without taking a lock.
+    private static var slot0: sig_atomic_t = 0
+    private static var slot1: sig_atomic_t = 0
+    private static var slot2: sig_atomic_t = 0
+    private static var slot3: sig_atomic_t = 0
 
     static func register(_ pid: Int32) {
         guard pid > 1 else { return }

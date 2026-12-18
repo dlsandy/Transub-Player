@@ -67,6 +67,11 @@ struct PlayerTopBar: View {
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .foregroundStyle(CinemaTheme.accent)
                     .help("译文覆盖进度")
+            } else if session.settings.translateEnabled, engine.degradedReason != nil {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.orange)
+                    .help("翻译未就绪：打开设置 → 翻译模型，安装/启动本地运行时")
             }
             if session.lan.isRunning {
                 Image(systemName: "wifi")

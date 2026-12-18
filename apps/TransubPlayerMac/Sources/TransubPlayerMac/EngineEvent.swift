@@ -10,6 +10,7 @@ struct EngineEvent: Equatable, Sendable {
     var kind: String?
     var id: String?
     var path: String?
+    var llmBaseUrl: String?
     var seconds: Double?
     var version: String?
     var protocolVersion: Int?
@@ -32,6 +33,7 @@ struct EngineEvent: Equatable, Sendable {
             kind: obj["kind"] as? String,
             id: obj["id"] as? String,
             path: obj["path"] as? String,
+            llmBaseUrl: obj["llm_base_url"] as? String,
             seconds: Self.double(obj["seconds"]),
             version: obj["version"] as? String,
             protocolVersion: obj["protocol_version"] as? Int,

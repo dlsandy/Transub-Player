@@ -6,6 +6,7 @@
   <a href="https://github.com/dlsandy/Transub-Player/stargazers"><img src="https://img.shields.io/github/stars/dlsandy/Transub-Player" alt="Stars"></a>
   <img src="https://img.shields.io/badge/RTX%20VSR-%E8%B6%85%E5%88%86-76B900?logo=nvidia&logoColor=white" alt="NVIDIA RTX 视频超分">
   <a href="https://github.com/dlsandy/Transub-Player"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"></a>
+  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon">
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
@@ -32,9 +33,9 @@
   <img src="docs/images/cover.jpg" alt="Transub Player — 边看边出双语字幕" width="900">
 </p>
 
-> Transub Player字幕播放器 · **2.x**（当前 [2.1.0](CHANGELOG.zh-CN.md)）· Windows  
+> Transub Player字幕播放器 · **2.x**（当前 [2.1.0](CHANGELOG.zh-CN.md)）· Windows · macOS Apple Silicon（早期）  
 
-> 从 [GitHub](https://github.com/dlsandy/Transub-Player/releases) 或 [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases) 下载安装程序或便携包。软件内也可「检查更新」。
+> 从 [GitHub](https://github.com/dlsandy/Transub-Player/releases) 或 [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases) 下载 Windows 安装程序或便携包。软件内也可「检查更新」。Mac 见 [`apps/TransubPlayerMac/README.md`](apps/TransubPlayerMac/README.md)。
 
 ---
 
@@ -48,6 +49,7 @@
 | **画质增强** | `E` 在关 / 轻量 / 增强间循环（锐化、去色带、高质量缩放）；与影调叠加使用 |
 | **真直播识别** | 直播 / 开放流 / 屏幕捕获滚动 ASR（可关）；可选 TEN VAD 跳过近乎静音窗 |
 | **进程内 libmpv** | Windows 用 D3D11 进程内渲染，不再拉起 `mpv.exe`；更干净，更快速 |
+| **macOS Apple Silicon** | 早期 SwiftUI + Engine sidecar：场景影调 / LUT、按需 ASR/MT 下载、设置向导（不含 Intel / Rosetta） |
 
 ---
 
@@ -136,11 +138,11 @@
 
 | 层 | 技术 |
 | --- | --- |
-| 外壳 / 界面 | Windows：WPF |
-| 画面渲染 | 进程内 libmpv（Windows D3D11） |
-| 语音识别 | 内嵌 Whisper（whisper.cpp / GGML turbo，按需下载） |
-| 翻译 | llama-server + Hy-MT GGUF（按需） |
-| 共享核心 | `TransubPlayer.Core`（分窗、覆盖、SRT、编号 MT…） |
+| 外壳 / 界面 | Windows：WPF · macOS：SwiftUI（Apple Silicon） |
+| 画面渲染 | 进程内 libmpv（Windows D3D11 · Mac OpenGL） |
+| 语音识别 | 内嵌 Whisper（whisper.cpp / GGML turbo，按需下载；Mac 经 Engine sidecar） |
+| 翻译 | llama-server + Hy-MT / TranslateGemma GGUF（按需；Mac 由 Engine 托管） |
+| 共享核心 | `TransubPlayer.Core` + 无头 Engine（分窗、覆盖、SRT、编号 MT…） |
 
 
 主路径：**打开本地片 → 尽快看到可读字幕 → 译文可降级 → 影调可选 → 关掉就干净。**
@@ -174,7 +176,7 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 
 ## 系统要求
 
-- Windows 10 / 11（64 位）
+- Windows 10 / 11（64 位）；macOS Apple Silicon（早期壳，见 Mac README）
 - 首次使用需联网下载识别 / 翻译模型（之后可离线播放已准备好的内容）
 - 可选 GPU 加速（自动或手动；多显卡时可在设置 → 高级指定识别用 GPU）；无独显也可用
 

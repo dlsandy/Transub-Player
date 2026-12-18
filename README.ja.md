@@ -6,6 +6,7 @@
   <a href="https://github.com/dlsandy/Transub-Player/stargazers"><img src="https://img.shields.io/github/stars/dlsandy/Transub-Player" alt="Stars"></a>
   <img src="https://img.shields.io/badge/RTX%20VSR-%E8%B6%85%E5%88%86-76B900?logo=nvidia&logoColor=white" alt="NVIDIA RTX 動画超解像">
   <a href="https://github.com/dlsandy/Transub-Player"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"></a>
+  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon">
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
@@ -32,9 +33,9 @@
   <img src="docs/images/cover.jpg" alt="Transub Player — 再生しながら二言語字幕を表示" width="900">
 </p>
 
-> Transub Player 字幕プレーヤー · **2.x**（現在 [2.1.0](CHANGELOG.ja.md)）· Windows  
+> Transub Player 字幕プレーヤー · **2.x**（現在 [2.1.0](CHANGELOG.ja.md)）· Windows · macOS Apple Silicon（早期）  
 
-> [GitHub](https://github.com/dlsandy/Transub-Player/releases) または [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases) からインストーラーまたはポータブル版をダウンロード。アプリ内の「更新を確認」からもアップグレードできます。
+> [GitHub](https://github.com/dlsandy/Transub-Player/releases) または [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases) から Windows インストーラーまたはポータブル版をダウンロード。アプリ内の「更新を確認」からもアップグレードできます。Mac は [`apps/TransubPlayerMac/README.md`](apps/TransubPlayerMac/README.md)。
 
 ---
 
@@ -48,6 +49,7 @@
 | **画質強化** | `E` でオフ / 軽量 / 強化（シャープ・デバンド・高品質スケール）；調色と併用可 |
 | **本格ライブ認識** | 配信 / 開放ストリーム / 画面キャプチャのローリング ASR（OFF 可）；任意で TEN VAD |
 | **プロセス内 libmpv** | Windows は D3D11 でプロセス内描画、`mpv.exe` 起動なし；終了できれい |
+| **macOS Apple Silicon** | 早期の SwiftUI + Engine sidecar：シーン調色／LUT、ASR/MT 管理 DL、セットアップウィザード（Intel／Rosetta 非対応） |
 
 ---
 
@@ -136,11 +138,11 @@
 
 | 層 | 技術 |
 | --- | --- |
-| シェル | Windows：WPF |
-| 映像描画 | プロセス内 libmpv（Windows D3D11） |
-| 音声認識 | 内蔵 Whisper（whisper.cpp / GGML turbo、必要時にダウンロード） |
-| 翻訳 | llama-server + Hy-MT GGUF（必要時） |
-| 共有コア | `TransubPlayer.Core`（窓分割、カバレッジ、SRT、番号付き MT…） |
+| シェル | Windows：WPF · macOS：SwiftUI（Apple Silicon） |
+| 映像描画 | プロセス内 libmpv（Windows D3D11 · Mac OpenGL） |
+| 音声認識 | 内蔵 Whisper（whisper.cpp / GGML turbo、必要時にダウンロード；Mac は Engine sidecar） |
+| 翻訳 | llama-server + Hy-MT / TranslateGemma GGUF（必要時；Mac は Engine 管理） |
+| 共有コア | `TransubPlayer.Core` + ヘッドレス Engine（窓分割、カバレッジ、SRT、番号付き MT…） |
 
 
 メイン経路：**ローカル動画を開く → できるだけ早く読める字幕 → 訳文は降格可能 → 調色は任意 → 終了したらきれい。**
@@ -174,7 +176,7 @@ powershell -ExecutionPolicy Bypass -File tools\pack-release.ps1
 
 ## システム要件
 
-- Windows 10 / 11（64 ビット）
+- Windows 10 / 11（64 ビット）；macOS Apple Silicon（早期シェル — Mac README 参照）
 - 初回は認識 / 翻訳モデルのダウンロードにインターネットが必要（準備後はオフライン再生可）
 - GPU 加速は任意（自動または手動。複数 GPU 時は設定 → 詳細で認識用 GPU を指定可能）。ディスクリート GPU なしでも利用可
 

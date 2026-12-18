@@ -1,11 +1,13 @@
-# Transub Player for Mac (2.0)
+# Transub Player for Mac (2.x)
 
 **Apple Silicon only** (`arm64`). Intel Mac / Rosetta are not supported.
 
+Aligned with the Windows **2.1.0** feature surface where noted below (scene tone / LUT, managed ASR/MT, setup wizard). Still an early shell — true live ASR / TenVad and seek-thumb UI remain incomplete.
+
 ## Architecture
 
-- **SwiftUI shell** — in-process **libmpv** (OpenGL render; not external `mpv --wid`), dark-cinema chrome, playlist/favorites/settings/LAN/tray/record.
-- **`TransubPlayer.Engine`** — .NET sidecar (`osx-arm64`): Whisper CoreML ASR + optional llama-server MT.
+- **SwiftUI shell** — in-process **libmpv** (OpenGL render; not external `mpv --wid`), dark-cinema chrome, playlist/favorites/settings/LAN/tray/record, setup wizard, online subtitle picker.
+- **`TransubPlayer.Engine`** — .NET sidecar (`osx-arm64`): Whisper CoreML ASR + managed llama-server MT (download / install / spawn).
 - Shared preview layout: `~/Library/Application Support/TransubPlayer/preview/{hash12}/`.
 - Requires Homebrew `mpv` for `libmpv` (`brew install mpv`).
 

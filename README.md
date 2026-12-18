@@ -6,6 +6,7 @@
   <a href="https://github.com/dlsandy/Transub-Player/stargazers"><img src="https://img.shields.io/github/stars/dlsandy/Transub-Player" alt="Stars"></a>
   <img src="https://img.shields.io/badge/RTX%20VSR-%E8%B6%85%E5%88%86-76B900?logo=nvidia&logoColor=white" alt="NVIDIA RTX Video Super Resolution">
   <a href="https://github.com/dlsandy/Transub-Player"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"></a>
+  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon">
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
@@ -32,9 +33,9 @@ Foreign films, dramas, anime — watch first, even without a subtitle file. Open
   <img src="docs/images/cover.jpg" alt="Transub Player — live dual subtitles while watching" width="900">
 </p>
 
-> Transub Player subtitle player · **2.x** (current [2.1.0](CHANGELOG.md)) · Windows  
+> Transub Player subtitle player · **2.x** (current [2.1.0](CHANGELOG.md)) · Windows · macOS Apple Silicon (early)  
 
-> Download the installer or portable zip from [GitHub](https://github.com/dlsandy/Transub-Player/releases) or [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases). You can also use **Check for updates** inside the app.
+> Download the Windows installer or portable zip from [GitHub](https://github.com/dlsandy/Transub-Player/releases) or [GitCode](https://gitcode.com/AndyDai/TransubPlayer/releases). You can also use **Check for updates** inside the app. Mac: see [`apps/TransubPlayerMac/README.md`](apps/TransubPlayerMac/README.md).
 
 ---
 
@@ -48,6 +49,7 @@ Foreign films, dramas, anime — watch first, even without a subtitle file. Open
 | **Picture enhance** | `E` cycles Off / Light / Enhance (sharpen, deband, HQ scale); stacks with scene tone |
 | **True live ASR** | Rolling recognition for live / open streams / screen capture (can disable); optional TEN VAD skips near-silence |
 | **In-process libmpv** | Windows D3D11 render in-process — no more `mpv.exe` + IPC; quit clean |
+| **macOS Apple Silicon** | Early SwiftUI + Engine sidecar: scene tone / LUT, managed ASR/MT downloads, setup wizard (not Intel / Rosetta) |
 
 ---
 
@@ -136,11 +138,11 @@ More options live in the context menu and Settings (UI language, file associatio
 
 | Layer | Tech |
 | --- | --- |
-| Shell | Windows: WPF |
-| Video | In-process libmpv (Windows D3D11) |
-| Speech recognition | Built-in Whisper (whisper.cpp / GGML turbo, download on demand) |
-| Translation | llama-server + Hy-MT GGUF (on demand) |
-| Shared core | `TransubPlayer.Core` (windows, coverage, SRT, numbered MT…) |
+| Shell | Windows: WPF · macOS: SwiftUI (Apple Silicon) |
+| Video | In-process libmpv (Windows D3D11 · Mac OpenGL) |
+| Speech recognition | Built-in Whisper (whisper.cpp / GGML turbo, download on demand; Mac via Engine sidecar) |
+| Translation | llama-server + Hy-MT / TranslateGemma GGUF (on demand; Engine-managed on Mac) |
+| Shared core | `TransubPlayer.Core` + headless Engine (windows, coverage, SRT, numbered MT…) |
 
 
 Main path: **open a local video → readable subtitles ASAP → translation can fall back → tone is optional → quit clean.**
@@ -174,7 +176,7 @@ First recognition: Settings → Models → download whisper turbo.
 
 ## System requirements
 
-- Windows 10 / 11 (64-bit)
+- Windows 10 / 11 (64-bit); macOS Apple Silicon (early shell — see Mac README)
 - Internet required the first time to download recognition / translation models (offline playback afterward for prepared content)
 - Optional GPU acceleration (auto or manual; with multiple GPUs, pick the recognition GPU under Settings → Advanced); works without a discrete GPU
 

@@ -9,11 +9,13 @@
 - **RTX 视频超分（实验）：** 控制栏「超分」或设置中开启。用 NVIDIA 驱动的 RTX Video Super Resolution 放大低清片；首次开启有说明与对比示意。需 RTX 显卡、驱动侧打开超分，且画面确实在放大（1:1 / 软解 / 远程桌面会自动跳过）。放大时优先生效并暂缓 lavfi 调色 / 画质增强；质量档位由驱动控制。
 - **更多界面语言：** 繁体中文、葡萄牙语（巴西）、俄语（另有原有简中 / 英 / 西 / 日 / 韩）。
 - **更多译文语言：** 葡萄牙语（巴西）、俄语；繁体中文译文与简→繁转换继续可用。
+- **macOS Apple Silicon 播放器对齐（早期）：** 场景影调 + LUT / 扩展调色、按需下载 Whisper 识别与 llama-server 翻译（Metal）、首次设置向导、多分栏设置、在线字幕选择，以及 Engine 托管的翻译运行时安装 / 拉起。仍仅支持 Apple Silicon，不含 Intel / Rosetta。详见 [`apps/TransubPlayerMac/README.md`](apps/TransubPlayerMac/README.md)。
 
 ### 优化
 
 - 译文方向判断更稳：简体 → 繁体不再被误判为「同语无需翻译」。
 - 系统「自动」界面语言：繁体区（如 zh-TW / zh-HK）正确落到繁体界面，不再误进简体。
+- Core / Engine 共用编号翻译提示与下载安装路径，Win / Mac 走同一套托管翻译链路。
 
 ---
 

@@ -9,11 +9,13 @@
 - **RTX Video Super Resolution (experimental):** control-bar **VSR** toggle or Settings. Uses NVIDIA driver RTX Video Super Resolution to upscale SD/HD when the picture is actually scaled up. First enable shows a short guide with before/after. Needs an RTX GPU, Super Resolution enabled in the NVIDIA App, and real upscaling (skipped at 1:1, software decode, or remote desktop). While upscaling, VSR takes priority and lavfi grade / picture enhance are deferred; quality tier is controlled by the driver.
 - **More UI languages:** Traditional Chinese, Portuguese (Brazil), and Russian (plus existing Simplified Chinese / English / Spanish / Japanese / Korean).
 - **More translation targets:** Portuguese (Brazil) and Russian; Traditional Chinese target and Simplified→Traditional conversion remain available.
+- **macOS Apple Silicon player parity (early):** scene tone + LUT / extended grade, managed Whisper ASR + llama-server MT downloads (Metal), setup wizard, multi-pane Settings, online subtitle picker, and Engine-managed LLM install / spawn. Still Apple Silicon only — not Intel / Rosetta. See [`apps/TransubPlayerMac/README.md`](apps/TransubPlayerMac/README.md).
 
 ### Improved
 
 - Translation routing no longer treats Simplified → Traditional as same-language (no spurious MT skip).
 - UI language **Auto** maps Traditional regions (e.g. zh-TW / zh-HK) to the Traditional pack instead of Simplified.
+- Shared Core / Engine MT prompts and Engine download / install path so Win and Mac keep one managed-translation story.
 
 ---
 

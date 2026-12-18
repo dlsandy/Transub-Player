@@ -9,11 +9,13 @@
 - **RTX 비디오 초해상(실험):** 컨트롤 바 「초분」또는 설정에서 켜기. NVIDIA 드라이버 RTX Video Super Resolution으로 저해상도를 확대. 처음 켤 때 안내와 전후 비교. RTX GPU, 드라이버에서 초해상 켜짐, 실제로 확대 중일 때만(1:1/소프트 디코드/원격 데스크톱은 건너뜀). 확대 중에는 초해상을 우선하고 lavfi 톤/화질 향상은 잠시 미룸; 품질은 드라이버에서.
 - **UI 언어 추가:** 번체 중국어, 포르투갈어(브라질), 러시아어(기존 간체/영/스/일/한에 더해).
 - **번역 대상 추가:** 포르투갈어(브라질), 러시아어; 번체 대상과 간→번 변환도 유지.
+- **macOS Apple Silicon 플레이어 기능 맞춤(초기):** 장면 톤 + LUT/확장 조색, Whisper ASR·llama-server MT 관리 다운로드(Metal), 설정 마법사, 다중 설정 패널, 온라인 자막 선택, Engine이 관리하는 LLM 설치/기동. 여전히 Apple Silicon만 지원(Intel/Rosetta 미지원). 자세한 내용: [`apps/TransubPlayerMac/README.md`](apps/TransubPlayerMac/README.md).
 
 ### 최적화
 
 - 번역 방향: 간체 → 번체를 「같은 언어라 번역 불필요」로 오판하지 않음.
 - UI 「자동」: 번체 지역(zh-TW/zh-HK 등)을 번체 팩으로 올바르게 매핑.
+- Core/Engine이 번호 번역 프롬프트와 다운로드·설치 경로를 공유해 Win/Mac 관리 번역을 하나로 맞춤.
 
 ---
 

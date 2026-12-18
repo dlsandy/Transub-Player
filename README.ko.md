@@ -1,13 +1,11 @@
 # Transub Player
 
 <p>
-  <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/v/release/dlsandy/Transub-Player?display_name=tag&logo=github" alt="Release"></a>
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/downloads/dlsandy/Transub-Player/total?logo=github" alt="Downloads"></a>
   <a href="https://github.com/dlsandy/Transub-Player/stargazers"><img src="https://img.shields.io/github/stars/dlsandy/Transub-Player" alt="Stars"></a>
   <img src="https://img.shields.io/badge/RTX%20VSR-%E8%B6%85%E5%88%86-76B900?logo=nvidia&logoColor=white" alt="NVIDIA RTX 비디오 초해상">
-  <a href="https://github.com/dlsandy/Transub-Player"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon">
-  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
 <p>
@@ -159,7 +157,7 @@ powershell -ExecutionPolicy Bypass -File tools\fetch-ten-vad.ps1
 dotnet run --project src\TransubPlayer\TransubPlayer.csproj
 ```
 
-공개 트리는 일부 정식판 모듈(사이트 전용 라이브 해석, 동봉 AV 도메인 어휘)을 의도적으로 빼 둡니다. 경계는 [docs/oss-boundary.md](docs/oss-boundary.md). 공식 패키지는 유지자 환경의 비공개 `release-only/` 오버레이로 빌드합니다.
+공개 트리는 일부 정식판 모듈(사이트 전용 라이브 해석, 동봉 AV 도메인 어휘)을 의도적으로 빼 둡니다. 공식 패키지는 유지자 환경의 비공개 `release-only/` 오버레이로 빌드합니다.
 
 릴리스 패키징 (Player + libmpv + 내장 Whisper, 모델 가중치 미포함). 출력은 `artifacts\pack\` (setup + 포터블 zip. setup 생성에는 [Inno Setup 6](https://jrsoftware.org/isinfo.php) 필요):
 
@@ -206,8 +204,6 @@ Transub Player는 무료 로컬 플레이어입니다. 도움이 되었다면 �
 ## 변경 기록
 
 [CHANGELOG.ko.md](CHANGELOG.ko.md) · [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) · [CHANGELOG.md](CHANGELOG.md) · [CHANGELOG.ja.md](CHANGELOG.ja.md)
-
-제품 명제: [docs/player-2.0-north-star.md](docs/player-2.0-north-star.md)
 
 ---
 

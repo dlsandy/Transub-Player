@@ -1,13 +1,11 @@
 # Transub Player
 
 <p>
-  <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/v/release/dlsandy/Transub-Player?display_name=tag&logo=github" alt="Release"></a>
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/downloads/dlsandy/Transub-Player/total?logo=github" alt="Downloads"></a>
   <a href="https://github.com/dlsandy/Transub-Player/stargazers"><img src="https://img.shields.io/github/stars/dlsandy/Transub-Player" alt="Stars"></a>
   <img src="https://img.shields.io/badge/RTX%20VSR-%E8%B6%85%E5%88%86-76B900?logo=nvidia&logoColor=white" alt="NVIDIA RTX 動画超解像">
-  <a href="https://github.com/dlsandy/Transub-Player"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon">
-  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
 <p>
@@ -159,7 +157,7 @@ powershell -ExecutionPolicy Bypass -File tools\fetch-ten-vad.ps1
 dotnet run --project src\TransubPlayer\TransubPlayer.csproj
 ```
 
-公開リポジトリは一部の正式版モジュール（サイト専用ライブ解決、同梱 AV 域語彙）を意図的に含みません。境界は [docs/oss-boundary.md](docs/oss-boundary.md)。公式パッケージはメンテナー環境の私有 `release-only/` オーバーレイで構築します。
+公開リポジトリは一部の正式版モジュール（サイト専用ライブ解決、同梱 AV 域語彙）を意図的に含みません。公式パッケージはメンテナー環境の私有 `release-only/` オーバーレイで構築します。
 
 リリースをパッケージ（Player + libmpv + 内蔵 Whisper、モデル重みは含まず）。出力先は `artifacts\pack\`（setup + ポータブル zip。[Inno Setup 6](https://jrsoftware.org/isinfo.php) が入っている場合のみ setup を生成）：
 
@@ -206,8 +204,6 @@ Transub Player は無料のローカルプレーヤーです。役に立った�
 ## 更新履歴
 
 [CHANGELOG.ja.md](CHANGELOG.ja.md) · [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) · [CHANGELOG.md](CHANGELOG.md) · [CHANGELOG.ko.md](CHANGELOG.ko.md)
-
-プロダクト命題：[docs/player-2.0-north-star.md](docs/player-2.0-north-star.md)
 
 ---
 

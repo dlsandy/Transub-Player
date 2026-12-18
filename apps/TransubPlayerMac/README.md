@@ -47,5 +47,3 @@ open dist/mac/TransubPlayer.app
 
 First ASR: Settings → **Download Whisper turbo** (~1.6GB).  
 First MT: Settings → **安装翻译运行时** (or open a video with translation on) — Engine downloads llama-server (Metal) + TranslateGemma (~2.5GB) into `~/Library/Application Support/TransubPlayer/advanced-llm` and auto-spawns on port 39281 (same as Windows managed MT).
-
-Details: [DEV.md](DEV.md).

@@ -1,13 +1,11 @@
 # Transub Player
 
 <p>
-  <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/v/release/dlsandy/Transub-Player?display_name=tag&logo=github" alt="Release"></a>
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/downloads/dlsandy/Transub-Player/total?logo=github" alt="Downloads"></a>
   <a href="https://github.com/dlsandy/Transub-Player/stargazers"><img src="https://img.shields.io/github/stars/dlsandy/Transub-Player" alt="Stars"></a>
   <img src="https://img.shields.io/badge/RTX%20VSR-%E8%B6%85%E5%88%86-76B900?logo=nvidia&logoColor=white" alt="NVIDIA RTX Video Super Resolution">
-  <a href="https://github.com/dlsandy/Transub-Player"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon">
-  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
 <p>
@@ -159,7 +157,7 @@ powershell -ExecutionPolicy Bypass -File tools\fetch-ten-vad.ps1
 dotnet run --project src\TransubPlayer\TransubPlayer.csproj
 ```
 
-The public tree intentionally omits some release-only modules (site-specific live resolve and bundled AV-domain lexicons). See [docs/oss-boundary.md](docs/oss-boundary.md). Official packs are built with a private `release-only/` overlay on maintainer machines.
+The public tree intentionally omits some release-only modules (site-specific live resolve and bundled AV-domain lexicons). Official packs are built with a private `release-only/` overlay on maintainer machines.
 
 Pack a release (Player + libmpv + embedded Whisper; model weights not included). Output goes to `artifacts\pack\` (setup + portable zip; [Inno Setup 6](https://jrsoftware.org/isinfo.php) is required to build the setup):
 
@@ -206,8 +204,6 @@ Sponsorship is voluntary: skipping it does not limit any features, and sponsorin
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) (English) · [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) · [CHANGELOG.ja.md](CHANGELOG.ja.md) · [CHANGELOG.ko.md](CHANGELOG.ko.md)
-
-Product north star: [docs/player-2.0-north-star.md](docs/player-2.0-north-star.md)
 
 ---
 

@@ -1,13 +1,11 @@
 # Transub Player
 
 <p>
-  <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/v/release/dlsandy/Transub-Player?display_name=tag&logo=github" alt="Release"></a>
   <a href="https://github.com/dlsandy/Transub-Player/releases"><img src="https://img.shields.io/github/downloads/dlsandy/Transub-Player/total?logo=github" alt="Downloads"></a>
   <a href="https://github.com/dlsandy/Transub-Player/stargazers"><img src="https://img.shields.io/github/stars/dlsandy/Transub-Player" alt="Stars"></a>
   <img src="https://img.shields.io/badge/RTX%20VSR-%E8%B6%85%E5%88%86-76B900?logo=nvidia&logoColor=white" alt="NVIDIA RTX 视频超分">
-  <a href="https://github.com/dlsandy/Transub-Player"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon">
-  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET"></a>
 </p>
 
 <p>
@@ -159,7 +157,7 @@ powershell -ExecutionPolicy Bypass -File tools\fetch-ten-vad.ps1
 dotnet run --project src\TransubPlayer\TransubPlayer.csproj
 ```
 
-公开仓库故意不含部分正式版模块（站点专用直播解析、随包 AV 域词库）。边界说明见 [docs/oss-boundary.md](docs/oss-boundary.md)。官方安装包在维护者本机用私有 `release-only/` 叠加层打包。
+公开仓库故意不含部分正式版模块（站点专用直播解析、随包 AV 域词库）。官方安装包在维护者本机用私有 `release-only/` 叠加层打包。
 
 打包发行版（Player + libmpv + 内嵌 Whisper，不含模型权重），产物输出到 `artifacts\pack\`（安装程序 + 便携 zip；需本机安装 [Inno Setup 6](https://jrsoftware.org/isinfo.php) 才会生成 setup）：
 
@@ -206,8 +204,6 @@ Transub Player 是免费的本地播放器。若它帮到了你，可通过以�
 ## 更新日志
 
 见 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)（中文，主稿）· [CHANGELOG.md](CHANGELOG.md) · [CHANGELOG.ja.md](CHANGELOG.ja.md) · [CHANGELOG.ko.md](CHANGELOG.ko.md)
-
-产品命题：[docs/player-2.0-north-star.md](docs/player-2.0-north-star.md)
 
 ---
 
